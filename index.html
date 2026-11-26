@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Omborchi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#101828;--mut:#667085;--acc:#0b6e4f;--line:#d9dee7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#18202f;--ink:#f2f4f7;--mut:#98a2b3;--acc:#3ddc97;--line:#2a3447}}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:0 14px 110px}
+header{padding:18px 0 10px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+p.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:1;background:var(--line);display:grid;place-items:center;font-size:44px}
+.pic img{width:100%;height:100%;object-fit:cover}
+.info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.name{font-size:14px;font-weight:600;line-height:1.25}
+.price{font-size:15px;font-weight:800;color:var(--acc)}
+.add,.qty button{border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;padding:9px;cursor:pointer;margin-top:auto}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.qty button{width:36px;margin:0;padding:7px}
+.qty span{font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:none}
+.bar.on{display:block}
+.bar button{width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px;font-weight:800;padding:14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Omborchi</h1>
+  <p class="sub">Mahsulotni tanlang, savatga qo'shing</p>
+</header>
+<main class="grid" id="grid"></main>
+<div class="bar" id="bar"><button id="order"></button></div>
+
+<script>
+// ===== MAHSULOTLAR — shu yerni o'zgartiring =====
+// img: rasm havolasi (bo'sh qolsa emoji chiqadi)
+const PRODUCTS = [
+  {id:1, name:"Erkaklar futbolkasi", price:89000,  emoji:"👕", img:""},
+  {id:2, name:"Ayollar ko'ylagi",   price:159000, emoji:"👗", img:""},
+  {id:3, name:"Jinsi shim",         price:189000, emoji:"👖", img:""},
+  {id:4, name:"Bolalar kurtkasi",   price:219000, emoji:"🧥", img:""},
+  {id:5, name:"Sport krossovka",    price:249000, emoji:"👟", img:""},
+  {id:6, name:"Kepka",              price:49000,  emoji:"🧢", img:""}
+];
+// ================================================
+
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const cart = {};
+const fmt = n => n.toLocaleString("ru-RU").replace(/\u00a0/g," ") + " so'm";
+const grid = document.getElementById("grid");
+const bar = document.getElementById("bar");
+const orderBtn = document.getElementById("order");
+
+function render(){
+  grid.innerHTML = PRODUCTS.map(p => {
+    const q = cart[p.id] || 0;
+    const pic = p.img ? `<img src="${p.img}" alt="">` : p.emoji;
+    const ctl = q
+      ? `<div class="qty"><button data-d="-1" data-id="${p.id}" aria-label="Kamaytirish">−</button><span>${q}</span><button data-d="1" data-id="${p.id}" aria-label="Ko'paytirish">+</button></div>`
+      : `<button class="add" data-d="1" data-id="${p.id}">Savatga qo'shish</button>`;
+    return `<div class="item"><div class="pic">${pic}</div><div class="info"><div class="name">${p.name}</div><div class="price">${fmt(p.price)}</div>${ctl}</div></div>`;
+  }).join("");
+  const count = Object.values(cart).reduce((a,b)=>a+b,0);
+  const total = PRODUCTS.reduce((s,p)=>s+(cart[p.id]||0)*p.price,0);
+  bar.classList.toggle("on", count>0);
+  orderBtn.textContent = `Buyurtma berish · ${fmt(total)}`;
+}
+
+grid.addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]");
+  if(!b) return;
+  const id = +b.dataset.id;
+  cart[id] = Math.max(0, (cart[id]||0) + +b.dataset.d);
+  if(!cart[id]) delete cart[id];
+  render();
+});
+
+orderBtn.addEventListener("click", () => {
+  let total = 0;
+  const lines = PRODUCTS.filter(p=>cart[p.id]).map(p => {
+    total += cart[p.id]*p.price;
+    return `• ${p.name} × ${cart[p.id]} = ${fmt(cart[p.id]*p.price)}`;
+  });
+  const text = "🛒 Yangi buyurtma:\n" + lines.join("\n") + "\n\nJami: " + fmt(total);
+  const url = "https://t.me/share/url?url=%20&text=" + encodeURIComponent(text);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+});
+
+render();
+</script>
+</body>
+</html>
