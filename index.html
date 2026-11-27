@@ -9,7 +9,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex">
 
-  <!-- Chap menyu (Robosell uslubida) -->
+  <!-- Chap menyu -->
   <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col justify-between p-4">
     <div>
       <div class="flex items-center gap-2 px-2 py-3 mb-6">
@@ -75,11 +75,13 @@
 
     <div class="p-5 overflow-y-auto flex-1 space-y-4 text-sm">
       <input type="hidden" id="editId" />
+      <input type="hidden" id="fImageUrl" />
 
-      <!-- Rasm havolasi va ko'rinishi -->
+      <!-- Rasm faylini yuklash va ko'rinishi -->
       <div>
-        <label class="block font-medium text-slate-700 mb-1">Rasm havolasi (URL)</label>
-        <input id="fImage" oninput="previewImg()" type="text" placeholder="https://..." class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        <label class="block font-medium text-slate-700 mb-1">Rasm yuklash (JPEG, PNG, WEBP — 10 MB gacha)</label>
+        <input id="fImageFile" onchange="handleFileSelect(event)" type="file" accept="image/jpeg,image/png,image/webp" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-emerald-600 file:text-white file:font-medium hover:file:bg-emerald-700" />
+        <p id="uploadStatus" class="text-xs text-slate-500 mt-1"></p>
         <img id="imgPreview" src="" class="mt-2 h-24 w-24 object-cover rounded-lg border border-slate-200 hidden" />
       </div>
 
@@ -142,16 +144,18 @@
 
     <div class="p-4 border-t border-slate-200 flex justify-end gap-3 bg-slate-50">
       <button onclick="closeDrawer()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700">Bekor qilish</button>
-      <button onclick="saveProduct()" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium">Saqlash</button>
+      <button id="saveBtn" onclick="saveProduct()" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium">Saqlash</button>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = 'https://sieiokeqidzwrxxbaqma.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
+    const BUCKET_NAME = 'products';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let allProducts = [];
+    let selectedFile = null;
 
     function setLang(lang) {
       document.getElementById('fieldsUz').classList.toggle('hidden', lang !== 'uz');
@@ -164,18 +168,69 @@
         : 'px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600';
     }
 
-    function previewImg() {
-      const url = document.getElementById('fImage').value.trim();
+    function setPreviewSrc(url) {
       const img = document.getElementById('imgPreview');
-      if (url) { img.src = url; img.classList.remove('hidden'); }
-      else { img.classList.add('hidden'); }
+      if (url) {
+        img.src = url;
+        img.classList.remove('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+      }
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files?.[0];
+      const statusEl = document.getElementById('uploadStatus');
+      if (!file) {
+        selectedFile = null;
+        statusEl.textContent = '';
+        setPreviewSrc(document.getElementById('fImageUrl').value);
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        alert("Rasm hajmi 10 MB dan oshmasligi kerak!");
+        event.target.value = '';
+        selectedFile = null;
+        return;
+      }
+
+      selectedFile = file;
+      statusEl.textContent = `Tanlangan fayl: ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+      const localPreviewUrl = URL.createObjectURL(file);
+      setPreviewSrc(localPreviewUrl);
+    }
+
+    async function uploadProductImage(file) {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const filePath = `items/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const { error } = await db.storage
+        .from(BUCKET_NAME)
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: false,
+          contentType: file.type || 'image/jpeg'
+        });
+
+      if (error) {
+        throw new Error(`Rasm yuklashda xatolik: ${error.message}`);
+      }
+
+      const { data } = db.storage.from(BUCKET_NAME).getPublicUrl(filePath);
+      return data.publicUrl;
     }
 
     function openDrawer(item = null) {
       setLang('uz');
+      selectedFile = null;
+      document.getElementById('fImageFile').value = '';
+      document.getElementById('uploadStatus').textContent = '';
+
       document.getElementById('editId').value = item ? item.id : '';
       document.getElementById('drawerTitle').innerText = item ? "Mahsulotni o'zgartirish" : "Yangi mahsulot";
-      document.getElementById('fImage').value = item?.image_url || '';
+      document.getElementById('fImageUrl').value = item?.image_url || '';
       document.getElementById('fNameUz').value = item?.name_uz || '';
       document.getElementById('fDescUz').value = item?.description_uz || '';
       document.getElementById('fNameRu').value = item?.name_ru || '';
@@ -184,7 +239,8 @@
       document.getElementById('fPrice').value = item?.price || '';
       document.getElementById('fUnit').value = item?.unit || 'dona';
       document.getElementById('fStock').value = item?.stock ?? 1;
-      previewImg();
+
+      setPreviewSrc(item?.image_url || '');
 
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('productDrawer').classList.remove('translate-x-full');
@@ -218,7 +274,7 @@
       tbody.innerHTML = filtered.map(p => `
         <tr class="hover:bg-slate-50">
           <td class="p-4 flex items-center gap-3">
-            <img src="${p.image_url || 'https://placehold.co/48x48?text=Rasm'}" class="w-11 h-11 rounded-lg object-cover border border-slate-200" />
+            <img src="${p.image_url || 'https://placehold.co/48x48?text=Rasm'}" onerror="this.src='https://placehold.co/48x48?text=Rasm'" class="w-11 h-11 rounded-lg object-cover border border-slate-200" />
             <div>
               <div class="font-medium text-slate-900">${p.name_uz}</div>
               <div class="text-xs text-slate-400 line-clamp-1">${p.description_uz || ''}</div>
@@ -241,27 +297,49 @@
 
     async function saveProduct() {
       const id = document.getElementById('editId').value;
-      const payload = {
-        image_url: document.getElementById('fImage').value.trim(),
-        name_uz: document.getElementById('fNameUz').value.trim(),
-        description_uz: document.getElementById('fDescUz').value.trim(),
-        name_ru: document.getElementById('fNameRu').value.trim(),
-        description_ru: document.getElementById('fDescRu').value.trim(),
-        category: document.getElementById('fCategory').value.trim() || 'Umumiy',
-        price: Number(document.getElementById('fPrice').value) || 0,
-        unit: document.getElementById('fUnit').value,
-        stock: Number(document.getElementById('fStock').value) || 0
-      };
+      const nameUz = document.getElementById('fNameUz').value.trim();
+      if (!nameUz) return alert("Mahsulot nomini (O'zbek) kiriting!");
 
-      if (!payload.name_uz) return alert("Mahsulot nomini (O'zbek) kiriting!");
+      const saveBtn = document.getElementById('saveBtn');
+      const statusEl = document.getElementById('uploadStatus');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saqlanmoqda...';
 
-      const { error } = id
-        ? await db.from('products').update(payload).eq('id', id)
-        : await db.from('products').insert([payload]);
+      try {
+        let imageUrl = document.getElementById('fImageUrl').value.trim();
 
-      if (error) return alert('Xatolik: ' + error.message);
-      closeDrawer();
-      loadProducts();
+        if (selectedFile) {
+          statusEl.textContent = 'Rasm Supabase Storage ga yuklanmoqda...';
+          imageUrl = await uploadProductImage(selectedFile);
+          document.getElementById('fImageUrl').value = imageUrl;
+        }
+
+        const payload = {
+          image_url: imageUrl,
+          name_uz: nameUz,
+          description_uz: document.getElementById('fDescUz').value.trim(),
+          name_ru: document.getElementById('fNameRu').value.trim(),
+          description_ru: document.getElementById('fDescRu').value.trim(),
+          category: document.getElementById('fCategory').value.trim() || 'Umumiy',
+          price: Number(document.getElementById('fPrice').value) || 0,
+          unit: document.getElementById('fUnit').value,
+          stock: Number(document.getElementById('fStock').value) || 0
+        };
+
+        const { error } = id
+          ? await db.from('products').update(payload).eq('id', id)
+          : await db.from('products').insert([payload]);
+
+        if (error) throw new Error(error.message);
+
+        closeDrawer();
+        loadProducts();
+      } catch (err) {
+        alert('Xatolik: ' + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Saqlash';
+      }
     }
 
     async function deleteProduct(id) {
