@@ -4,238 +4,718 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Omborchi — Admin Panel</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; min-height: 100vh; display: flex; }
+    .sidebar { width: 250px; background: #fff; border-right: 1px solid #e2e8f0; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 20px; font-weight: 700; font-size: 18px; color: #0f172a; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #059669; color: #fff; display: flex; align-items: center; justify-content: center; }
+    .nav-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 0; background: transparent; color: #475569; font-size: 14px; cursor: pointer; text-align: left; margin-bottom: 4px; }
+    .nav-btn.active { background: #ecfdf5; color: #047857; font-weight: 600; }
+    .nav-muted { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; font-size: 13px; color: #94a3b8; }
+    .pill-soon { font-size: 10px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+    .self-hosted { background: #064e3b; color: #fff; font-size: 11px; font-weight: 700; text-align: center; padding: 10px; border-radius: 8px; }
+    .main { flex: 1; padding: 24px; max-width: 1160px; margin: 0 auto; width: 100%; }
+    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .title { font-size: 24px; font-weight: 700; color: #0f172a; }
+    .subtitle { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .btn-primary { background: #047857; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .btn-primary:hover { background: #065f46; }
+    .btn-secondary { background: #fff; color: #334155; border: 1px solid #cbd5e1; padding: 9px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border: 0; padding: 7px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    .input, .select, .textarea { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 13px; background: #fff; color: #0f172a; }
+    .table-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 11px; text-transform: uppercase; color: #64748b; }
+    th, td { padding: 14px 16px; vertical-align: top; }
+    tbody tr { border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid #059669; border-radius: 12px; padding: 16px; }
+    .stat-val { font-size: 22px; font-weight: 700; margin: 8px 0 12px; color: #0f172a; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 12px; color: #475569; margin-top: 6px; }
+    .hidden { display: none !important; }
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40; }
+    .drawer { position: fixed; top: 0; right: 0; height: 100%; width: 100%; max-width: 520px; background: #fff; z-index: 50; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.15); }
+    .drawer-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .drawer-foot { padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: flex-end; gap: 10px; }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .box-soft { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; padding: 12px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #ecfdf5; color: #047857; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: #fff; border: 1px solid #cbd5e1; font-size: 12px; }
+    .status-msg { font-size: 12px; color: #64748b; margin-top: 6px; }
+    @media (max-width: 768px) { .sidebar { display: none; } .row-2, .row-3 { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex">
+<body>
 
-  <!-- Chap menyu -->
-  <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col justify-between p-4 shrink-0">
+  <aside class="sidebar">
     <div>
-      <div class="flex items-center gap-2 px-2 py-3 mb-6">
-        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">O</span>
-        <span class="font-bold text-lg text-slate-900">Omborchi Admin</span>
+      <div class="brand">
+        <span class="brand-badge">O</span>
+        <span>Omborchi Admin</span>
       </div>
-      <nav class="space-y-1 text-sm">
-        <button type="button" id="navDashboard" onclick="switchView('dashboard')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 text-left">
-          📊 Boshqaruv paneli
-        </button>
-        <a href="#" onclick="event.preventDefault()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-50">
-          🧾 Buyurtmalar <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded ml-auto">tez kunda</span>
-        </a>
-        <button type="button" id="navProducts" onclick="switchView('products')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold text-left">
-          📦 Mahsulotlar
-        </button>
-        <a href="#" onclick="event.preventDefault()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-50">
-          👥 Mijozlar <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded ml-auto">tez kunda</span>
-        </a>
+      <nav>
+        <button type="button" id="navDashboard" class="nav-btn" onclick="switchView('dashboard')">📊 Boshqaruv paneli</button>
+        <div class="nav-muted"><span>🧾 Buyurtmalar</span><span class="pill-soon">tez kunda</span></div>
+        <button type="button" id="navProducts" class="nav-btn active" onclick="switchView('products')">📦 Mahsulotlar</button>
+        <div class="nav-muted"><span>👥 Mijozlar</span><span class="pill-soon">tez kunda</span></div>
       </nav>
     </div>
-    <div class="bg-emerald-900 text-white text-xs font-semibold text-center py-2.5 rounded-lg">
-      SELF-HOSTED • BEPUL
-    </div>
+    <div class="self-hosted">SELF-HOSTED • BEPUL</div>
   </aside>
 
-  <!-- Asosiy oyna -->
-  <main class="flex-1 p-4 md:p-8 max-w-6xl mx-auto w-full space-y-6">
-
-    <!-- BOSHQARUV PANELI -->
-    <section id="dashboardView" class="hidden space-y-6">
-      <div class="flex flex-wrap justify-between items-center gap-3">
+  <main class="main">
+    <section id="dashboardView" class="hidden">
+      <div class="header-row">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Boshqaruv paneli</h1>
-          <p class="text-sm text-slate-500">Ombor holati, mahsulotlar qiymati va faollik ko'rsatkichlari</p>
+          <h1 class="title">Boshqaruv paneli</h1>
+          <p class="subtitle">Ombor holati, mahsulotlar qiymati va filiallar ko'rsatkichlari</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="loadProducts()" class="text-sm bg-white text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-lg border border-slate-200">
-            🔄 Yangilash
-          </button>
-          <button type="button" onclick="switchView('products'); openDrawer();" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm">
-            + Yangi mahsulot
-          </button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-secondary" onclick="loadProducts()">🔄 Yangilash</button>
+          <button type="button" class="btn-primary" onclick="switchView('products'); openDrawer();">+ Yangi mahsulot</button>
         </div>
       </div>
 
-      <!-- Muddat filtri -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2 text-sm">
-          <span class="text-slate-500 mr-1">Muddat:</span>
-          <button type="button" data-range="today" onclick="setPeriod('today')" class="period-btn px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">Bugun</button>
-          <button type="button" data-range="week" onclick="setPeriod('week')" class="period-btn px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-medium">Har hafta</button>
-          <button type="button" data-range="month" onclick="setPeriod('month')" class="period-btn px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">Har oy</button>
-          <button type="button" data-range="all" onclick="setPeriod('all')" class="period-btn px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">Barchasi</button>
+      <div class="card toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <span style="font-size:13px;color:#64748b;margin-right:4px;">Muddat:</span>
+          <button type="button" class="btn-secondary period-btn" data-p="today" onclick="setPeriod('today')">Bugun</button>
+          <button type="button" class="btn-primary period-btn" data-p="week" onclick="setPeriod('week')">Har hafta</button>
+          <button type="button" class="btn-secondary period-btn" data-p="month" onclick="setPeriod('month')">Har oy</button>
+          <button type="button" class="btn-secondary period-btn" data-p="all" onclick="setPeriod('all')">Barchasi</button>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-sm">
-          <input id="dateFrom" type="date" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-          <span class="text-slate-400">—</span>
-          <input id="dateTo" type="date" class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
-          <button type="button" onclick="renderDashboard()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3.5 py-2 rounded-lg">
-            Qo'llash
-          </button>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <input id="dateFrom" type="date" class="input" />
+          <span>—</span>
+          <input id="dateTo" type="date" class="input" />
+          <button type="button" class="btn-secondary" onclick="renderDashboard()">Qo'llash</button>
         </div>
       </div>
 
-      <!-- 3 ta kartochka -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white p-5 rounded-xl border border-slate-200 border-t-4 border-t-emerald-600 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ombor qiymati</span>
-            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">💰</span>
-          </div>
-          <div id="statTotalValue" class="text-2xl font-bold text-slate-900 mb-3">0 UZS</div>
-          <div class="space-y-1 text-xs text-slate-600">
-            <div class="flex justify-between">
-              <span>• O'rtacha mahsulot narxi</span>
-              <span id="statAvgPrice" class="font-medium text-slate-800">0 UZS</span>
-            </div>
-            <div class="flex justify-between">
-              <span>• Xarakteristikali mahsulotlar</span>
-              <span id="statWithChars" class="font-medium text-slate-800">0 ta</span>
-            </div>
-            <div class="flex justify-between">
-              <span>• Rasm biriktirilganlari</span>
-              <span id="statWithImg" class="font-medium text-slate-800">0 ta</span>
-            </div>
-          </div>
+      <div class="grid-3">
+        <div class="stat-card">
+          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Ombor qiymati</div>
+          <div id="statTotalValue" class="stat-val">0 UZS</div>
+          <div class="stat-row"><span>• O'rtacha narx</span><strong id="statAvgPrice">0 UZS</strong></div>
+          <div class="stat-row"><span>• Xarakteristikali</span><strong id="statWithChars">0 ta</strong></div>
+          <div class="stat-row"><span>• Rasmli</span><strong id="statWithImg">0 ta</strong></div>
         </div>
 
-        <div class="bg-white p-5 rounded-xl border border-slate-200 border-t-4 border-t-amber-500 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mahsulot pozitsiyalari</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">📦</span>
-          </div>
-          <div id="statProductCount" class="text-2xl font-bold text-slate-900 mb-3">0 ta</div>
-          <div class="space-y-1 text-xs text-slate-600">
-            <div class="flex justify-between">
-              <span>• Omborda mavjud</span>
-              <span id="statInStock" class="font-medium text-emerald-700">0 ta</span>
-            </div>
-            <div class="flex justify-between">
-              <span>• Kam qolgan (≤ 3)</span>
-              <span id="statLowStock" class="font-medium text-amber-600">0 ta</span>
-            </div>
-            <div class="flex justify-between">
-              <span>• Tugagan (0)</span>
-              <span id="statOutStock" class="font-medium text-rose-600">0 ta</span>
-            </div>
-          </div>
+        <div class="stat-card" style="border-top-color:#f59e0b;">
+          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Mahsulot pozitsiyalari</div>
+          <div id="statProductCount" class="stat-val">0 ta</div>
+          <div class="stat-row"><span>• Omborda mavjud</span><strong id="statInStock">0 ta</strong></div>
+          <div class="stat-row"><span>• Kam qolgan (≤ 3)</span><strong id="statLowStock">0 ta</strong></div>
+          <div class="stat-row"><span>• Tugagan (0)</span><strong id="statOutStock">0 ta</strong></div>
         </div>
 
-        <div class="bg-white p-5 rounded-xl border border-slate-200 border-t-4 border-t-sky-500 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kategoriyalar & Filiallar</span>
-            <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">🏪</span>
-          </div>
-          <div id="statCategoryCount" class="text-2xl font-bold text-slate-900 mb-3">0 ta</div>
-          <div class="space-y-1 text-xs text-slate-600">
-            <div class="flex justify-between">
-              <span>• MELANO Vogue</span>
-              <span id="statBranchVogue" class="font-medium text-slate-800">0 ta</span>
-            </div>
-            <div class="flex justify-between">
-              <span>• MELANO Couture</span>
-              <span id="statBranchCouture" class="font-medium text-slate-800">0 ta</span>
-            </div>
-            <div class="flex justify-between">
-              <span>• Asosiy ombor</span>
-              <span id="statBranchMain" class="font-medium text-slate-800">0 ta</span>
-            </div>
-          </div>
+        <div class="stat-card" style="border-top-color:#0ea5e9;">
+          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Kategoriyalar & Filiallar</div>
+          <div id="statCategoryCount" class="stat-val">0 ta</div>
+          <div class="stat-row"><span>• MELANO Vogue</span><strong id="statBranchVogue">0 ta</strong></div>
+          <div class="stat-row"><span>• MELANO Couture</span><strong id="statBranchCouture">0 ta</strong></div>
+          <div class="stat-row"><span>• Asosiy ombor</span><strong id="statBranchMain">0 ta</strong></div>
         </div>
       </div>
 
-      <!-- Grafik va qoldiq holati -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="font-bold text-slate-900">Kategoriyalar bo'yicha ombor qiymati</h2>
-            <span class="text-xs text-slate-400">UZS</span>
-          </div>
-          <div class="h-64">
-            <canvas id="categoryChart"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div>
-            <h2 class="font-bold text-slate-900 mb-3">Qoldiq holati</h2>
-            <div id="lowStockList" class="space-y-2.5 text-xs">
-              <p class="text-slate-400">Ma'lumot yuklanmoqda...</p>
-            </div>
-          </div>
-          <button type="button" onclick="switchView('products')" class="mt-4 w-full py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">
-            Barcha mahsulotlarni ko'rish →
-          </button>
-        </div>
+      <div class="card">
+        <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">Kategoriyalar bo'yicha taqsimot</h2>
+        <div id="categoryBreakdown" style="font-size:13px;color:#334155;">Ma'lumot yo'q</div>
       </div>
     </section>
 
-    <!-- MAHSULOTLAR BO'LIMI -->
-    <section id="productsView" class="space-y-6">
-      <div class="flex flex-wrap justify-between items-center gap-3">
+    <section id="productsView">
+      <div class="header-row">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Mahsulotlar</h1>
-          <p class="text-sm text-slate-500">Do'kon tovarlari, narxlar, xarakteristikalar va ombor qoldig'ini boshqarish</p>
+          <h1 class="title">Mahsulotlar</h1>
+          <p class="subtitle">Do'kon tovarlari, narxlar, xarakteristikalar va ombor qoldig'ini boshqarish</p>
         </div>
-        <button type="button" onclick="openDrawer()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2.5 rounded-lg shadow-sm">
-          + Yangi mahsulot
-        </button>
+        <button type="button" class="btn-primary" onclick="openDrawer()">+ Yangi mahsulot</button>
       </div>
 
-      <!-- Qidiruv va filial filtri -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap gap-3 justify-between items-center">
-        <div class="flex flex-wrap gap-3 flex-1">
-          <input id="searchInput" oninput="renderTable()" type="text" placeholder="🔍 Mahsulot nomi bo'yicha qidirish..." class="w-full md:w-72 border border-slate-200 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600" />
-          <select id="branchFilter" onchange="renderTable()" class="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white">
+      <div class="card toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;">
+          <input id="searchInput" oninput="renderTable()" type="text" placeholder="🔍 Mahsulot nomi bo'yicha qidirish..." class="input" style="min-width:240px;" />
+          <select id="branchFilter" onchange="renderTable()" class="select">
             <option value="">Barcha filiallar</option>
             <option value="MELANO Vogue">MELANO Vogue</option>
             <option value="MELANO Couture">MELANO Couture</option>
             <option value="Asosiy ombor">Asosiy ombor</option>
           </select>
         </div>
-        <button type="button" onclick="loadProducts()" class="text-sm text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg border border-slate-200">🔄 Yangilash</button>
+        <button type="button" class="btn-secondary" onclick="loadProducts()">🔄 Yangilash</button>
       </div>
 
-      <!-- Mahsulotlar jadvali -->
-      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
-        <table class="w-full text-left border-collapse">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase">
+      <div id="pageNotice" class="status-msg" style="margin-bottom:10px;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
             <tr>
-              <th class="p-4">Mahsulot</th>
-              <th class="p-4">Kategoriya / Filial</th>
-              <th class="p-4">Narx</th>
-              <th class="p-4">Ombor qoldig'i</th>
-              <th class="p-4 text-right">Amallar</th>
+              <th>Mahsulot</th>
+              <th>Kategoriya / Filial</th>
+              <th>Narx</th>
+              <th>Ombor qoldig'i</th>
+              <th style="text-align:right;">Amallar</th>
             </tr>
           </thead>
-          <tbody id="productTable" class="divide-y divide-slate-100 text-sm">
-            <tr><td colspan="5" class="p-6 text-center text-slate-400">Yuklanmoqda...</td></tr>
+          <tbody id="productTable">
+            <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">Yuklanmoqda...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <!-- O'ng tomondan ochiladigan tahrirlash/qo'shish oynasi (Drawer) -->
-  <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 bg-black/40 hidden z-40"></div>
-  <div id="productDrawer" class="fixed top-0 right-0 h-full w-full max-w-lg bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col">
-    <div class="p-5 border-b border-slate-200 flex justify-between items-center">
-      <h2 id="drawerTitle" class="text-lg font-bold text-slate-900">Yangi mahsulot</h2>
-      <button type="button" onclick="closeDrawer()" class="text-slate-400 hover:text-slate-700 text-xl">✕</button>
+  <div id="drawerBackdrop" class="backdrop hidden" onclick="closeDrawer()"></div>
+  <div id="productDrawer" class="drawer hidden">
+    <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="drawerTitle" style="font-size:18px;font-weight:700;">Yangi mahsulot</h2>
+      <button type="button" onclick="closeDrawer()" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#64748b;">✕</button>
     </div>
 
-    <div class="p-5 overflow-y-auto flex-1 space-y-5 text-sm">
+    <div class="drawer-body">
       <input type="hidden" id="editId" />
       <input type="hidden" id="fImageUrl" />
 
-      <!-- Rasm faylini yuklash va ko'rinishi -->
       <div>
-        <label class="block font-medium text-slate-700 mb-1">Rasm yuklash (JPEG, PNG, WEBP — 10 MB gacha)</label>
-        <input id="fImageFile" onchange="handleFileSelect(event)" type="file" accept="image/jpeg,image/png,image/webp" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-emerald-600 file:text-white file:font-medium hover:file:bg-emerald-700" />
-        <p id="uploadStatus" class="text-xs text-slate-500 mt-1"></p>
-        <img id="imgPreview" src="" class="mt-2 h-24 w-24 object-cover rounded-lg border border-slate-200 hidden" />
+        <label class="field-label">Rasm yuklash (JPEG, PNG, WEBP — 10 MB gacha)</label>
+        <input id="fImageFile" onchange="handleFileSelect(event)" type="file" accept="image/jpeg,image/png,image/webp" class="input" style="width:100%;" />
+        <div id="uploadStatus" class="status-msg"></div>
+        <img id="imgPreview" src="" alt="" class="hidden" style="margin-top:8px;width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;" />
       </div>
 
-      <!-- Til tugmalari -->
-      <div class="flex gap-2 border-b border-slate-200 pb-3">
+      <div style="display:flex;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
+        <button type="button" id="btnUz" class="btn-primary" style="padding:6px 12px;font-size:12px;" onclick="setLang('uz')">🇺🇿 O'zbek</button>
+        <button type="button" id="btnRu" class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="setLang('ru')">🇷🇺 Русский</button>
+      </div>
+
+      <div id="fieldsUz" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="field-label">Mahsulot nomi (O'zbek) *</label>
+          <input id="fNameUz" type="text" placeholder="Masalan: Qishki kurtka" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Ta'rif (O'zbek)</label>
+          <textarea id="fDescUz" rows="2" placeholder="Mahsulot haqida ma'lumot..." class="textarea" style="width:100%;"></textarea>
+        </div>
+      </div>
+
+      <div id="fieldsRu" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="field-label">Название товара (Русский)</label>
+          <input id="fNameRu" type="text" placeholder="Например: Зимняя куртка" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Описание (Русский)</label>
+          <textarea id="fDescRu" rows="2" placeholder="Описание товара..." class="textarea" style="width:100%;"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Kategoriya</label>
+        <input id="fCategory" type="text" placeholder="Masalan: Ustiboshlar" class="input" style="width:100%;" />
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label">Narx (UZS) *</label>
+          <input id="fPrice" type="number" placeholder="269000" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">O'lchov birligi</label>
+          <select id="fUnit" class="select" style="width:100%;"></select>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Ombordagi soni</label>
+        <input id="fStock" type="number" value="1" class="input" style="width:100%;" />
+      </div>
+
+      <div class="box-soft">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:13px;">Mahsulot xarakteristikasi</strong>
+          <button type="button" class="btn-danger" onclick="clearCharacteristics()">🗑 Tozalash</button>
+        </div>
+        <div id="characteristicsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="margin-top:8px;text-align:right;">
+          <button type="button" class="btn-secondary" onclick="addCharacteristicRow()">+ Qo'shish</button>
+        </div>
+      </div>
+
+      <div class="box-soft">
+        <strong style="display:block;font-size:13px;margin-bottom:8px;">Qo'shimcha xarakteristikalar</strong>
+        <div id="extraCharacteristicsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button type="button" class="btn-danger" style="flex:1;" onclick="removeLastExtraGroup()">🗑 Parametrni o'chirish</button>
+          <button type="button" class="btn-secondary" style="flex:1;" onclick="addExtraGroup()">+ Qo'shimcha parametr</button>
+        </div>
+      </div>
+
+      <div class="box-soft">
+        <strong style="display:block;font-size:13px;margin-bottom:8px;">Filiallar</strong>
+        <div id="selectedBranches" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <select id="branchSelect" class="select" style="flex:1;">
+            <option value="">Filialni tanlang...</option>
+            <option value="MELANO Vogue">MELANO Vogue</option>
+            <option value="MELANO Couture">MELANO Couture</option>
+            <option value="Asosiy ombor">Asosiy ombor</option>
+          </select>
+          <button type="button" class="btn-secondary" onclick="addBranchFromSelect()">+ Qo'shish</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <button type="button" class="btn-secondary" onclick="closeDrawer()">Bekor qilish</button>
+      <button type="button" id="saveBtn" class="btn-primary" onclick="saveProduct()">Saqlash</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://sieioqeqidzwrxxbaqma.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
+    const BUCKET_NAME = 'products';
+
+    const UNITS = [
+      'dona', 'litr', 'kub metr', 'kvadrat metr', 'tonna',
+      'santimetr', 'gramm', 'kilogramm', 'portsiya', 'metr',
+      'Upakovka', 'Korobka', 'Pachka', 'Blok', 'komplekt'
+    ];
+
+    let allProducts = [];
+    let selectedFile = null;
+    let currentBranches = [];
+    let activePeriod = 'week';
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    function unitOptions(selected) {
+      const val = UNITS.indexOf(selected) !== -1 ? selected : 'dona';
+      return UNITS.map(function(u) {
+        return '<option value="' + esc(u) + '"' + (u === val ? ' selected' : '') + '>' + esc(u) + '</option>';
+      }).join('');
+    }
+
+    document.getElementById('fUnit').innerHTML = unitOptions('dona');
+
+    function setNotice(msg, isErr) {
+      const el = document.getElementById('pageNotice');
+      el.textContent = msg || '';
+      el.style.color = isErr ? '#dc2626' : '#64748b';
+    }
+
+    function switchView(view) {
+      const isDash = view === 'dashboard';
+      document.getElementById('dashboardView').classList.toggle('hidden', !isDash);
+      document.getElementById('productsView').classList.toggle('hidden', isDash);
+      document.getElementById('navDashboard').className = isDash ? 'nav-btn active' : 'nav-btn';
+      document.getElementById('navProducts').className = !isDash ? 'nav-btn active' : 'nav-btn';
+      if (isDash) renderDashboard();
+    }
+
+    function setPeriod(p) {
+      activePeriod = p;
+      document.querySelectorAll('.period-btn').forEach(function(btn) {
+        btn.className = (btn.dataset.p === p ? 'btn-primary' : 'btn-secondary') + ' period-btn';
+      });
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const list = allProducts.slice();
+      const totalValue = list.reduce(function(s, p) { return s + (Number(p.price) || 0) * (Number(p.stock) || 0); }, 0);
+      const avgPrice = list.length ? Math.round(list.reduce(function(s, p) { return s + (Number(p.price) || 0); }, 0) / list.length) : 0;
+      const withChars = list.filter(function(p) { return Array.isArray(p.characteristics) && p.characteristics.length > 0; }).length;
+      const withImg = list.filter(function(p) { return Boolean(p.image_url); }).length;
+
+      const inStock = list.filter(function(p) { return (Number(p.stock) || 0) > 0; }).length;
+      const lowStock = list.filter(function(p) { const n = Number(p.stock) || 0; return n > 0 && n <= 3; }).length;
+      const outStock = list.filter(function(p) { return (Number(p.stock) || 0) <= 0; }).length;
+
+      const cats = {};
+      let vogue = 0, couture = 0, main = 0;
+      list.forEach(function(p) {
+        const c = p.category || 'Umumiy';
+        cats[c] = (cats[c] || 0) + (Number(p.price) || 0) * (Number(p.stock) || 0);
+        const br = Array.isArray(p.branches) ? p.branches : [];
+        if (br.indexOf('MELANO Vogue') !== -1) vogue++;
+        if (br.indexOf('MELANO Couture') !== -1) couture++;
+        if (br.indexOf('Asosiy ombor') !== -1) main++;
+      });
+
+      document.getElementById('statTotalValue').textContent = totalValue.toLocaleString() + ' UZS';
+      document.getElementById('statAvgPrice').textContent = avgPrice.toLocaleString() + ' UZS';
+      document.getElementById('statWithChars').textContent = withChars + ' ta';
+      document.getElementById('statWithImg').textContent = withImg + ' ta';
+
+      document.getElementById('statProductCount').textContent = list.length + ' ta';
+      document.getElementById('statInStock').textContent = inStock + ' ta';
+      document.getElementById('statLowStock').textContent = lowStock + ' ta';
+      document.getElementById('statOutStock').textContent = outStock + ' ta';
+
+      document.getElementById('statCategoryCount').textContent = Object.keys(cats).length + ' ta';
+      document.getElementById('statBranchVogue').textContent = vogue + ' ta';
+      document.getElementById('statBranchCouture').textContent = couture + ' ta';
+      document.getElementById('statBranchMain').textContent = main + ' ta';
+
+      const keys = Object.keys(cats);
+      document.getElementById('categoryBreakdown').innerHTML = keys.length
+        ? keys.map(function(k) {
+            return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;"><span>' + esc(k) + '</span><strong>' + Number(cats[k]).toLocaleString() + ' UZS</strong></div>';
+          }).join('')
+        : "Ma'lumot yo'q";
+    }
+
+    function setLang(lang) {
+      document.getElementById('fieldsUz').classList.toggle('hidden', lang !== 'uz');
+      document.getElementById('fieldsRu').classList.toggle('hidden', lang !== 'ru');
+    }
+
+    function handleFileSelect(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      const img = document.getElementById('imgPreview');
+      if (!f) {
+        selectedFile = null;
+        document.getElementById('uploadStatus').textContent = '';
+        return;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        alert("Rasm hajmi 10 MB dan oshmasligi kerak!");
+        ev.target.value = '';
+        return;
+      }
+      selectedFile = f;
+      document.getElementById('uploadStatus').textContent = 'Tanlandi: ' + f.name;
+      img.src = URL.createObjectURL(f);
+      img.classList.remove('hidden');
+    }
+
+    async function uploadImageFile(file) {
+      const ext = (String(file.name || 'jpg').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const path = 'items/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+      const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET_NAME + '/' + path, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': file.type || 'image/jpeg',
+          'x-upsert': 'false'
+        },
+        body: file
+      });
+      if (!res.ok) throw new Error('Rasm yuklanmadi (HTTP ' + res.status + ')');
+      return SUPABASE_URL + '/storage/v1/object/public/' + BUCKET_NAME + '/' + path;
+    }
+
+    function addCharacteristicRow(d) {
+      const item = d || {};
+      const div = document.createElement('div');
+      div.className = 'char-row';
+      div.style.cssText = 'background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;';
+      div.innerHTML =
+        '<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:11px;color:#64748b;">' +
+          '<span>Variant</span><button type="button" onclick="this.closest(\'.char-row\').remove()" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<div class="row-3">' +
+          '<input type="text" value="' + esc(item.name || '') + '" placeholder="Masalan: M/L 42" class="input char-name" />' +
+          '<select class="select char-unit">' + unitOptions(item.unit || 'dona') + '</select>' +
+          '<input type="number" value="' + (item.price != null ? item.price : '') + '" placeholder="Narx" class="input char-price" />' +
+        '</div>';
+      document.getElementById('characteristicsList').appendChild(div);
+    }
+
+    function clearCharacteristics() {
+      document.getElementById('characteristicsList').innerHTML = '';
+    }
+
+    function addExtraGroup(g) {
+      const grp = g || {};
+      const box = document.createElement('div');
+      box.className = 'extra-group';
+      box.style.cssText = 'background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;';
+      box.innerHTML =
+        '<input type="text" value="' + esc(grp.group_name || '') + '" placeholder="Parametr nomi (masalan: Rangi)" class="input extra-group-name" style="width:100%;margin-bottom:8px;" />' +
+        '<div class="extra-items" style="display:flex;flex-direction:column;gap:6px;"></div>' +
+        '<div style="margin-top:6px;text-align:right;"><button type="button" class="btn-secondary" onclick="addExtraItem(this.closest(\'.extra-group\').querySelector(\'.extra-items\'))">+ Qator</button></div>';
+      const itemsWrap = box.querySelector('.extra-items');
+      const arr = Array.isArray(grp.items) && grp.items.length ? grp.items : [{}];
+      arr.forEach(function(it) { addExtraItem(itemsWrap, it); });
+      document.getElementById('extraCharacteristicsList').appendChild(box);
+    }
+
+    function addExtraItem(wrap, it) {
+      const item = it || {};
+      const row = document.createElement('div');
+      row.className = 'row-3 extra-item-row';
+      row.innerHTML =
+        '<input type="text" value="' + esc(item.name || '') + '" placeholder="Nomi" class="input extra-item-name" />' +
+        '<select class="select extra-item-unit">' + unitOptions(item.unit || 'dona') + '</select>' +
+        '<div style="display:flex;gap:4px;"><input type="number" value="' + (item.price != null ? item.price : '') + '" placeholder="Narx" class="input extra-item-price" style="width:100%;" /><button type="button" onclick="this.closest(\'.extra-item-row\').remove()" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button></div>';
+      wrap.appendChild(row);
+    }
+
+    function removeLastExtraGroup() {
+      const groups = document.querySelectorAll('#extraCharacteristicsList .extra-group');
+      if (groups.length) groups[groups.length - 1].remove();
+    }
+
+    function renderBranches() {
+      const wrap = document.getElementById('selectedBranches');
+      wrap.innerHTML = currentBranches.length
+        ? currentBranches.map(function(b, i) {
+            return '<span class="chip">' + esc(b) + ' <button type="button" onclick="removeBranch(' + i + ')" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button></span>';
+          }).join('')
+        : '<span style="font-size:12px;color:#94a3b8;">Filial tanlanmagan</span>';
+    }
+
+    function addBranchFromSelect() {
+      const sel = document.getElementById('branchSelect');
+      const val = sel.value.trim();
+      if (val && currentBranches.indexOf(val) === -1) {
+        currentBranches.push(val);
+        renderBranches();
+      }
+      sel.value = '';
+    }
+
+    function removeBranch(i) {
+      currentBranches.splice(i, 1);
+      renderBranches();
+    }
+
+    function collectCharacteristics() {
+      return Array.prototype.slice.call(document.querySelectorAll('#characteristicsList .char-row')).map(function(r) {
+        return {
+          name: r.querySelector('.char-name').value.trim(),
+          unit: r.querySelector('.char-unit').value,
+          price: Number(r.querySelector('.char-price').value) || 0
+        };
+      }).filter(function(x) { return x.name || x.price > 0; });
+    }
+
+    function collectExtraCharacteristics() {
+      return Array.prototype.slice.call(document.querySelectorAll('#extraCharacteristicsList .extra-group')).map(function(g) {
+        const items = Array.prototype.slice.call(g.querySelectorAll('.extra-item-row')).map(function(r) {
+          return {
+            name: r.querySelector('.extra-item-name').value.trim(),
+            unit: r.querySelector('.extra-item-unit').value,
+            price: Number(r.querySelector('.extra-item-price').value) || 0
+          };
+        }).filter(function(i) { return i.name || i.price > 0; });
+        return { group_name: g.querySelector('.extra-group-name').value.trim(), items: items };
+      }).filter(function(g) { return g.group_name || g.items.length > 0; });
+    }
+
+    function openDrawer(item) {
+      const it = item || null;
+      setLang('uz');
+      selectedFile = null;
+      document.getElementById('fImageFile').value = '';
+      document.getElementById('uploadStatus').textContent = '';
+
+      document.getElementById('editId').value = it ? it.id : '';
+      document.getElementById('drawerTitle').textContent = it ? "Mahsulotni o'zgartirish" : "Yangi mahsulot";
+      document.getElementById('fImageUrl').value = (it && it.image_url) || '';
+      document.getElementById('fNameUz').value = (it && it.name_uz) || '';
+      document.getElementById('fDescUz').value = (it && it.description_uz) || '';
+      document.getElementById('fNameRu').value = (it && it.name_ru) || '';
+      document.getElementById('fDescRu').value = (it && it.description_ru) || '';
+      document.getElementById('fCategory').value = (it && it.category) || '';
+      document.getElementById('fPrice').value = (it && it.price) || '';
+      document.getElementById('fUnit').innerHTML = unitOptions((it && it.unit) || 'dona');
+      document.getElementById('fStock').value = (it && it.stock != null) ? it.stock : 1;
+
+      const prev = document.getElementById('imgPreview');
+      if (it && it.image_url) { prev.src = it.image_url; prev.classList.remove('hidden'); }
+      else { prev.src = ''; prev.classList.add('hidden'); }
+
+      clearCharacteristics();
+      const chars = (it && Array.isArray(it.characteristics)) ? it.characteristics : [];
+      if (chars.length) chars.forEach(addCharacteristicRow); else addCharacteristicRow();
+
+      document.getElementById('extraCharacteristicsList').innerHTML = '';
+      const extras = (it && Array.isArray(it.extra_characteristics)) ? it.extra_characteristics : [];
+      if (extras.length) extras.forEach(addExtraGroup); else addExtraGroup();
+
+      currentBranches = (it && Array.isArray(it.branches)) ? it.branches.slice() : [];
+      renderBranches();
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('productDrawer').classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('productDrawer').classList.add('hidden');
+    }
+
+    async function loadProducts() {
+      setNotice('Baza bilan ulanmoqda...', false);
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 6000);
+
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=*&order=id.desc', {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY
+          },
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error('HTTP ' + res.status + ': ' + errText);
+        }
+
+        const data = await res.json();
+        allProducts = Array.isArray(data) ? data : [];
+        setNotice('Jami mahsulotlar: ' + allProducts.length + ' ta', false);
+        renderTable();
+        if (!document.getElementById('dashboardView').classList.contains('hidden')) {
+          renderDashboard();
+        }
+      } catch (e) {
+        clearTimeout(timer);
+        const msg = e.name === 'AbortError' ? "Supabase javob bermadi (6s)." : e.message;
+        setNotice('Xatolik: ' + msg, true);
+        document.getElementById('productTable').innerHTML =
+          '<tr><td colspan="5" style="text-align:center;color:#dc2626;padding:24px;">Yuklanmadi: ' + esc(msg) + '</td></tr>';
+      }
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const branch = document.getElementById('branchFilter').value;
+
+      const list = allProducts.filter(function(p) {
+        const matchName = String(p.name_uz || '').toLowerCase().indexOf(q) !== -1;
+        const br = Array.isArray(p.branches) ? p.branches : [];
+        const matchBranch = !branch || br.indexOf(branch) !== -1;
+        return matchName && matchBranch;
+      });
+
+      const tbody = document.getElementById('productTable');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">Mahsulot topilmadi</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(function(p) {
+        const br = Array.isArray(p.branches) ? p.branches : [];
+        const chars = Array.isArray(p.characteristics) ? p.characteristics : [];
+        const safeObj = encodeURIComponent(JSON.stringify(p));
+        const imgSrc = p.image_url ? esc(p.image_url) : '';
+        const imgTag = imgSrc
+          ? '<img src="' + imgSrc + '" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid #e2e8f0;flex-shrink:0;" />'
+          : '<div style="width:44px;height:44px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;flex-shrink:0;">Rasm</div>';
+
+        return '<tr>' +
+          '<td><div style="display:flex;gap:10px;align-items:center;">' + imgTag + '<div>' +
+            '<div style="font-weight:600;color:#0f172a;">' + esc(p.name_uz) + '</div>' +
+            '<div style="font-size:12px;color:#64748b;">' + esc(p.description_uz || '') + '</div>' +
+            (chars.length ? '<div style="font-size:11px;color:#047857;margin-top:3px;">Variantlar: ' + chars.length + ' ta</div>' : '') +
+          '</div></div></td>' +
+          '<td><div>' + esc(p.category || 'Umumiy') + '</div>' + (br.length ? '<div style="font-size:12px;color:#047857;">' + esc(br.join(', ')) + '</div>' : '') + '</td>' +
+          '<td style="font-weight:700;">' + (Number(p.price) || 0).toLocaleString() + ' UZS</td>' +
+          '<td><span class="badge">' + (Number(p.stock) || 0) + ' ' + esc(p.unit || 'dona') + '</span></td>' +
+          '<td style="text-align:right;white-space:nowrap;">' +
+            '<button type="button" class="btn-secondary" onclick="openDrawerByEncoded(\'' + safeObj + '\')">Tahrirlash</button> ' +
+            '<button type="button" class="btn-danger" onclick="deleteProduct(' + p.id + ')">O\'chirish</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function openDrawerByEncoded(enc) {
+      openDrawer(JSON.parse(decodeURIComponent(enc)));
+    }
+
+    async function saveProduct() {
+      const id = document.getElementById('editId').value;
+      const nameUz = document.getElementById('fNameUz').value.trim();
+      if (!nameUz) return alert("Mahsulot nomini (O'zbek) kiriting!");
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saqlanmoqda...';
+
+      try {
+        let imageUrl = document.getElementById('fImageUrl').value.trim();
+        if (selectedFile) {
+          document.getElementById('uploadStatus').textContent = 'Rasm yuklanmoqda...';
+          imageUrl = await uploadImageFile(selectedFile);
+          document.getElementById('fImageUrl').value = imageUrl;
+        }
+
+        const payload = {
+          image_url: imageUrl,
+          name_uz: nameUz,
+          description_uz: document.getElementById('fDescUz').value.trim(),
+          name_ru: document.getElementById('fNameRu').value.trim(),
+          description_ru: document.getElementById('fDescRu').value.trim(),
+          category: document.getElementById('fCategory').value.trim() || 'Umumiy',
+          price: Number(document.getElementById('fPrice').value) || 0,
+          unit: document.getElementById('fUnit').value,
+          stock: Number(document.getElementById('fStock').value) || 0,
+          characteristics: collectCharacteristics(),
+          extra_characteristics: collectExtraCharacteristics(),
+          branches: currentBranches
+        };
+
+        const url = id
+          ? SUPABASE_URL + '/rest/v1/products?id=eq.' + encodeURIComponent(id)
+          : SUPABASE_URL + '/rest/v1/products';
+
+        const res = await fetch(url, {
+          method: id ? 'PATCH' : 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + await res.text());
+        closeDrawer();
+        loadProducts();
+      } catch (e) {
+        alert('Xatolik: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Saqlash';
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Ushbu mahsulotni o'chirmoqchimisiz?")) return;
+      const res = await fetch(SUPABASE_URL + '/rest/v1/products?id=eq.' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY
+        }
+      });
+      if (!res.ok) return alert("O'chirishda xatolik: HTTP " + res.status);
+      loadProducts();
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
