@@ -1,101 +1,276 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Omborchi</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{--bg:#eef1f6;--card:#fff;--ink:#101828;--mut:#667085;--acc:#0b6e4f;--line:#d9dee7}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#18202f;--ink:#f2f4f7;--mut:#98a2b3;--acc:#3ddc97;--line:#2a3447}}
-*{box-sizing:border-box;margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:0 14px 110px}
-header{padding:18px 0 10px}
-h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
-p.sub{color:var(--mut);font-size:14px;margin-top:2px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.pic{aspect-ratio:1;background:var(--line);display:grid;place-items:center;font-size:44px}
-.pic img{width:100%;height:100%;object-fit:cover}
-.info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
-.name{font-size:14px;font-weight:600;line-height:1.25}
-.price{font-size:15px;font-weight:800;color:var(--acc)}
-.add,.qty button{border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;padding:9px;cursor:pointer;margin-top:auto}
-.qty{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
-.qty button{width:36px;margin:0;padding:7px}
-.qty span{font-weight:700}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:none}
-.bar.on{display:block}
-.bar button{width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px;font-weight:800;padding:14px;cursor:pointer}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omborchi — Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
-<header>
-  <h1>Omborchi</h1>
-  <p class="sub">Mahsulotni tanlang, savatga qo'shing</p>
-</header>
-<main class="grid" id="grid"></main>
-<div class="bar" id="bar"><button id="order"></button></div>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex">
 
-<script>
-// ===== MAHSULOTLAR — shu yerni o'zgartiring =====
-// img: rasm havolasi (bo'sh qolsa emoji chiqadi)
-const PRODUCTS = [
-  {id:1, name:"Erkaklar futbolkasi", price:89000,  emoji:"👕", img:""},
-  {id:2, name:"Ayollar ko'ylagi",   price:159000, emoji:"👗", img:""},
-  {id:3, name:"Jinsi shim",         price:189000, emoji:"👖", img:""},
-  {id:4, name:"Bolalar kurtkasi",   price:219000, emoji:"🧥", img:""},
-  {id:5, name:"Sport krossovka",    price:249000, emoji:"👟", img:""},
-  {id:6, name:"Kepka",              price:49000,  emoji:"🧢", img:""}
-];
-// ================================================
+  <!-- Chap menyu (Robosell uslubida) -->
+  <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col justify-between p-4">
+    <div>
+      <div class="flex items-center gap-2 px-2 py-3 mb-6">
+        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">O</span>
+        <span class="font-bold text-lg text-slate-900">Omborchi Admin</span>
+      </div>
+      <nav class="space-y-1 text-sm">
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 hover:bg-slate-50">📊 Boshqaruv paneli <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">tez kunda</span></a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 hover:bg-slate-50">🧾 Buyurtmalar <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">tez kunda</span></a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">📦 Mahsulotlar</a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-500 hover:bg-slate-50">👥 Mijozlar <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">tez kunda</span></a>
+      </nav>
+    </div>
+    <div class="bg-emerald-900 text-white text-xs font-semibold text-center py-2.5 rounded-lg">
+      SELF-HOSTED • BEPUL
+    </div>
+  </aside>
 
-const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+  <!-- Asosiy oyna -->
+  <main class="flex-1 p-4 md:p-8 max-w-6xl mx-auto w-full">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Mahsulotlar</h1>
+        <p class="text-sm text-slate-500">Do'kon tovarlari, narxlar va ombor qoldig'ini boshqarish</p>
+      </div>
+      <button onclick="openDrawer()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2.5 rounded-lg shadow-sm">
+        + Yangi mahsulot
+      </button>
+    </div>
 
-const cart = {};
-const fmt = n => n.toLocaleString("ru-RU").replace(/\u00a0/g," ") + " so'm";
-const grid = document.getElementById("grid");
-const bar = document.getElementById("bar");
-const orderBtn = document.getElementById("order");
+    <!-- Qidiruv paneli -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 mb-4 flex flex-wrap gap-3 justify-between items-center">
+      <input id="searchInput" oninput="renderTable()" type="text" placeholder="🔍 Mahsulot nomi bo'yicha qidirish..." class="w-full md:w-80 border border-slate-200 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+      <button onclick="loadProducts()" class="text-sm text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg border border-slate-200">🔄 Yangilash</button>
+    </div>
 
-function render(){
-  grid.innerHTML = PRODUCTS.map(p => {
-    const q = cart[p.id] || 0;
-    const pic = p.img ? `<img src="${p.img}" alt="">` : p.emoji;
-    const ctl = q
-      ? `<div class="qty"><button data-d="-1" data-id="${p.id}" aria-label="Kamaytirish">−</button><span>${q}</span><button data-d="1" data-id="${p.id}" aria-label="Ko'paytirish">+</button></div>`
-      : `<button class="add" data-d="1" data-id="${p.id}">Savatga qo'shish</button>`;
-    return `<div class="item"><div class="pic">${pic}</div><div class="info"><div class="name">${p.name}</div><div class="price">${fmt(p.price)}</div>${ctl}</div></div>`;
-  }).join("");
-  const count = Object.values(cart).reduce((a,b)=>a+b,0);
-  const total = PRODUCTS.reduce((s,p)=>s+(cart[p.id]||0)*p.price,0);
-  bar.classList.toggle("on", count>0);
-  orderBtn.textContent = `Buyurtma berish · ${fmt(total)}`;
-}
+    <!-- Mahsulotlar jadvali -->
+    <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase">
+          <tr>
+            <th class="p-4">Mahsulot</th>
+            <th class="p-4">Kategoriya</th>
+            <th class="p-4">Narx</th>
+            <th class="p-4">Ombor qoldig'i</th>
+            <th class="p-4 text-right">Amallar</th>
+          </tr>
+        </thead>
+        <tbody id="productTable" class="divide-y divide-slate-100 text-sm">
+          <tr><td colspan="5" class="p-6 text-center text-slate-400">Yuklanmoqda...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
 
-grid.addEventListener("click", e => {
-  const b = e.target.closest("button[data-id]");
-  if(!b) return;
-  const id = +b.dataset.id;
-  cart[id] = Math.max(0, (cart[id]||0) + +b.dataset.d);
-  if(!cart[id]) delete cart[id];
-  render();
-});
+  <!-- O'ng tomondan ochiladigan tahrirlash/qo'shish oynasi (Drawer) -->
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 bg-black/40 hidden z-40"></div>
+  <div id="productDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+      <h2 id="drawerTitle" class="text-lg font-bold text-slate-900">Yangi mahsulot</h2>
+      <button onclick="closeDrawer()" class="text-slate-400 hover:text-slate-700 text-xl">✕</button>
+    </div>
 
-orderBtn.addEventListener("click", () => {
-  let total = 0;
-  const lines = PRODUCTS.filter(p=>cart[p.id]).map(p => {
-    total += cart[p.id]*p.price;
-    return `• ${p.name} × ${cart[p.id]} = ${fmt(cart[p.id]*p.price)}`;
-  });
-  const text = "🛒 Yangi buyurtma:\n" + lines.join("\n") + "\n\nJami: " + fmt(total);
-  const url = "https://t.me/share/url?url=%20&text=" + encodeURIComponent(text);
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
-});
+    <div class="p-5 overflow-y-auto flex-1 space-y-4 text-sm">
+      <input type="hidden" id="editId" />
 
-render();
-</script>
+      <!-- Rasm havolasi va ko'rinishi -->
+      <div>
+        <label class="block font-medium text-slate-700 mb-1">Rasm havolasi (URL)</label>
+        <input id="fImage" oninput="previewImg()" type="text" placeholder="https://..." class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        <img id="imgPreview" src="" class="mt-2 h-24 w-24 object-cover rounded-lg border border-slate-200 hidden" />
+      </div>
+
+      <!-- Til tugmalari -->
+      <div class="flex gap-2 border-b border-slate-200 pb-3">
+        <button type="button" id="btnUz" onclick="setLang('uz')" class="px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 font-medium">🇺🇿 O'zbek</button>
+        <button type="button" id="btnRu" onclick="setLang('ru')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600">🇷🇺 Русский</button>
+      </div>
+
+      <!-- O'zbekcha maydonlar -->
+      <div id="fieldsUz" class="space-y-3">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Mahsulot nomi (O'zbek) *</label>
+          <input id="fNameUz" type="text" placeholder="Masalan: Qishki universal kurtka" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Ta'rif (O'zbek)</label>
+          <textarea id="fDescUz" rows="3" placeholder="Mahsulot haqida batafsil ma'lumot..." class="w-full border border-slate-200 rounded-lg px-3 py-2"></textarea>
+        </div>
+      </div>
+
+      <!-- Ruscha maydonlar -->
+      <div id="fieldsRu" class="space-y-3 hidden">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Название товара (Русский)</label>
+          <input id="fNameRu" type="text" placeholder="Например: Зимняя куртка" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Описание (Русский)</label>
+          <textarea id="fDescRu" rows="3" placeholder="Подробное описание товара..." class="w-full border border-slate-200 rounded-lg px-3 py-2"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-medium text-slate-700 mb-1">Kategoriya</label>
+        <input id="fCategory" type="text" placeholder="Masalan: Ustiboshlar" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Narx (UZS) *</label>
+          <input id="fPrice" type="number" placeholder="269000" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">O'lchov birligi</label>
+          <select id="fUnit" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white">
+            <option value="dona">dona</option>
+            <option value="komplekt">komplekt</option>
+            <option value="kg">kg</option>
+            <option value="metr">metr</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-medium text-slate-700 mb-1">Ombordagi soni</label>
+        <input id="fStock" type="number" value="1" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-200 flex justify-end gap-3 bg-slate-50">
+      <button onclick="closeDrawer()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700">Bekor qilish</button>
+      <button onclick="saveProduct()" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium">Saqlash</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://sieiokeqidzwrxxbaqma.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_GaMFK7x6UIMqKLPRZCYXZw_K4QnQwGj';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allProducts = [];
+
+    function setLang(lang) {
+      document.getElementById('fieldsUz').classList.toggle('hidden', lang !== 'uz');
+      document.getElementById('fieldsRu').classList.toggle('hidden', lang !== 'ru');
+      document.getElementById('btnUz').className = lang === 'uz'
+        ? 'px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 font-medium'
+        : 'px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600';
+      document.getElementById('btnRu').className = lang === 'ru'
+        ? 'px-3 py-1.5 rounded-lg border border-emerald-600 bg-emerald-50 text-emerald-700 font-medium'
+        : 'px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600';
+    }
+
+    function previewImg() {
+      const url = document.getElementById('fImage').value.trim();
+      const img = document.getElementById('imgPreview');
+      if (url) { img.src = url; img.classList.remove('hidden'); }
+      else { img.classList.add('hidden'); }
+    }
+
+    function openDrawer(item = null) {
+      setLang('uz');
+      document.getElementById('editId').value = item ? item.id : '';
+      document.getElementById('drawerTitle').innerText = item ? "Mahsulotni o'zgartirish" : "Yangi mahsulot";
+      document.getElementById('fImage').value = item?.image_url || '';
+      document.getElementById('fNameUz').value = item?.name_uz || '';
+      document.getElementById('fDescUz').value = item?.description_uz || '';
+      document.getElementById('fNameRu').value = item?.name_ru || '';
+      document.getElementById('fDescRu').value = item?.description_ru || '';
+      document.getElementById('fCategory').value = item?.category || '';
+      document.getElementById('fPrice').value = item?.price || '';
+      document.getElementById('fUnit').value = item?.unit || 'dona';
+      document.getElementById('fStock').value = item?.stock ?? 1;
+      previewImg();
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('productDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('productDrawer').classList.add('translate-x-full');
+    }
+
+    async function loadProducts() {
+      const { data, error } = await db.from('products').select('*').order('id', { ascending: false });
+      if (error) {
+        document.getElementById('productTable').innerHTML = `<tr><td colspan="5" class="p-6 text-center text-red-500">Xatolik: ${error.message}</td></tr>`;
+        return;
+      }
+      allProducts = data || [];
+      renderTable();
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allProducts.filter(p => (p.name_uz || '').toLowerCase().includes(q));
+      const tbody = document.getElementById('productTable');
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Mahsulot topilmadi</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-4 flex items-center gap-3">
+            <img src="${p.image_url || 'https://placehold.co/48x48?text=Rasm'}" class="w-11 h-11 rounded-lg object-cover border border-slate-200" />
+            <div>
+              <div class="font-medium text-slate-900">${p.name_uz}</div>
+              <div class="text-xs text-slate-400 line-clamp-1">${p.description_uz || ''}</div>
+            </div>
+          </td>
+          <td class="p-4 text-slate-600">${p.category || 'Umumiy'}</td>
+          <td class="p-4 font-semibold text-slate-900">${Number(p.price).toLocaleString()} UZS</td>
+          <td class="p-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium ${p.stock > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}">
+              ${p.stock} ${p.unit || 'dona'}
+            </span>
+          </td>
+          <td class="p-4 text-right space-x-2">
+            <button onclick='openDrawer(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700">Tahrirlash</button>
+            <button onclick="deleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600">O'chirish</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function saveProduct() {
+      const id = document.getElementById('editId').value;
+      const payload = {
+        image_url: document.getElementById('fImage').value.trim(),
+        name_uz: document.getElementById('fNameUz').value.trim(),
+        description_uz: document.getElementById('fDescUz').value.trim(),
+        name_ru: document.getElementById('fNameRu').value.trim(),
+        description_ru: document.getElementById('fDescRu').value.trim(),
+        category: document.getElementById('fCategory').value.trim() || 'Umumiy',
+        price: Number(document.getElementById('fPrice').value) || 0,
+        unit: document.getElementById('fUnit').value,
+        stock: Number(document.getElementById('fStock').value) || 0
+      };
+
+      if (!payload.name_uz) return alert("Mahsulot nomini (O'zbek) kiriting!");
+
+      const { error } = id
+        ? await db.from('products').update(payload).eq('id', id)
+        : await db.from('products').insert([payload]);
+
+      if (error) return alert('Xatolik: ' + error.message);
+      closeDrawer();
+      loadProducts();
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Ushbu mahsulotni o'chirmoqchimisiz?")) return;
+      await db.from('products').delete().eq('id', id);
+      loadProducts();
+    }
+
+    loadProducts();
+  </script>
 </body>
 </html>
