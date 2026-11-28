@@ -104,6 +104,8 @@
   </aside>
 
   <main class="main">
+    <div id="syncBar" class="status-msg" style="margin-bottom:10px;">Baza bilan ulanmoqda...</div>
+
     <!-- DASHBOARD VIEW -->
     <section id="dashboardView">
       <div class="header-row">
@@ -165,7 +167,7 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <h2 style="font-size:16px;font-weight:700;">Daromadlar statistikasi</h2>
-            <span id="chartRangeLabel" style="font-size:12px;color:#64748b;">Oxirgi 7 kun</span>
+            <span style="font-size:12px;color:#64748b;">Oxirgi 7 kun</span>
           </div>
           <div id="revenueChartBox" style="width:100%;height:210px;"></div>
         </div>
@@ -178,3 +180,1240 @@
             <div style="display:flex;justify-content:space-between;font-size:13px;"><span>✈️ Telegram bot</span><strong id="platTgCount">0</strong></div>
             <div class="prog-bg"><div id="platTgBar" class="prog-fill" style="width:0%;"></div></div>
           </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span>🌐 Veb-sayt</span><strong id="platWebCount">0</strong></div>
+            <div class="prog-bg"><div id="platWebBar" class="prog-fill" style="width:0%;background:#059669;"></div></div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span>📱 Instagram / Admin</span><strong id="platOtherCount">0</strong></div>
+            <div class="prog-bg"><div id="platOtherBar" class="prog-fill" style="width:0%;background:#8b5cf6;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2-eq">
+        <div class="card">
+          <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">Ombor qiymati & Filiallar</h2>
+          <div class="stat-row"><span>• Umumiy ombor qiymati</span><strong id="statTotalValue">0 UZS</strong></div>
+          <div class="stat-row"><span>• Mahsulot pozitsiyalari</span><strong id="statProductCount">0 ta</strong></div>
+          <div class="stat-row"><span>• Kam qolgan (≤ 3) / Tugagan</span><strong id="statStockAlerts">0 / 0 ta</strong></div>
+          <div class="stat-row"><span>• MELANO Vogue / Couture / Asosiy</span><strong id="statBranchesSummary">0 / 0 / 0 ta</strong></div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">Top mahsulotlar</h2>
+          <div id="topProductsList" style="font-size:13px;color:#334155;">Ma'lumot yo'q</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORDERS VIEW -->
+    <section id="ordersView" class="hidden">
+      <div class="header-row">
+        <div>
+          <h1 class="title">Buyurtmalar ro'yxati</h1>
+          <p class="subtitle">Kelgan buyurtmalarni qabul qilish, holatini yuritish va yig'ish varaqasi</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn-secondary" onclick="printPickingSheet()">📋 Yig'ish varaqasi</button>
+          <button type="button" class="btn-secondary" onclick="toggleAutoReplyInfo()">💬 Avto-javob</button>
+          <button type="button" class="btn-secondary" onclick="exportOrdersCsv()">⬇ Eksport</button>
+          <button type="button" class="btn-primary" onclick="openOrderDrawer()">+ Yangi buyurtma</button>
+        </div>
+      </div>
+
+      <div id="autoReplyBox" class="card hidden" style="background:#f0fdf4;border-color:#bbf7d0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:13px;color:#065f46;">Avto-javob holati:</strong>
+            <span style="font-size:13px;color:#047857;">Yangi buyurtma tushganda Telegram / n8n orqali mijozga avtomatik xabar yuborish tayyor.</span>
+          </div>
+          <button type="button" class="btn-secondary" onclick="toggleAutoReplyInfo()">Yopish</button>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="all" onclick="setOrderTab('all')">Barchasi <span id="cntAll" class="tab-pill">0</span></button>
+        <button type="button" class="tab-btn" data-tab="Yangi" onclick="setOrderTab('Yangi')">Yangi <span id="cntYangi" class="tab-pill">0</span></button>
+        <button type="button" class="tab-btn" data-tab="Jarayonda" onclick="setOrderTab('Jarayonda')">Jarayonda <span id="cntJarayonda" class="tab-pill">0</span></button>
+        <button type="button" class="tab-btn" data-tab="Muddati o'tgan" onclick="setOrderTab(&quot;Muddati o'tgan&quot;)">Muddati o'tgan <span id="cntOverdue" class="tab-pill">0</span></button>
+        <button type="button" class="tab-btn" data-tab="Tayyor" onclick="setOrderTab('Tayyor')">Tayyor <span id="cntTayyor" class="tab-pill">0</span></button>
+        <button type="button" class="tab-btn" data-tab="Yo'lda" onclick="setOrderTab(&quot;Yo'lda&quot;)">Yo'lda <span id="cntYolda" class="tab-pill">0</span></button>
+        <button type="button" class="tab-btn" data-tab="history" onclick="setOrderTab('history')">Buyurtmalar tarixi <span id="cntHistory" class="tab-pill">0</span></button>
+      </div>
+
+      <div class="card toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;">
+          <input id="orderSearchInput" oninput="renderOrdersTable()" type="text" placeholder="🔍 Buyurtma ID'si, mijoz ismi yoki telefon bo'yicha qidirish..." class="input" style="min-width:270px;" />
+          <select id="orderBranchFilter" onchange="renderOrdersTable()" class="select">
+            <option value="">Barcha filiallar</option>
+            <option value="MELANO Vogue">MELANO Vogue</option>
+            <option value="MELANO Couture">MELANO Couture</option>
+            <option value="Asosiy ombor">Asosiy ombor</option>
+          </select>
+        </div>
+        <button type="button" class="btn-secondary" onclick="loadOrders()">🔄 Yangilash</button>
+      </div>
+
+      <div id="ordersNotice" class="status-msg" style="margin-bottom:10px;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Buyurtma ID'si</th>
+              <th>Mijoz ismi</th>
+              <th>Sana va vaqt</th>
+              <th>Narx</th>
+              <th>To'lov usuli</th>
+              <th>Yetkazib berish turi</th>
+              <th>Holat</th>
+              <th>Platforma</th>
+              <th style="text-align:right;">Harakat</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTable">
+            <tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:24px;">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PRODUCTS VIEW -->
+    <section id="productsView" class="hidden">
+      <div class="header-row">
+        <div>
+          <h1 class="title">Mahsulotlar</h1>
+          <p class="subtitle">Do'kon tovarlari, narxlar, xarakteristikalar va ombor qoldig'ini boshqarish</p>
+        </div>
+        <button type="button" class="btn-primary" onclick="openDrawer()">+ Yangi mahsulot</button>
+      </div>
+
+      <div class="card toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;">
+          <input id="searchInput" oninput="renderTable()" type="text" placeholder="🔍 Mahsulot nomi bo'yicha qidirish..." class="input" style="min-width:240px;" />
+          <select id="branchFilter" onchange="renderTable()" class="select">
+            <option value="">Barcha filiallar</option>
+            <option value="MELANO Vogue">MELANO Vogue</option>
+            <option value="MELANO Couture">MELANO Couture</option>
+            <option value="Asosiy ombor">Asosiy ombor</option>
+          </select>
+        </div>
+        <button type="button" class="btn-secondary" onclick="loadProducts()">🔄 Yangilash</button>
+      </div>
+
+      <div id="pageNotice" class="status-msg" style="margin-bottom:10px;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mahsulot</th>
+              <th>Kategoriya / Filial</th>
+              <th>Narx</th>
+              <th>Ombor qoldig'i</th>
+              <th style="text-align:right;">Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="productTable">
+            <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="drawerBackdrop" class="backdrop hidden" onclick="closeAllModals()"></div>
+
+  <!-- PRODUCT DRAWER -->
+  <div id="productDrawer" class="drawer hidden">
+    <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="drawerTitle" style="font-size:18px;font-weight:700;">Yangi mahsulot</h2>
+      <button type="button" onclick="closeDrawer()" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#64748b;">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <input type="hidden" id="editId" />
+      <input type="hidden" id="fImageUrl" />
+
+      <div>
+        <label class="field-label">Rasm yuklash (JPEG, PNG, WEBP — 10 MB gacha)</label>
+        <input id="fImageFile" onchange="handleFileSelect(event)" type="file" accept="image/jpeg,image/png,image/webp" class="input" style="width:100%;" />
+        <div id="uploadStatus" class="status-msg"></div>
+        <img id="imgPreview" src="" alt="" class="hidden" style="margin-top:8px;width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;" />
+      </div>
+
+      <div style="display:flex;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
+        <button type="button" id="btnUz" class="btn-primary" style="padding:6px 12px;font-size:12px;" onclick="setLang('uz')">🇺🇿 O'zbek</button>
+        <button type="button" id="btnRu" class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="setLang('ru')">🇷🇺 Русский</button>
+      </div>
+
+      <div id="fieldsUz" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="field-label">Mahsulot nomi (O'zbek) *</label>
+          <input id="fNameUz" type="text" placeholder="Masalan: Qishki kurtka" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Ta'rif (O'zbek)</label>
+          <textarea id="fDescUz" rows="2" placeholder="Mahsulot haqida ma'lumot..." class="textarea" style="width:100%;"></textarea>
+        </div>
+      </div>
+
+      <div id="fieldsRu" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="field-label">Название товара (Русский)</label>
+          <input id="fNameRu" type="text" placeholder="Например: Зимняя куртка" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Описание (Русский)</label>
+          <textarea id="fDescRu" rows="2" placeholder="Описание товара..." class="textarea" style="width:100%;"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Kategoriya</label>
+        <input id="fCategory" type="text" placeholder="Masalan: Ustiboshlar" class="input" style="width:100%;" />
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label">Narx (UZS) *</label>
+          <input id="fPrice" type="number" placeholder="269000" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">O'lchov birligi</label>
+          <select id="fUnit" class="select" style="width:100%;"></select>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Ombordagi soni</label>
+        <input id="fStock" type="number" value="1" class="input" style="width:100%;" />
+      </div>
+
+      <div class="box-soft">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:13px;">Mahsulot xarakteristikasi</strong>
+          <button type="button" class="btn-danger" onclick="clearCharacteristics()">🗑 Tozalash</button>
+        </div>
+        <div id="characteristicsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="margin-top:8px;text-align:right;">
+          <button type="button" class="btn-secondary" onclick="addCharacteristicRow()">+ Qo'shish</button>
+        </div>
+      </div>
+
+      <div class="box-soft">
+        <strong style="display:block;font-size:13px;margin-bottom:8px;">Qo'shimcha xarakteristikalar</strong>
+        <div id="extraCharacteristicsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button type="button" class="btn-danger" style="flex:1;" onclick="removeLastExtraGroup()">🗑 Parametrni o'chirish</button>
+          <button type="button" class="btn-secondary" style="flex:1;" onclick="addExtraGroup()">+ Qo'shimcha parametr</button>
+        </div>
+      </div>
+
+      <div class="box-soft">
+        <strong style="display:block;font-size:13px;margin-bottom:8px;">Filiallar</strong>
+        <div id="selectedBranches" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <select id="branchSelect" class="select" style="flex:1;">
+            <option value="">Filialni tanlang...</option>
+            <option value="MELANO Vogue">MELANO Vogue</option>
+            <option value="MELANO Couture">MELANO Couture</option>
+            <option value="Asosiy ombor">Asosiy ombor</option>
+          </select>
+          <button type="button" class="btn-secondary" onclick="addBranchFromSelect()">+ Qo'shish</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <button type="button" class="btn-secondary" onclick="closeDrawer()">Bekor qilish</button>
+      <button type="button" id="saveBtn" class="btn-primary" onclick="saveProduct()">Saqlash</button>
+    </div>
+  </div>
+
+  <!-- ORDER DRAWER -->
+  <div id="orderDrawer" class="drawer hidden">
+    <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="orderDrawerTitle" style="font-size:18px;font-weight:700;">Yangi buyurtma</h2>
+      <button type="button" onclick="closeOrderDrawer()" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#64748b;">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div>
+        <label class="field-label">Buyurtma ID'si (bo'sh qoldirilsa avtomatik yaratiladi)</label>
+        <input id="oNumber" type="text" placeholder="Masalan: 129579" class="input" style="width:100%;" />
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label">Mijoz ismi *</label>
+          <input id="oCustomerName" type="text" placeholder="Masalan: Qobilbek" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Telefon raqami</label>
+          <input id="oCustomerPhone" type="text" placeholder="+998901234567" class="input" style="width:100%;" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label">Narx (UZS) *</label>
+          <input id="oTotalPrice" type="number" placeholder="201300" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Holat</label>
+          <select id="oStatus" class="select" style="width:100%;">
+            <option value="Yangi">Yangi</option>
+            <option value="Jarayonda">Jarayonda</option>
+            <option value="Tayyor">Tayyor</option>
+            <option value="Yo'lda">Yo'lda</option>
+            <option value="Yakunlandi">Yakunlandi</option>
+            <option value="Bekor qilindi">Bekor qilindi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label">To'lov usuli</label>
+          <select id="oPaymentMethod" class="select" style="width:100%;">
+            <option value="Naqd">Naqd</option>
+            <option value="Kartadan kartaga">Kartadan kartaga</option>
+            <option value="Click">Click</option>
+            <option value="Payme">Payme</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Yetkazib berish turi</label>
+          <select id="oDeliveryType" class="select" style="width:100%;">
+            <option value="Olib ketish">Olib ketish</option>
+            <option value="Yetkazib berish">Yetkazib berish</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label">Filial</label>
+          <select id="oBranch" class="select" style="width:100%;">
+            <option value="Asosiy ombor">Asosiy ombor</option>
+            <option value="MELANO Vogue">MELANO Vogue</option>
+            <option value="MELANO Couture">MELANO Couture</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Platforma</label>
+          <select id="oPlatform" class="select" style="width:100%;">
+            <option value="Telegram">Telegram</option>
+            <option value="Veb-sayt">Veb-sayt</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Izoh / Manzil</label>
+        <textarea id="oNote" rows="2" placeholder="Qo'shimcha ma'lumot..." class="textarea" style="width:100%;"></textarea>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <button type="button" class="btn-secondary" onclick="closeOrderDrawer()">Bekor qilish</button>
+      <button type="button" id="saveOrderBtn" class="btn-primary" onclick="saveOrder()">Saqlash</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://sieiokeqidzwrxxbaqma.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
+    const BUCKET_NAME = 'products';
+
+    const UNITS = [
+      'dona', 'litr', 'kub metr', 'kvadrat metr', 'tonna',
+      'santimetr', 'gramm', 'kilogramm', 'portsiya', 'metr',
+      'Upakovka', 'Korobka', 'Pachka', 'Blok', 'komplekt'
+    ];
+
+    let allProducts = [];
+    let allOrders = [];
+    let selectedFile = null;
+    let currentBranches = [];
+    let activePeriod = 'week';
+    let customFrom = '';
+    let customTo = '';
+    let activeOrderTab = 'all';
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    function setSyncStatus(msg, isErr) {
+      const el = document.getElementById('syncBar');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isErr ? '#dc2626' : '#047857';
+    }
+
+    async function safeFetch(url, options) {
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 8000);
+      try {
+        const res = await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+        clearTimeout(timer);
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error('HTTP ' + res.status + ': ' + txt);
+        }
+        return res;
+      } catch (e) {
+        clearTimeout(timer);
+        throw e;
+      }
+    }
+
+    function unitOptions(selected) {
+      const val = UNITS.indexOf(selected) !== -1 ? selected : 'dona';
+      return UNITS.map(function(u) {
+        return '<option value="' + esc(u) + '"' + (u === val ? ' selected' : '') + '>' + esc(u) + '</option>';
+      }).join('');
+    }
+
+    document.getElementById('fUnit').innerHTML = unitOptions('dona');
+
+    function setNotice(msg, isErr) {
+      const el = document.getElementById('pageNotice');
+      el.textContent = msg || '';
+      el.style.color = isErr ? '#dc2626' : '#64748b';
+    }
+
+    function setOrdersNotice(msg, isErr) {
+      const el = document.getElementById('ordersNotice');
+      el.textContent = msg || '';
+      el.style.color = isErr ? '#dc2626' : '#64748b';
+    }
+
+    function switchView(view) {
+      document.getElementById('dashboardView').classList.toggle('hidden', view !== 'dashboard');
+      document.getElementById('ordersView').classList.toggle('hidden', view !== 'orders');
+      document.getElementById('productsView').classList.toggle('hidden', view !== 'products');
+
+      document.getElementById('navDashboard').className = view === 'dashboard' ? 'nav-btn active' : 'nav-btn';
+      document.getElementById('navOrders').className = view === 'orders' ? 'nav-btn active' : 'nav-btn';
+      document.getElementById('navProducts').className = view === 'products' ? 'nav-btn active' : 'nav-btn';
+
+      if (view === 'dashboard') renderDashboard();
+      if (view === 'orders') renderOrdersTable();
+      if (view === 'products') renderTable();
+    }
+
+    function closeAllModals() {
+      closeDrawer();
+      closeOrderDrawer();
+    }
+
+    async function refreshAll() {
+      setSyncStatus('Baza bilan sinxronlanmoqda...', false);
+      await Promise.all([loadProducts(), loadOrders()]);
+      renderDashboard();
+      setSyncStatus('Baza ulandi • ' + new Date().toLocaleTimeString(), false);
+    }
+
+    // ================= ORDERS LOGIC =================
+    function getOrderPrice(o) {
+      return Number(o.total_price != null ? o.total_price : (o.total != null ? o.total : 0)) || 0;
+    }
+
+    function formatOrderDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      const now = new Date();
+      const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      if (sameDay) return hh + ':' + mm + '; Bugun';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      return dd + '.' + mo + '.' + d.getFullYear() + ' ' + hh + ':' + mm;
+    }
+
+    function isOrderOverdue(o) {
+      const st = String(o.status || '');
+      if (st === 'Yakunlandi' || st === 'Bekor qilindi') return false;
+      if (!o.created_at) return false;
+      return (Date.now() - new Date(o.created_at).getTime()) / 3600000 >= 24;
+    }
+
+    function statusBadgeClass(st) {
+      const s = String(st || '');
+      if (s === 'Yangi') return 'badge st-yangi';
+      if (s === 'Jarayonda') return 'badge st-jarayonda';
+      if (s === 'Tayyor') return 'badge st-tayyor';
+      if (s === "Yo'lda") return 'badge st-yolda';
+      if (s === 'Yakunlandi') return 'badge st-yakunlandi';
+      if (s === 'Bekor qilindi') return 'badge st-bekor';
+      return 'badge';
+    }
+
+    function nextOrderStatus(current) {
+      const s = String(current || 'Yangi');
+      if (s === 'Yangi') return 'Jarayonda';
+      if (s === 'Jarayonda') return 'Tayyor';
+      if (s === 'Tayyor') return "Yo'lda";
+      return 'Yakunlandi';
+    }
+
+    function updateOrderCounters() {
+      const yangiList = allOrders.filter(function(o) { return o.status === 'Yangi'; });
+      const jarayondaList = allOrders.filter(function(o) { return o.status === 'Jarayonda'; });
+      const overdueList = allOrders.filter(isOrderOverdue);
+      const tayyorList = allOrders.filter(function(o) { return o.status === 'Tayyor'; });
+      const yoldaList = allOrders.filter(function(o) { return o.status === "Yo'lda"; });
+      const historyList = allOrders.filter(function(o) { return o.status === 'Yakunlandi' || o.status === 'Bekor qilindi'; });
+
+      document.getElementById('sidebarNewOrdersCount').textContent = yangiList.length;
+      document.getElementById('cntAll').textContent = allOrders.length;
+      document.getElementById('cntYangi').textContent = yangiList.length;
+      document.getElementById('cntJarayonda').textContent = jarayondaList.length;
+      document.getElementById('cntOverdue').textContent = overdueList.length;
+      document.getElementById('cntTayyor').textContent = tayyorList.length;
+      document.getElementById('cntYolda').textContent = yoldaList.length;
+      document.getElementById('cntHistory').textContent = historyList.length;
+    }
+
+    function setOrderTab(tab) {
+      activeOrderTab = tab;
+      document.querySelectorAll('#ordersView .tab-btn').forEach(function(btn) {
+        btn.className = btn.dataset.tab === tab ? 'tab-btn active' : 'tab-btn';
+      });
+      renderOrdersTable();
+    }
+
+    function getFilteredOrders() {
+      const q = (document.getElementById('orderSearchInput').value || '').trim().toLowerCase();
+      const br = document.getElementById('orderBranchFilter').value;
+
+      return allOrders.filter(function(o) {
+        if (activeOrderTab === 'history') {
+          if (o.status !== 'Yakunlandi' && o.status !== 'Bekor qilindi') return false;
+        } else if (activeOrderTab === "Muddati o'tgan") {
+          if (!isOrderOverdue(o)) return false;
+        } else if (activeOrderTab !== 'all') {
+          if (o.status !== activeOrderTab) return false;
+        }
+
+        if (br && (o.branch || '') !== br) return false;
+
+        if (q) {
+          const hay = [
+            o.order_number, o.id, o.customer_name, o.customer_phone,
+            o.status, o.payment_method, o.delivery_type, o.platform, o.branch
+          ].map(function(v) { return String(v || '').toLowerCase(); }).join(' ');
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderOrdersTable() {
+      updateOrderCounters();
+      const tbody = document.getElementById('ordersTable');
+      const list = getFilteredOrders();
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:24px;">Buyurtmalar topilmadi</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(function(o) {
+        const nextSt = nextOrderStatus(o.status);
+        const canAdvance = o.status !== 'Yakunlandi' && o.status !== 'Bekor qilindi';
+        const canCancel = o.status !== 'Bekor qilindi' && o.status !== 'Yakunlandi';
+
+        return '<tr>' +
+          '<td><strong>' + esc(o.order_number || ('#' + o.id)) + '</strong></td>' +
+          '<td><div><strong>' + esc(o.customer_name || 'Mijoz') + '</strong></div><div style="font-size:11px;color:#64748b;">' + esc(o.customer_phone || '') + '</div></td>' +
+          '<td>' + esc(formatOrderDate(o.created_at)) + '</td>' +
+          '<td><strong>' + getOrderPrice(o).toLocaleString() + ' UZS</strong></td>' +
+          '<td>' + esc(o.payment_method || 'Naqd') + '</td>' +
+          '<td><strong>' + esc(o.delivery_type || 'Olib ketish') + '</strong></td>' +
+          '<td><span class="' + statusBadgeClass(o.status) + '">' + esc(o.status || 'Yangi') + '</span></td>' +
+          '<td>' + esc(o.platform || 'Telegram') + '</td>' +
+          '<td><div class="actions-cell">' +
+            (canCancel ? '<button type="button" class="btn-danger" onclick="changeOrderStatus(' + o.id + ', \'Bekor qilindi\')">Bekor qilish</button>' : '') +
+            (canAdvance ? '<button type="button" class="btn-accept" onclick="changeOrderStatus(' + o.id + ', \'' + esc(nextSt) + '\')">' + (o.status === 'Yangi' ? 'Qabul qilish' : '→ ' + esc(nextSt)) + '</button>' : '') +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    async function loadOrders() {
+      setOrdersNotice('Buyurtmalar yuklanmoqda...', false);
+      try {
+        const res = await safeFetch(SUPABASE_URL + '/rest/v1/orders?select=*&order=id.desc', {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY
+          }
+        });
+        const data = await res.json();
+        allOrders = Array.isArray(data) ? data : [];
+        setOrdersNotice('Jami buyurtmalar: ' + allOrders.length + ' ta', false);
+        renderOrdersTable();
+      } catch (e) {
+        setOrdersNotice("Buyurtmalar yuklanmadi: " + e.message, true);
+        setSyncStatus("Xato: " + e.message, true);
+        document.getElementById('ordersTable').innerHTML =
+          '<tr><td colspan="9" style="text-align:center;color:#dc2626;padding:24px;">Buyurtmalarni yuklashda xato</td></tr>';
+      }
+    }
+
+    function openOrderDrawer() {
+      document.getElementById('oNumber').value = '';
+      document.getElementById('oCustomerName').value = '';
+      document.getElementById('oCustomerPhone').value = '';
+      document.getElementById('oTotalPrice').value = '';
+      document.getElementById('oStatus').value = 'Yangi';
+      document.getElementById('oPaymentMethod').value = 'Naqd';
+      document.getElementById('oDeliveryType').value = 'Olib ketish';
+      document.getElementById('oBranch').value = 'Asosiy ombor';
+      document.getElementById('oPlatform').value = 'Telegram';
+      document.getElementById('oNote').value = '';
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('orderDrawer').classList.remove('hidden');
+    }
+
+    function closeOrderDrawer() {
+      document.getElementById('orderDrawer').classList.add('hidden');
+      if (document.getElementById('productDrawer').classList.contains('hidden')) {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+      }
+    }
+
+    async function saveOrder() {
+      const btn = document.getElementById('saveOrderBtn');
+      const customerName = document.getElementById('oCustomerName').value.trim();
+      const totalVal = Number(document.getElementById('oTotalPrice').value) || 0;
+
+      if (!customerName) {
+        alert("Mijoz ismini kiriting!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Saqlanmoqda...';
+
+      try {
+        const payload = {
+          order_number: document.getElementById('oNumber').value.trim(),
+          customer_name: customerName,
+          customer_phone: document.getElementById('oCustomerPhone').value.trim(),
+          items: [],
+          subtotal: totalVal,
+          total: totalVal,
+          total_price: totalVal,
+          payment_method: document.getElementById('oPaymentMethod').value,
+          delivery_type: document.getElementById('oDeliveryType').value,
+          branch: document.getElementById('oBranch').value,
+          platform: document.getElementById('oPlatform').value,
+          status: document.getElementById('oStatus').value,
+          note: document.getElementById('oNote').value.trim(),
+          meta: { source: 'omborchi_admin' }
+        };
+
+        await safeFetch(SUPABASE_URL + '/rest/v1/orders', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        closeOrderDrawer();
+        await refreshAll();
+      } catch (e) {
+        alert("Buyurtma saqlanmadi: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Saqlash';
+      }
+    }
+
+    async function changeOrderStatus(id, newStatus) {
+      try {
+        await safeFetch(SUPABASE_URL + '/rest/v1/orders?id=eq.' + encodeURIComponent(id), {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({ status: newStatus })
+        });
+        await refreshAll();
+      } catch (e) {
+        alert("Holat o'zgarmadi: " + e.message);
+      }
+    }
+
+    function toggleAutoReplyInfo() {
+      document.getElementById('autoReplyBox').classList.toggle('hidden');
+    }
+
+    function printPickingSheet() {
+      const list = getFilteredOrders();
+      const rows = list.map(function(o) {
+        return '<tr><td>' + esc(o.order_number || ('#' + o.id)) + '</td><td>' + esc(o.customer_name) + '</td><td>' + esc(o.delivery_type) + '</td><td>' + esc(o.status) + '</td><td>' + getOrderPrice(o).toLocaleString() + ' UZS</td></tr>';
+      }).join('');
+      const win = window.open('', '_blank', 'width=800,height=600');
+      win.document.write('<html><head><title>Yig\'ish varaqasi</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;text-align:left}</style></head><body><h2>Yig\'ish varaqasi</h2><table><thead><tr><th>ID</th><th>Mijoz</th><th>Yetkazish</th><th>Holat</th><th>Narx</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>');
+      win.document.close();
+      win.print();
+    }
+
+    function exportOrdersCsv() {
+      const list = getFilteredOrders();
+      const header = ['Buyurtma ID', 'Mijoz', 'Telefon', 'Sana', 'Narx', 'Tolov', 'Yetkazish', 'Holat', 'Platforma'];
+      const lines = [header.join(',')].concat(list.map(function(o) {
+        return [
+          o.order_number || o.id, o.customer_name || '', o.customer_phone || '',
+          o.created_at || '', getOrderPrice(o), o.payment_method || '',
+          o.delivery_type || '', o.status || '', o.platform || ''
+        ].map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+      }));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'buyurtmalar.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ================= DASHBOARD LOGIC =================
+    function setPeriod(p) {
+      activePeriod = p;
+      customFrom = '';
+      customTo = '';
+      document.querySelectorAll('.period-btn').forEach(function(btn) {
+        btn.className = (btn.dataset.p === p ? 'btn-primary' : 'btn-secondary') + ' period-btn';
+      });
+      renderDashboard();
+    }
+
+    function applyCustomDates() {
+      customFrom = document.getElementById('dateFrom').value;
+      customTo = document.getElementById('dateTo').value;
+      activePeriod = 'custom';
+      document.querySelectorAll('.period-btn').forEach(function(btn) {
+        btn.className = 'btn-secondary period-btn';
+      });
+      renderDashboard();
+    }
+
+    function filterOrdersByPeriod(orders) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const dayMs = 86400000;
+
+      return orders.filter(function(o) {
+        if (activePeriod === 'all') return true;
+        if (!o.created_at) return true;
+        const t = new Date(o.created_at).getTime();
+        if (isNaN(t)) return true;
+
+        if (activePeriod === 'custom') {
+          if (customFrom && t < new Date(customFrom + 'T00:00:00').getTime()) return false;
+          if (customTo && t > new Date(customTo + 'T23:59:59').getTime()) return false;
+          return true;
+        }
+        if (activePeriod === 'today') return t >= startOfToday;
+        if (activePeriod === 'week') return t >= startOfToday - 6 * dayMs;
+        if (activePeriod === 'month') return t >= startOfToday - 29 * dayMs;
+        if (activePeriod === 'quarter') return t >= startOfToday - 89 * dayMs;
+        if (activePeriod === 'year') return t >= startOfToday - 364 * dayMs;
+        return true;
+      });
+    }
+
+    function renderRevenueChart(orders) {
+      const box = document.getElementById('revenueChartBox');
+      const days = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        days.push({ key: key, label: key.slice(5), sum: 0 });
+      }
+
+      orders.forEach(function(o) {
+        if (o.status === 'Bekor qilindi' || !o.created_at) return;
+        const d = new Date(o.created_at);
+        if (isNaN(d.getTime())) return;
+        const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const found = days.find(function(x) { return x.key === key; });
+        if (found) found.sum += getOrderPrice(o);
+      });
+
+      const maxVal = Math.max.apply(null, days.map(function(x) { return x.sum; }).concat([100000]));
+      const w = 640, h = 190, padL = 55, padR = 20, padT = 16, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const pts = days.map(function(d, idx) {
+        const x = padL + (idx / (days.length - 1)) * plotW;
+        const y = padT + plotH - (d.sum / maxVal) * plotH;
+        return { x: x, y: y, label: d.label, sum: d.sum };
+      });
+
+      const linePoints = pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+      const areaPoints = padL + ',' + (padT + plotH) + ' ' + linePoints + ' ' + (padL + plotW) + ',' + (padT + plotH);
+
+      let gridSvg = '';
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (g / 4) * plotH;
+        const val = Math.round(maxVal * (1 - g / 4));
+        gridSvg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="#e2e8f0" stroke-width="1" />';
+        gridSvg += '<text x="' + (padL - 8) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="10" fill="#64748b">' + val.toLocaleString() + '</text>';
+      }
+
+      const labelsSvg = pts.map(function(p) {
+        return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.5" fill="#047857" />' +
+               '<text x="' + p.x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="10" fill="#64748b">' + p.label + '</text>';
+      }).join('');
+
+      box.innerHTML =
+        '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:100%;">' +
+          gridSvg +
+          '<polygon points="' + areaPoints + '" fill="rgba(5,150,105,0.16)" />' +
+          '<polyline fill="none" stroke="#047857" stroke-width="2.5" points="' + linePoints + '" />' +
+          labelsSvg +
+        '</svg>';
+    }
+
+    function renderDashboard() {
+      const orders = filterOrdersByPeriod(allOrders);
+      const activeOrders = orders.filter(function(o) { return o.status !== 'Bekor qilindi'; });
+
+      const revenue = activeOrders.reduce(function(s, o) { return s + getOrderPrice(o); }, 0);
+      const deliverySum = activeOrders.reduce(function(s, o) { return s + (Number(o.delivery_fee) || 0); }, 0);
+      const costSum = 0;
+      const profit = revenue - costSum;
+
+      const newCount = orders.filter(function(o) { return o.status === 'Yangi'; }).length;
+      const doneCount = orders.filter(function(o) { return o.status === 'Tayyor' || o.status === 'Yakunlandi'; }).length;
+      const cancelCount = orders.filter(function(o) { return o.status === 'Bekor qilindi'; }).length;
+
+      const customerCounts = {};
+      orders.forEach(function(o) {
+        const key = (o.customer_phone || o.customer_name || '').trim().toLowerCase();
+        if (key) customerCounts[key] = (customerCounts[key] || 0) + 1;
+      });
+      const uniqueCust = Object.keys(customerCounts).length;
+      const repeatCust = Object.keys(customerCounts).filter(function(k) { return customerCounts[k] > 1; }).length;
+      const newCust = Math.max(0, uniqueCust - repeatCust);
+      const avgOrder = activeOrders.length ? Math.round(revenue / activeOrders.length) : 0;
+
+      document.getElementById('dashRevenue').textContent = revenue.toLocaleString() + ' UZS';
+      document.getElementById('dashCost').textContent = costSum.toLocaleString() + ' UZS';
+      document.getElementById('dashDelivery').textContent = deliverySum.toLocaleString() + ' UZS';
+      document.getElementById('dashProfit').textContent = profit.toLocaleString() + ' UZS';
+
+      document.getElementById('dashOrdersTotal').textContent = orders.length + ' ta';
+      document.getElementById('dashOrdersNew').textContent = newCount;
+      document.getElementById('dashOrdersDone').textContent = doneCount;
+      document.getElementById('dashOrdersCancelled').textContent = cancelCount;
+
+      document.getElementById('dashCustomersTotal').textContent = uniqueCust + ' ta';
+      document.getElementById('dashNewCustomers').textContent = newCust;
+      document.getElementById('dashRepeatCustomers').textContent = repeatCust;
+      document.getElementById('dashAvgOrder').textContent = avgOrder.toLocaleString() + ' UZS';
+
+      const totalOrd = orders.length || 1;
+      const tgCnt = orders.filter(function(o) { return String(o.platform || '').toLowerCase().indexOf('telegram') !== -1; }).length;
+      const webCnt = orders.filter(function(o) { return String(o.platform || '').toLowerCase().indexOf('sayt') !== -1 || String(o.platform || '').toLowerCase().indexOf('web') !== -1; }).length;
+      const othCnt = Math.max(0, orders.length - tgCnt - webCnt);
+
+      document.getElementById('statPlatformOrders').textContent = orders.length;
+      document.getElementById('platTgCount').textContent = tgCnt;
+      document.getElementById('platWebCount').textContent = webCnt;
+      document.getElementById('platOtherCount').textContent = othCnt;
+      document.getElementById('platTgBar').style.width = Math.round((tgCnt / totalOrd) * 100) + '%';
+      document.getElementById('platWebBar').style.width = Math.round((webCnt / totalOrd) * 100) + '%';
+      document.getElementById('platOtherBar').style.width = Math.round((othCnt / totalOrd) * 100) + '%';
+
+      renderRevenueChart(allOrders);
+
+      const list = allProducts.slice();
+      const totalValue = list.reduce(function(s, p) { return s + (Number(p.price) || 0) * (Number(p.stock) || 0); }, 0);
+      const lowStock = list.filter(function(p) { const n = Number(p.stock) || 0; return n > 0 && n <= 3; }).length;
+      const outStock = list.filter(function(p) { return (Number(p.stock) || 0) <= 0; }).length;
+      let vogue = 0, couture = 0, main = 0;
+      list.forEach(function(p) {
+        const br = Array.isArray(p.branches) ? p.branches : [];
+        if (br.indexOf('MELANO Vogue') !== -1) vogue++;
+        if (br.indexOf('MELANO Couture') !== -1) couture++;
+        if (br.indexOf('Asosiy ombor') !== -1) main++;
+      });
+
+      document.getElementById('statTotalValue').textContent = totalValue.toLocaleString() + ' UZS';
+      document.getElementById('statProductCount').textContent = list.length + ' ta';
+      document.getElementById('statStockAlerts').textContent = lowStock + ' / ' + outStock + ' ta';
+      document.getElementById('statBranchesSummary').textContent = vogue + ' / ' + couture + ' / ' + main + ' ta';
+
+      const top = list.slice().sort(function(a, b) {
+        return (Number(b.price) || 0) * (Number(b.stock) || 0) - (Number(a.price) || 0) * (Number(a.stock) || 0);
+      }).slice(0, 5);
+
+      document.getElementById('topProductsList').innerHTML = top.length
+        ? top.map(function(p, i) {
+            const title = p.name_uz || p.name_ru || p.name || 'Mahsulot';
+            return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;"><span>' + (i + 1) + '. ' + esc(title) + '</span><strong>' + Number(p.price || 0).toLocaleString() + ' UZS</strong></div>';
+          }).join('')
+        : "Ma'lumot yo'q";
+    }
+
+    // ================= PRODUCTS LOGIC =================
+    function setLang(lang) {
+      document.getElementById('fieldsUz').classList.toggle('hidden', lang !== 'uz');
+      document.getElementById('fieldsRu').classList.toggle('hidden', lang !== 'ru');
+    }
+
+    function handleFileSelect(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      const img = document.getElementById('imgPreview');
+      if (!f) {
+        selectedFile = null;
+        document.getElementById('uploadStatus').textContent = '';
+        return;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        alert("Rasm hajmi 10 MB dan oshmasligi kerak!");
+        ev.target.value = '';
+        return;
+      }
+      selectedFile = f;
+      document.getElementById('uploadStatus').textContent = 'Tanlandi: ' + f.name;
+      img.src = URL.createObjectURL(f);
+      img.classList.remove('hidden');
+    }
+
+    async function uploadImageFile(file) {
+      const ext = (String(file.name || 'jpg').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const path = 'items/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+      await safeFetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET_NAME + '/' + path, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': file.type || 'image/jpeg',
+          'x-upsert': 'false'
+        },
+        body: file
+      });
+      return SUPABASE_URL + '/storage/v1/object/public/' + BUCKET_NAME + '/' + path;
+    }
+
+    function addCharacteristicRow(d) {
+      const item = d || {};
+      const div = document.createElement('div');
+      div.className = 'char-row';
+      div.style.cssText = 'background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;';
+      div.innerHTML =
+        '<div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:11px;color:#64748b;">' +
+          '<span>Variant</span><button type="button" onclick="this.closest(\'.char-row\').remove()" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<div class="row-3">' +
+          '<input type="text" value="' + esc(item.name || '') + '" placeholder="Masalan: M/L 42" class="input char-name" />' +
+          '<select class="select char-unit">' + unitOptions(item.unit || 'dona') + '</select>' +
+          '<input type="number" value="' + (item.price != null ? item.price : '') + '" placeholder="Narx" class="input char-price" />' +
+        '</div>';
+      document.getElementById('characteristicsList').appendChild(div);
+    }
+
+    function clearCharacteristics() {
+      document.getElementById('characteristicsList').innerHTML = '';
+    }
+
+    function addExtraGroup(g) {
+      const grp = g || {};
+      const box = document.createElement('div');
+      box.className = 'extra-group';
+      box.style.cssText = 'background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;';
+      box.innerHTML =
+        '<input type="text" value="' + esc(grp.group_name || '') + '" placeholder="Parametr nomi (masalan: Rangi)" class="input extra-group-name" style="width:100%;margin-bottom:8px;" />' +
+        '<div class="extra-items" style="display:flex;flex-direction:column;gap:6px;"></div>' +
+        '<div style="margin-top:6px;text-align:right;"><button type="button" class="btn-secondary" onclick="addExtraItem(this.closest(\'.extra-group\').querySelector(\'.extra-items\'))">+ Qator</button></div>';
+      const itemsWrap = box.querySelector('.extra-items');
+      const arr = Array.isArray(grp.items) && grp.items.length ? grp.items : [{}];
+      arr.forEach(function(it) { addExtraItem(itemsWrap, it); });
+      document.getElementById('extraCharacteristicsList').appendChild(box);
+    }
+
+    function addExtraItem(wrap, it) {
+      const item = it || {};
+      const row = document.createElement('div');
+      row.className = 'row-3 extra-item-row';
+      row.innerHTML =
+        '<input type="text" value="' + esc(item.name || '') + '" placeholder="Nomi" class="input extra-item-name" />' +
+        '<select class="select extra-item-unit">' + unitOptions(item.unit || 'dona') + '</select>' +
+        '<div style="display:flex;gap:4px;"><input type="number" value="' + (item.price != null ? item.price : '') + '" placeholder="Narx" class="input extra-item-price" style="width:100%;" /><button type="button" onclick="this.closest(\'.extra-item-row\').remove()" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button></div>';
+      wrap.appendChild(row);
+    }
+
+    function removeLastExtraGroup() {
+      const groups = document.querySelectorAll('#extraCharacteristicsList .extra-group');
+      if (groups.length) groups[groups.length - 1].remove();
+    }
+
+    function renderBranches() {
+      const wrap = document.getElementById('selectedBranches');
+      wrap.innerHTML = currentBranches.length
+        ? currentBranches.map(function(b, i) {
+            return '<span class="chip">' + esc(b) + ' <button type="button" onclick="removeBranch(' + i + ')" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button></span>';
+          }).join('')
+        : '<span style="font-size:12px;color:#94a3b8;">Filial tanlanmagan</span>';
+    }
+
+    function addBranchFromSelect() {
+      const sel = document.getElementById('branchSelect');
+      const val = sel.value.trim();
+      if (val && currentBranches.indexOf(val) === -1) {
+        currentBranches.push(val);
+        renderBranches();
+      }
+      sel.value = '';
+    }
+
+    function removeBranch(i) {
+      currentBranches.splice(i, 1);
+      renderBranches();
+    }
+
+    function collectCharacteristics() {
+      return Array.prototype.slice.call(document.querySelectorAll('#characteristicsList .char-row')).map(function(r) {
+        return {
+          name: r.querySelector('.char-name').value.trim(),
+          unit: r.querySelector('.char-unit').value,
+          price: Number(r.querySelector('.char-price').value) || 0
+        };
+      }).filter(function(x) { return x.name || x.price > 0; });
+    }
+
+    function collectExtraCharacteristics() {
+      return Array.prototype.slice.call(document.querySelectorAll('#extraCharacteristicsList .extra-group')).map(function(g) {
+        const items = Array.prototype.slice.call(g.querySelectorAll('.extra-item-row')).map(function(r) {
+          return {
+            name: r.querySelector('.extra-item-name').value.trim(),
+            unit: r.querySelector('.extra-item-unit').value,
+            price: Number(r.querySelector('.extra-item-price').value) || 0
+          };
+        }).filter(function(i) { return i.name || i.price > 0; });
+        return { group_name: g.querySelector('.extra-group-name').value.trim(), items: items };
+      }).filter(function(g) { return g.group_name || g.items.length > 0; });
+    }
+
+    function openDrawer(item) {
+      const it = item || null;
+      setLang('uz');
+      selectedFile = null;
+      document.getElementById('fImageFile').value = '';
+      document.getElementById('uploadStatus').textContent = '';
+
+      document.getElementById('editId').value = it ? it.id : '';
+      document.getElementById('drawerTitle').textContent = it ? "Mahsulotni o'zgartirish" : "Yangi mahsulot";
+      document.getElementById('fImageUrl').value = (it && it.image_url) || '';
+      document.getElementById('fNameUz').value = (it && it.name_uz) || '';
+      document.getElementById('fDescUz').value = (it && it.description_uz) || '';
+      document.getElementById('fNameRu').value = (it && it.name_ru) || '';
+      document.getElementById('fDescRu').value = (it && it.description_ru) || '';
+      document.getElementById('fCategory').value = (it && it.category) || '';
+      document.getElementById('fPrice').value = (it && it.price) || '';
+      document.getElementById('fUnit').innerHTML = unitOptions((it && it.unit) || 'dona');
+      document.getElementById('fStock').value = (it && it.stock != null) ? it.stock : 1;
+
+      const prev = document.getElementById('imgPreview');
+      if (it && it.image_url) { prev.src = it.image_url; prev.classList.remove('hidden'); }
+      else { prev.src = ''; prev.classList.add('hidden'); }
+
+      clearCharacteristics();
+      const chars = (it && Array.isArray(it.characteristics)) ? it.characteristics : [];
+      if (chars.length) chars.forEach(addCharacteristicRow); else addCharacteristicRow();
+
+      document.getElementById('extraCharacteristicsList').innerHTML = '';
+      const extras = (it && Array.isArray(it.extra_characteristics)) ? it.extra_characteristics : [];
+      if (extras.length) extras.forEach(addExtraGroup); else addExtraGroup();
+
+      currentBranches = (it && Array.isArray(it.branches)) ? it.branches.slice() : [];
+      renderBranches();
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('productDrawer').classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      document.getElementById('productDrawer').classList.add('hidden');
+      if (document.getElementById('orderDrawer').classList.contains('hidden')) {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+      }
+    }
+
+    async function loadProducts() {
+      setNotice('Baza bilan ulanmoqda...', false);
+      try {
+        const res = await safeFetch(SUPABASE_URL + '/rest/v1/products?select=*&order=id.desc', {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY
+          }
+        });
+        const data = await res.json();
+        allProducts = Array.isArray(data) ? data : [];
+        setNotice('Jami mahsulotlar: ' + allProducts.length + ' ta', false);
+        renderTable();
+      } catch (e) {
+        setNotice("Baza bilan ulanishda xato: " + e.message, true);
+        setSyncStatus("Xato: " + e.message, true);
+        document.getElementById('productTable').innerHTML =
+          '<tr><td colspan="5" style="text-align:center;color:#dc2626;padding:24px;">Ma\'lumot yuklanmadi</td></tr>';
+      }
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const br = document.getElementById('branchFilter').value;
+      const tbody = document.getElementById('productTable');
+
+      const filtered = allProducts.filter(function(p) {
+        const name = String(p.name_uz || p.name_ru || p.name || '').toLowerCase();
+        const cat = String(p.category || '').toLowerCase();
+        const matchQ = !q || name.indexOf(q) !== -1 || cat.indexOf(q) !== -1;
+        const branches = Array.isArray(p.branches) ? p.branches : [];
+        const matchB = !br || branches.indexOf(br) !== -1;
+        return matchQ && matchB;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">Mahsulotlar topilmadi</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(function(p) {
+        const title = p.name_uz || p.name_ru || p.name || 'Nomsiz mahsulot';
+        const branches = Array.isArray(p.branches) ? p.branches : [];
+        const chars = Array.isArray(p.characteristics) ? p.characteristics : [];
+        const extras = Array.isArray(p.extra_characteristics) ? p.extra_characteristics : [];
+
+        const imgHtml = p.image_url
+          ? '<img src="' + esc(p.image_url) + '" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;" />'
+          : '<div style="width:44px;height:44px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;">Rasm</div>';
+
+        const metaChips = [];
+        if (chars.length) metaChips.push(chars.length + ' ta variant');
+        if (extras.length) metaChips.push(extras.length + ' ta parametr');
+        if (branches.length) metaChips.push(branches.join(', '));
+
+        return '<tr>' +
+          '<td><div style="display:flex;align-items:center;gap:12px;">' + imgHtml + '<div><div style="font-weight:600;color:#0f172a;">' + esc(title) + '</div><div style="font-size:12px;color:#64748b;">' + esc(p.description_uz || p.description_ru || '') + '</div></div></div></td>' +
+          '<td><div style="font-weight:500;">' + esc(p.category || 'Umumiy') + '</div><div style="font-size:11px;color:#64748b;margin-top:2px;">' + esc(metaChips.join(' • ')) + '</div></td>' +
+          '<td><strong>' + Number(p.price || 0).toLocaleString() + ' UZS</strong></td>' +
+          '<td><span class="badge">' + Number(p.stock || 0) + ' ' + esc(p.unit || 'dona') + '</span></td>' +
+          '<td style="text-align:right;"><button type="button" class="btn-secondary" onclick=\'openDrawer(' + JSON.stringify(p).replace(/'/g, '&#39;') + ')\'>Tahrirlash</button> <button type="button" class="btn-danger" onclick="deleteProduct(' + p.id + ')">O\'chirish</button></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    async function saveProduct() {
+      const btn = document.getElementById('saveBtn');
+      const nameUz = document.getElementById('fNameUz').value.trim();
+      const nameRu = document.getElementById('fNameRu').value.trim();
+      const price = Number(document.getElementById('fPrice').value) || 0;
+
+      if (!nameUz && !nameRu) {
+        alert("Mahsulot nomini kiriting!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Saqlanmoqda...';
+
+      try {
+        let imageUrl = document.getElementById('fImageUrl').value.trim();
+        if (selectedFile) {
+          document.getElementById('uploadStatus').textContent = 'Rasm yuklanmoqda...';
+          imageUrl = await uploadImageFile(selectedFile);
+        }
+
+        const editId = document.getElementById('editId').value;
+        const payload = {
+          name: nameUz || nameRu,
+          name_uz: nameUz,
+          name_ru: nameRu,
+          description_uz: document.getElementById('fDescUz').value.trim(),
+          description_ru: document.getElementById('fDescRu').value.trim(),
+          category: document.getElementById('fCategory').value.trim(),
+          price: price,
+          unit: document.getElementById('fUnit').value,
+          stock: Number(document.getElementById('fStock').value) || 0,
+          image_url: imageUrl,
+          characteristics: collectCharacteristics(),
+          extra_characteristics: collectExtraCharacteristics(),
+          branches: currentBranches.slice()
+        };
+
+        const url = editId
+          ? SUPABASE_URL + '/rest/v1/products?id=eq.' + encodeURIComponent(editId)
+          : SUPABASE_URL + '/rest/v1/products';
+
+        await safeFetch(url, {
+          method: editId ? 'PATCH' : 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        closeDrawer();
+        await refreshAll();
+      } catch (e) {
+        alert("Saqlashda xato: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Saqlash';
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Rostdan ham ushbu mahsulotni o'chirmoqchimisiz?")) return;
+      try {
+        await safeFetch(SUPABASE_URL + '/rest/v1/products?id=eq.' + encodeURIComponent(id), {
+          method: 'DELETE',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY
+          }
+        });
+        await refreshAll();
+      } catch (e) {
+        alert("O'chirishda xato: " + e.message);
+      }
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
