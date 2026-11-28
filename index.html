@@ -18,17 +18,16 @@
     .nav-muted { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; font-size: 13px; color: #94a3b8; }
     .pill-soon { font-size: 10px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
     .self-hosted { background: #064e3b; color: #fff; font-size: 11px; font-weight: 700; text-align: center; padding: 10px; border-radius: 8px; }
-    .main { flex: 1; padding: 24px; max-width: 1220px; margin: 0 auto; width: 100%; }
+    .main { flex: 1; padding: 24px; max-width: 1240px; margin: 0 auto; width: 100%; }
     .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
     .title { font-size: 24px; font-weight: 700; color: #0f172a; }
     .subtitle { font-size: 13px; color: #64748b; margin-top: 2px; }
-    .btn-primary { background: #047857; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .btn-primary { background: #047857; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
     .btn-primary:hover { background: #065f46; }
     .btn-secondary { background: #fff; color: #334155; border: 1px solid #cbd5e1; padding: 9px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
     .btn-secondary:hover { background: #f8fafc; }
     .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .btn-accept { background: #059669; color: #fff; border: 0; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-accept:hover { background: #047857; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
     .input, .select, .textarea { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 13px; background: #fff; color: #0f172a; }
@@ -38,10 +37,15 @@
     th, td { padding: 13px 15px; vertical-align: middle; }
     tbody tr { border-bottom: 1px solid #f1f5f9; font-size: 13px; }
     tbody tr:hover { background: #f8fafc; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
     .stat-card { background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid #059669; border-radius: 12px; padding: 16px; }
     .stat-val { font-size: 22px; font-weight: 700; margin: 8px 0 12px; color: #0f172a; }
     .stat-row { display: flex; justify-content: space-between; font-size: 12px; color: #475569; margin-top: 6px; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+    .prog-bg { width: 100%; height: 6px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .prog-fill { height: 100%; background: #0284c7; border-radius: 999px; }
     .hidden { display: none !important; }
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40; }
     .drawer { position: fixed; top: 0; right: 0; height: 100%; width: 100%; max-width: 520px; background: #fff; z-index: 50; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.15); }
@@ -65,6 +69,7 @@
     .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: #fff; border: 1px solid #cbd5e1; font-size: 12px; }
     .status-msg { font-size: 12px; color: #64748b; margin-top: 6px; }
     .actions-cell { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+    @media (max-width: 900px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
     @media (max-width: 768px) { .sidebar { display: none; } .row-2, .row-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -77,17 +82,22 @@
         <span>Omborchi Admin</span>
       </div>
       <nav>
-        <button type="button" id="navDashboard" class="nav-btn" onclick="switchView('dashboard')">
+        <button type="button" id="navDashboard" class="nav-btn active" onclick="switchView('dashboard')">
           <span class="nav-left">📊 Boshqaruv paneli</span>
         </button>
         <button type="button" id="navOrders" class="nav-btn" onclick="switchView('orders')">
           <span class="nav-left">🧾 Buyurtmalar</span>
           <span id="sidebarNewOrdersCount" class="nav-count">0</span>
         </button>
-        <button type="button" id="navProducts" class="nav-btn active" onclick="switchView('products')">
+        <button type="button" id="navProducts" class="nav-btn" onclick="switchView('products')">
           <span class="nav-left">📦 Mahsulotlar</span>
         </button>
         <div class="nav-muted"><span>👥 Mijozlar</span><span class="pill-soon">tez kunda</span></div>
+        <div class="nav-muted"><span>💬 Chat</span><span class="pill-soon">tez kunda</span></div>
+        <div class="nav-muted"><span>📣 Marketing</span><span class="pill-soon">tez kunda</span></div>
+        <div class="nav-muted"><span>💳 To'lov turi</span><span class="pill-soon">tez kunda</span></div>
+        <div class="nav-muted"><span>🚚 Yetkazib berish</span><span class="pill-soon">tez kunda</span></div>
+        <div class="nav-muted"><span>📍 Filiallar</span><span class="pill-soon">tez kunda</span></div>
       </nav>
     </div>
     <div class="self-hosted">SELF-HOSTED • BEPUL</div>
@@ -95,15 +105,15 @@
 
   <main class="main">
     <!-- DASHBOARD VIEW -->
-    <section id="dashboardView" class="hidden">
+    <section id="dashboardView">
       <div class="header-row">
         <div>
           <h1 class="title">Boshqaruv paneli</h1>
-          <p class="subtitle">Ombor holati, mahsulotlar qiymati va filiallar ko'rsatkichlari</p>
+          <p class="subtitle">Daromadlar, buyurtmalar, mijozlar va ombor ko'rsatkichlari</p>
         </div>
         <div style="display:flex;gap:8px;">
-          <button type="button" class="btn-secondary" onclick="loadProducts()">🔄 Yangilash</button>
-          <button type="button" class="btn-primary" onclick="switchView('products'); openDrawer();">+ Yangi mahsulot</button>
+          <button type="button" class="btn-secondary" onclick="refreshAll()">🔄 Yangilash</button>
+          <button type="button" class="btn-primary" onclick="switchView('orders'); openOrderDrawer();">+ Yangi buyurtma</button>
         </div>
       </div>
 
@@ -113,519 +123,58 @@
           <button type="button" class="btn-secondary period-btn" data-p="today" onclick="setPeriod('today')">Bugun</button>
           <button type="button" class="btn-primary period-btn" data-p="week" onclick="setPeriod('week')">Har hafta</button>
           <button type="button" class="btn-secondary period-btn" data-p="month" onclick="setPeriod('month')">Har oy</button>
+          <button type="button" class="btn-secondary period-btn" data-p="quarter" onclick="setPeriod('quarter')">Chorak</button>
+          <button type="button" class="btn-secondary period-btn" data-p="year" onclick="setPeriod('year')">Har yil</button>
           <button type="button" class="btn-secondary period-btn" data-p="all" onclick="setPeriod('all')">Barchasi</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <input id="dateFrom" type="date" class="input" />
           <span>—</span>
           <input id="dateTo" type="date" class="input" />
-          <button type="button" class="btn-secondary" onclick="renderDashboard()">Qo'llash</button>
+          <button type="button" class="btn-primary" onclick="applyCustomDates()">Qo'llash</button>
         </div>
       </div>
 
       <div class="grid-3">
-        <div class="stat-card">
-          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Ombor qiymati</div>
-          <div id="statTotalValue" class="stat-val">0 UZS</div>
-          <div class="stat-row"><span>• O'rtacha narx</span><strong id="statAvgPrice">0 UZS</strong></div>
-          <div class="stat-row"><span>• Xarakteristikali</span><strong id="statWithChars">0 ta</strong></div>
-          <div class="stat-row"><span>• Rasmli</span><strong id="statWithImg">0 ta</strong></div>
+        <div class="stat-card" style="border-top-color:#059669;">
+          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Daromadlar</div>
+          <div id="dashRevenue" class="stat-val">0 UZS</div>
+          <div class="stat-row"><span><i class="dot" style="background:#8b5cf6;"></i>Sotuvlar tannarxi</span><strong id="dashCost">0 UZS</strong></div>
+          <div class="stat-row"><span><i class="dot" style="background:#10b981;"></i>Yetkazib berish summasi</span><strong id="dashDelivery">0 UZS</strong></div>
+          <div class="stat-row"><span><i class="dot" style="background:#3b82f6;"></i>Foyda</span><strong id="dashProfit">0 UZS</strong></div>
         </div>
 
         <div class="stat-card" style="border-top-color:#f59e0b;">
-          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Mahsulot pozitsiyalari</div>
-          <div id="statProductCount" class="stat-val">0 ta</div>
-          <div class="stat-row"><span>• Omborda mavjud</span><strong id="statInStock">0 ta</strong></div>
-          <div class="stat-row"><span>• Kam qolgan (≤ 3)</span><strong id="statLowStock">0 ta</strong></div>
-          <div class="stat-row"><span>• Tugagan (0)</span><strong id="statOutStock">0 ta</strong></div>
+          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Buyurtmalar</div>
+          <div id="dashOrdersTotal" class="stat-val">0 ta</div>
+          <div class="stat-row"><span><i class="dot" style="background:#0ea5e9;"></i>Yangi</span><strong id="dashOrdersNew">0</strong></div>
+          <div class="stat-row"><span><i class="dot" style="background:#22c55e;"></i>Tayyor / Yakunlandi</span><strong id="dashOrdersDone">0</strong></div>
+          <div class="stat-row"><span><i class="dot" style="background:#ef4444;"></i>Bekor qilindi</span><strong id="dashOrdersCancelled">0</strong></div>
         </div>
 
         <div class="stat-card" style="border-top-color:#0ea5e9;">
-          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Kategoriyalar & Filiallar</div>
-          <div id="statCategoryCount" class="stat-val">0 ta</div>
-          <div class="stat-row"><span>• MELANO Vogue</span><strong id="statBranchVogue">0 ta</strong></div>
-          <div class="stat-row"><span>• MELANO Couture</span><strong id="statBranchCouture">0 ta</strong></div>
-          <div class="stat-row"><span>• Asosiy ombor</span><strong id="statBranchMain">0 ta</strong></div>
+          <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Jami mijozlar</div>
+          <div id="dashCustomersTotal" class="stat-val">0 ta</div>
+          <div class="stat-row"><span><i class="dot" style="background:#3b82f6;"></i>Yangi mijozlar</span><strong id="dashNewCustomers">0</strong></div>
+          <div class="stat-row"><span><i class="dot" style="background:#f59e0b;"></i>Qaytgan mijozlar</span><strong id="dashRepeatCustomers">0</strong></div>
+          <div class="stat-row"><span><i class="dot" style="background:#8b5cf6;"></i>O'rtacha buyurtma</span><strong id="dashAvgOrder">0 UZS</strong></div>
         </div>
       </div>
 
-      <div class="card">
-        <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">Kategoriyalar bo'yicha taqsimot</h2>
-        <div id="categoryBreakdown" style="font-size:13px;color:#334155;">Ma'lumot yo'q</div>
-      </div>
-    </section>
-
-    <!-- ORDERS VIEW -->
-    <section id="ordersView" class="hidden">
-      <div class="header-row">
-        <div>
-          <h1 class="title">Buyurtmalar ro'yxati</h1>
-          <p class="subtitle">Kelgan buyurtmalarni qabul qilish, holatini yuritish va yig'ish varaqasi</p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn-secondary" onclick="printPickingSheet()">📋 Yig'ish varaqasi</button>
-          <button type="button" class="btn-secondary" onclick="toggleAutoReplyInfo()">💬 Avto-javob</button>
-          <button type="button" class="btn-secondary" onclick="exportOrdersCsv()">⬇ Eksport</button>
-          <button type="button" class="btn-primary" onclick="openOrderDrawer()">+ Yangi buyurtma</button>
-        </div>
-      </div>
-
-      <div id="autoReplyBox" class="card hidden" style="background:#f0fdf4;border-color:#bbf7d0;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div>
-            <strong style="font-size:13px;color:#065f46;">Avto-javob holati:</strong>
-            <span style="font-size:13px;color:#047857;">Yangi buyurtma tushganda Telegram / n8n orqali mijozga avtomatik xabar yuborish tayyor.</span>
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h2 style="font-size:16px;font-weight:700;">Daromadlar statistikasi</h2>
+            <span id="chartRangeLabel" style="font-size:12px;color:#64748b;">Oxirgi 7 kun</span>
           </div>
-          <button type="button" class="btn-secondary" onclick="toggleAutoReplyInfo()">Yopish</button>
+          <div id="revenueChartBox" style="width:100%;height:210px;"></div>
         </div>
-      </div>
 
-      <div class="tabs-bar">
-        <button type="button" class="tab-btn active" data-tab="all" onclick="setOrderTab('all')">
-          Barchasi <span id="cntAll" class="tab-pill">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="Yangi" onclick="setOrderTab('Yangi')">
-          Yangi <span id="cntYangi" class="tab-pill">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="Jarayonda" onclick="setOrderTab('Jarayonda')">
-          Jarayonda <span id="cntJarayonda" class="tab-pill">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="Muddati o'tgan" onclick="setOrderTab("Muddati o'tgan")">
-          Muddati o'tgan <span id="cntOverdue" class="tab-pill">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="Tayyor" onclick="setOrderTab('Tayyor')">
-          Tayyor <span id="cntTayyor" class="tab-pill">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="Yo'lda" onclick="setOrderTab("Yo'lda")">
-          Yo'lda <span id="cntYolda" class="tab-pill">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="history" onclick="setOrderTab('history')">
-          Buyurtmalar tarixi <span id="cntHistory" class="tab-pill">0</span>
-        </button>
-      </div>
+        <div class="card">
+          <h2 style="font-size:16px;font-weight:700;margin-bottom:6px;">Buyurtmalar statistikasi</h2>
+          <div style="font-size:22px;font-weight:700;margin-bottom:14px;"><span id="statPlatformOrders">0</span> <span style="font-size:13px;font-weight:400;color:#64748b;">buyurtmalar</span></div>
 
-      <div class="card toolbar">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;">
-          <input id="orderSearchInput" oninput="renderOrdersTable()" type="text" placeholder="🔍 Buyurtma ID'si, mijoz ismi yoki telefon bo'yicha qidirish..." class="input" style="min-width:270px;" />
-          <select id="orderBranchFilter" onchange="renderOrdersTable()" class="select">
-            <option value="">Barcha filiallar</option>
-            <option value="MELANO Vogue">MELANO Vogue</option>
-            <option value="MELANO Couture">MELANO Couture</option>
-            <option value="Asosiy ombor">Asosiy ombor</option>
-          </select>
-        </div>
-        <button type="button" class="btn-secondary" onclick="loadOrders()">🔄 Yangilash</button>
-      </div>
-
-      <div id="ordersNotice" class="status-msg" style="margin-bottom:10px;"></div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Buyurtma ID'si</th>
-              <th>Mijoz ismi</th>
-              <th>Sana va vaqt</th>
-              <th>Narx</th>
-              <th>To'lov usuli</th>
-              <th>Yetkazib berish turi</th>
-              <th>Holat</th>
-              <th>Platforma</th>
-              <th style="text-align:right;">Harakat</th>
-            </tr>
-          </thead>
-          <tbody id="ordersTable">
-            <tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:24px;">Yuklanmoqda...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PRODUCTS VIEW -->
-    <section id="productsView">
-      <div class="header-row">
-        <div>
-          <h1 class="title">Mahsulotlar</h1>
-          <p class="subtitle">Do'kon tovarlari, narxlar, xarakteristikalar va ombor qoldig'ini boshqarish</p>
-        </div>
-        <button type="button" class="btn-primary" onclick="openDrawer()">+ Yangi mahsulot</button>
-      </div>
-
-      <div class="card toolbar">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;">
-          <input id="searchInput" oninput="renderTable()" type="text" placeholder="🔍 Mahsulot nomi bo'yicha qidirish..." class="input" style="min-width:240px;" />
-          <select id="branchFilter" onchange="renderTable()" class="select">
-            <option value="">Barcha filiallar</option>
-            <option value="MELANO Vogue">MELANO Vogue</option>
-            <option value="MELANO Couture">MELANO Couture</option>
-            <option value="Asosiy ombor">Asosiy ombor</option>
-          </select>
-        </div>
-        <button type="button" class="btn-secondary" onclick="loadProducts()">🔄 Yangilash</button>
-      </div>
-
-      <div id="pageNotice" class="status-msg" style="margin-bottom:10px;"></div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Mahsulot</th>
-              <th>Kategoriya / Filial</th>
-              <th>Narx</th>
-              <th>Ombor qoldig'i</th>
-              <th style="text-align:right;">Amallar</th>
-            </tr>
-          </thead>
-          <tbody id="productTable">
-            <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">Yuklanmoqda...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- PRODUCT DRAWER -->
-  <div id="drawerBackdrop" class="backdrop hidden" onclick="closeAllModals()"></div>
-  <div id="productDrawer" class="drawer hidden">
-    <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
-      <h2 id="drawerTitle" style="font-size:18px;font-weight:700;">Yangi mahsulot</h2>
-      <button type="button" onclick="closeDrawer()" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#64748b;">✕</button>
-    </div>
-
-    <div class="drawer-body">
-      <input type="hidden" id="editId" />
-      <input type="hidden" id="fImageUrl" />
-
-      <div>
-        <label class="field-label">Rasm yuklash (JPEG, PNG, WEBP — 10 MB gacha)</label>
-        <input id="fImageFile" onchange="handleFileSelect(event)" type="file" accept="image/jpeg,image/png,image/webp" class="input" style="width:100%;" />
-        <div id="uploadStatus" class="status-msg"></div>
-        <img id="imgPreview" src="" alt="" class="hidden" style="margin-top:8px;width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;" />
-      </div>
-
-      <div style="display:flex;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
-        <button type="button" id="btnUz" class="btn-primary" style="padding:6px 12px;font-size:12px;" onclick="setLang('uz')">🇺🇿 O'zbek</button>
-        <button type="button" id="btnRu" class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="setLang('ru')">🇷🇺 Русский</button>
-      </div>
-
-      <div id="fieldsUz" style="display:flex;flex-direction:column;gap:10px;">
-        <div>
-          <label class="field-label">Mahsulot nomi (O'zbek) *</label>
-          <input id="fNameUz" type="text" placeholder="Masalan: Qishki kurtka" class="input" style="width:100%;" />
-        </div>
-        <div>
-          <label class="field-label">Ta'rif (O'zbek)</label>
-          <textarea id="fDescUz" rows="2" placeholder="Mahsulot haqida ma'lumot..." class="textarea" style="width:100%;"></textarea>
-        </div>
-      </div>
-
-      <div id="fieldsRu" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-        <div>
-          <label class="field-label">Название товара (Русский)</label>
-          <input id="fNameRu" type="text" placeholder="Например: Зимняя куртка" class="input" style="width:100%;" />
-        </div>
-        <div>
-          <label class="field-label">Описание (Русский)</label>
-          <textarea id="fDescRu" rows="2" placeholder="Описание товара..." class="textarea" style="width:100%;"></textarea>
-        </div>
-      </div>
-
-      <div>
-        <label class="field-label">Kategoriya</label>
-        <input id="fCategory" type="text" placeholder="Masalan: Ustiboshlar" class="input" style="width:100%;" />
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label class="field-label">Narx (UZS) *</label>
-          <input id="fPrice" type="number" placeholder="269000" class="input" style="width:100%;" />
-        </div>
-        <div>
-          <label class="field-label">O'lchov birligi</label>
-          <select id="fUnit" class="select" style="width:100%;"></select>
-        </div>
-      </div>
-
-      <div>
-        <label class="field-label">Ombordagi soni</label>
-        <input id="fStock" type="number" value="1" class="input" style="width:100%;" />
-      </div>
-
-      <div class="box-soft">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:13px;">Mahsulot xarakteristikasi</strong>
-          <button type="button" class="btn-danger" onclick="clearCharacteristics()">🗑 Tozalash</button>
-        </div>
-        <div id="characteristicsList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        <div style="margin-top:8px;text-align:right;">
-          <button type="button" class="btn-secondary" onclick="addCharacteristicRow()">+ Qo'shish</button>
-        </div>
-      </div>
-
-      <div class="box-soft">
-        <strong style="display:block;font-size:13px;margin-bottom:8px;">Qo'shimcha xarakteristikalar</strong>
-        <div id="extraCharacteristicsList" style="display:flex;flex-direction:column;gap:10px;"></div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <button type="button" class="btn-danger" style="flex:1;" onclick="removeLastExtraGroup()">🗑 Parametrni o'chirish</button>
-          <button type="button" class="btn-secondary" style="flex:1;" onclick="addExtraGroup()">+ Qo'shimcha parametr</button>
-        </div>
-      </div>
-
-      <div class="box-soft">
-        <strong style="display:block;font-size:13px;margin-bottom:8px;">Filiallar</strong>
-        <div id="selectedBranches" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
-        <div style="display:flex;gap:8px;">
-          <select id="branchSelect" class="select" style="flex:1;">
-            <option value="">Filialni tanlang...</option>
-            <option value="MELANO Vogue">MELANO Vogue</option>
-            <option value="MELANO Couture">MELANO Couture</option>
-            <option value="Asosiy ombor">Asosiy ombor</option>
-          </select>
-          <button type="button" class="btn-secondary" onclick="addBranchFromSelect()">+ Qo'shish</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="drawer-foot">
-      <button type="button" class="btn-secondary" onclick="closeDrawer()">Bekor qilish</button>
-      <button type="button" id="saveBtn" class="btn-primary" onclick="saveProduct()">Saqlash</button>
-    </div>
-  </div>
-
-  <!-- ORDER DRAWER -->
-  <div id="orderDrawer" class="drawer hidden">
-    <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
-      <h2 id="orderDrawerTitle" style="font-size:18px;font-weight:700;">Yangi buyurtma</h2>
-      <button type="button" onclick="closeOrderDrawer()" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#64748b;">✕</button>
-    </div>
-
-    <div class="drawer-body">
-      <div>
-        <label class="field-label">Buyurtma ID'si (ixtiyoriy — bo'sh qoldirilsa avtomatik yaratiladi)</label>
-        <input id="oNumber" type="text" placeholder="Masalan: 129579" class="input" style="width:100%;" />
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label class="field-label">Mijoz ismi *</label>
-          <input id="oCustomerName" type="text" placeholder="Masalan: Qobilbek" class="input" style="width:100%;" />
-        </div>
-        <div>
-          <label class="field-label">Telefon raqami</label>
-          <input id="oCustomerPhone" type="text" placeholder="+998901234567" class="input" style="width:100%;" />
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label class="field-label">Narx (UZS) *</label>
-          <input id="oTotalPrice" type="number" placeholder="201300" class="input" style="width:100%;" />
-        </div>
-        <div>
-          <label class="field-label">Holat</label>
-          <select id="oStatus" class="select" style="width:100%;">
-            <option value="Yangi">Yangi</option>
-            <option value="Jarayonda">Jarayonda</option>
-            <option value="Tayyor">Tayyor</option>
-            <option value="Yo'lda">Yo'lda</option>
-            <option value="Yakunlandi">Yakunlandi</option>
-            <option value="Bekor qilindi">Bekor qilindi</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label class="field-label">To'lov usuli</label>
-          <select id="oPaymentMethod" class="select" style="width:100%;">
-            <option value="Naqd">Naqd</option>
-            <option value="Kartadan kartaga">Kartadan kartaga</option>
-            <option value="Click">Click</option>
-            <option value="Payme">Payme</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label">Yetkazib berish turi</label>
-          <select id="oDeliveryType" class="select" style="width:100%;">
-            <option value="Olib ketish">Olib ketish</option>
-            <option value="Yetkazib berish">Yetkazib berish</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label class="field-label">Filial</label>
-          <select id="oBranch" class="select" style="width:100%;">
-            <option value="Asosiy ombor">Asosiy ombor</option>
-            <option value="MELANO Vogue">MELANO Vogue</option>
-            <option value="MELANO Couture">MELANO Couture</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label">Platforma</label>
-          <select id="oPlatform" class="select" style="width:100%;">
-            <option value="Telegram">Telegram</option>
-            <option value="Veb-sayt">Veb-sayt</option>
-            <option value="Instagram">Instagram</option>
-            <option value="Admin">Admin</option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <label class="field-label">Izoh / Manzil</label>
-        <textarea id="oNote" rows="2" placeholder="Qo'shimcha ma'lumot..." class="textarea" style="width:100%;"></textarea>
-      </div>
-    </div>
-
-    <div class="drawer-foot">
-      <button type="button" class="btn-secondary" onclick="closeOrderDrawer()">Bekor qilish</button>
-      <button type="button" id="saveOrderBtn" class="btn-primary" onclick="saveOrder()">Saqlash</button>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = 'https://sieiokeqidzwrxxbaqma.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
-    const BUCKET_NAME = 'products';
-
-    const UNITS = [
-      'dona', 'litr', 'kub metr', 'kvadrat metr', 'tonna',
-      'santimetr', 'gramm', 'kilogramm', 'portsiya', 'metr',
-      'Upakovka', 'Korobka', 'Pachka', 'Blok', 'komplekt'
-    ];
-
-    let allProducts = [];
-    let allOrders = [];
-    let selectedFile = null;
-    let currentBranches = [];
-    let activePeriod = 'week';
-    let activeOrderTab = 'all';
-
-    function esc(str) {
-      return String(str || '').replace(/[&<>"']/g, function(m) {
-        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
-      });
-    }
-
-    function unitOptions(selected) {
-      const val = UNITS.indexOf(selected) !== -1 ? selected : 'dona';
-      return UNITS.map(function(u) {
-        return '<option value="' + esc(u) + '"' + (u === val ? ' selected' : '') + '>' + esc(u) + '</option>';
-      }).join('');
-    }
-
-    document.getElementById('fUnit').innerHTML = unitOptions('dona');
-
-    function setNotice(msg, isErr) {
-      const el = document.getElementById('pageNotice');
-      el.textContent = msg || '';
-      el.style.color = isErr ? '#dc2626' : '#64748b';
-    }
-
-    function setOrdersNotice(msg, isErr) {
-      const el = document.getElementById('ordersNotice');
-      el.textContent = msg || '';
-      el.style.color = isErr ? '#dc2626' : '#64748b';
-    }
-
-    function switchView(view) {
-      document.getElementById('dashboardView').classList.toggle('hidden', view !== 'dashboard');
-      document.getElementById('ordersView').classList.toggle('hidden', view !== 'orders');
-      document.getElementById('productsView').classList.toggle('hidden', view !== 'products');
-
-      document.getElementById('navDashboard').className = view === 'dashboard' ? 'nav-btn active' : 'nav-btn';
-      document.getElementById('navOrders').className = view === 'orders' ? 'nav-btn active' : 'nav-btn';
-      document.getElementById('navProducts').className = view === 'products' ? 'nav-btn active' : 'nav-btn';
-
-      if (view === 'dashboard') renderDashboard();
-      if (view === 'orders') loadOrders();
-    }
-
-    function closeAllModals() {
-      closeDrawer();
-      closeOrderDrawer();
-    }
-
-    // ================= ORDERS LOGIC =================
-    function getOrderPrice(o) {
-      return Number(o.total_price != null ? o.total_price : (o.total != null ? o.total : 0)) || 0;
-    }
-
-    function formatOrderDate(iso) {
-      if (!iso) return '—';
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return String(iso);
-      const now = new Date();
-      const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      if (sameDay) return hh + ':' + mm + '; Bugun';
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mo = String(d.getMonth() + 1).padStart(2, '0');
-      return dd + '.' + mo + '.' + d.getFullYear() + ' ' + hh + ':' + mm;
-    }
-
-    function isOrderOverdue(o) {
-      const st = String(o.status || '');
-      if (st === 'Yakunlandi' || st === 'Bekor qilindi') return false;
-      if (!o.created_at) return false;
-      const diffHours = (Date.now() - new Date(o.created_at).getTime()) / 3600000;
-      return diffHours >= 24;
-    }
-
-    function statusBadgeClass(st) {
-      const s = String(st || '');
-      if (s === 'Yangi') return 'badge st-yangi';
-      if (s === 'Jarayonda') return 'badge st-jarayonda';
-      if (s === 'Tayyor') return 'badge st-tayyor';
-      if (s === "Yo'lda") return 'badge st-yolda';
-      if (s === 'Yakunlandi') return 'badge st-yakunlandi';
-      if (s === 'Bekor qilindi') return 'badge st-bekor';
-      return 'badge';
-    }
-
-    function nextOrderStatus(current) {
-      const s = String(current || 'Yangi');
-      if (s === 'Yangi') return 'Jarayonda';
-      if (s === 'Jarayonda') return 'Tayyor';
-      if (s === 'Tayyor') return "Yo'lda";
-      if (s === "Yo'lda") return 'Yakunlandi';
-      return 'Yakunlandi';
-    }
-
-    function updateOrderCounters() {
-      const yangiList = allOrders.filter(function(o) { return o.status === 'Yangi'; });
-      const jarayondaList = allOrders.filter(function(o) { return o.status === 'Jarayonda'; });
-      const overdueList = allOrders.filter(isOrderOverdue);
-      const tayyorList = allOrders.filter(function(o) { return o.status === 'Tayyor'; });
-      const yoldaList = allOrders.filter(function(o) { return o.status === "Yo'lda"; });
-      const historyList = allOrders.filter(function(o) { return o.status === 'Yakunlandi' || o.status === 'Bekor qilindi'; });
-
-      document.getElementById('sidebarNewOrdersCount').textContent = yangiList.length;
-      document.getElementById('cntAll').textContent = allOrders.length;
-      document.getElementById('cntYangi').textContent = yangiList.length;
-      document.getElementById('cntJarayonda').textContent = jarayondaList.length;
-      document.getElementById('cntOverdue').textContent = overdueList.length;
-      document.getElementById('cntTayyor').textContent = tayyorList.length;
-      document.getElementById('cntYolda').textContent = yoldaList.length;
-      document.getElementById('cntHistory').textContent = historyList.length;
-    }
-
-    function setOrderTab(tab) {
-      activeOrderTab = tab;
-      document.querySelectorAll('#ordersView .tab-btn').forEach(function(btn) {
-        btn.className = btn.dataset.tab === tab ? 'tab-btn active' : 'tab-btn';
-      });
-      renderOrdersTable();
-    }
-
-    function getFilteredOrders() {
-      const q = (document.getElementById('orderSearchInput').value || '').trim().toLowerCase();
-      const br = document.getElementById('orderBranchFilter').value;
-
-      return allOrders.filter(function(o) {
-        if (activeOrderTab === 'history') {
-          if (o.status !== 'Yakunlandi' && o.status !== '
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span>✈️ Telegram bot</span><strong id="platTgCount">0</strong></div>
+            <div class="prog-bg"><div id="platTgBar" class="prog-fill" style="width:0%;"></div></div>
+          </div>
