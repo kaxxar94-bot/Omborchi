@@ -81,6 +81,10 @@
     .cal-day.selected { background: #047857; color: #fff; font-weight: 700; }
     .cal-day.muted { color: #cbd5e1; }
     .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: #f3e8ff; color: #7e22ce; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sub-tabs { display: flex; border-bottom: 1px solid #e2e8f0; margin-bottom: 12px; }
+    .sub-tab-btn { flex: 1; padding: 9px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }
+    .sub-tab-btn.active { color: #047857; border-bottom-color: #047857; }
+    .info-banner-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; display: flex; gap: 10px; align-items: flex-start; color: #065f46; font-size: 12px; }
     @media (max-width: 900px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
     @media (max-width: 768px) { .sidebar { display: none; } .row-2, .row-3 { grid-template-columns: 1fr; } }
   </style>
@@ -205,7 +209,6 @@
         </div>
       </div>
 
-      <!-- TRAFIK MANBAI & TOP 10 MAHSULOT -->
       <div class="grid-2-eq">
         <div class="card">
           <h2 style="font-size:16px;font-weight:700;margin-bottom:8px;">Trafik manbai</h2>
@@ -224,7 +227,6 @@
         </div>
       </div>
 
-      <!-- BUYURTMA XARITASI -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
           <h2 style="font-size:16px;font-weight:700;">Buyurtma xaritasi</h2>
@@ -233,7 +235,6 @@
         <div id="ordersMapBox" style="width:100%;height:300px;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;z-index:1;"></div>
       </div>
 
-      <!-- SOATBAY BUYURTMALAR GRAFIGI -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
           <h2 style="font-size:16px;font-weight:700;">Buyurtmalar (Soatbay)</h2>
@@ -246,7 +247,6 @@
         <div id="hourlyOrdersChartBox" style="width:100%;height:210px;"></div>
       </div>
 
-      <!-- 10 TA ENG YAXSHI MIJOZLAR -->
       <div class="card">
         <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">10 ta eng yaxshi mijozlar</h2>
         <div class="table-wrap" style="border:0;">
@@ -265,7 +265,6 @@
         </div>
       </div>
 
-      <!-- OMBOR QIYMATI -->
       <div class="card">
         <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">Ombor qiymati & Filiallar</h2>
         <div class="row-2">
@@ -286,13 +285,13 @@
       <div class="header-row">
         <div>
           <h1 class="title">Buyurtmalar ro'yxati</h1>
-          <p class="subtitle">Kelgan buyurtmalarni qabul qilish, filtrlar, yig'ish varaqasi va eksport</p>
+          <p class="subtitle">Kelgan buyurtmalarni qabul qilish, filtrlar, yig'ish varaqasi va fayl eksporti</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button type="button" class="btn-secondary" onclick="openPickingDrawer()">📋 Yig'ish varaqasi</button>
           <button type="button" class="btn-secondary" onclick="openFiltersDrawer()">⚙️ Filtrlar <span id="activeFiltersBadge" class="tab-pill hidden">0</span></button>
           <button type="button" class="btn-secondary" onclick="toggleAutoReplyInfo()">💬 Avto-javob</button>
-          <button type="button" class="btn-secondary" onclick="exportOrdersCsv()">⬇ Eksport</button>
+          <button type="button" class="btn-secondary" onclick="openExportDrawer()">⬇ Eksport</button>
           <button type="button" class="btn-primary" onclick="openOrderDrawer()">+ Yangi buyurtma</button>
         </div>
       </div>
@@ -637,6 +636,66 @@
     </div>
   </div>
 
+  <!-- FAYL SIFATIDA EKSPORT QILISH DRAWER -->
+  <div id="exportDrawer" class="drawer hidden">
+    <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-size:18px;font-weight:700;">Fayl sifatida eksport qilish</h2>
+      <button type="button" onclick="closeExportDrawer()" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#64748b;">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div>
+        <div class="field-label" style="font-size:14px;color:#0f172a;margin-bottom:8px;">Intervalni tanlang</div>
+        <div class="sub-tabs">
+          <button type="button" id="expTabRange" class="sub-tab-btn active" onclick="setExportIntervalTab('range')">Sana oralig'i</button>
+          <button type="button" id="expTabAll" class="sub-tab-btn" onclick="setExportIntervalTab('all')">Barcha vaqt</button>
+        </div>
+
+        <div id="expRangePanel" class="box-soft">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong id="expMonthTitle" style="font-size:14px;">November, 2026</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-secondary" style="padding:4px 10px;" onclick="shiftExpMonth(-1)">‹</button>
+              <button type="button" class="btn-secondary" style="padding:4px 10px;" onclick="shiftExpMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="cal-grid" style="font-weight:600;color:#64748b;margin-bottom:6px;">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div id="expCalendarGrid" class="cal-grid"></div>
+          <div style="margin-top:8px;font-size:12px;color:#047857;">Tanlangan sana: <strong id="expSelectedDateLabel">2026-11-29</strong></div>
+        </div>
+
+        <div id="expAllPanel" class="info-banner-green hidden">
+          <span style="font-size:16px;">✔</span>
+          <div>
+            <div style="font-weight:700;margin-bottom:2px;">Barcha vaqtdagi buyurtmalar</div>
+            <div>Tizimga kiritilgan barcha tarixdagi yozuvlar eksport qilinadi</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label" style="font-size:14px;color:#0f172a;margin-bottom:8px;">Holat</div>
+        <div class="box-soft" id="expStatusesBox">
+          <label class="check-row"><input type="checkbox" value="Yangi" class="exp-st" /> Yangi</label>
+          <label class="check-row"><input type="checkbox" value="Jarayonda" class="exp-st" /> Jarayonda</label>
+          <label class="check-row"><input type="checkbox" value="Tayyor" class="exp-st" /> Tayyor</label>
+          <label class="check-row"><input type="checkbox" value="Yo'lda" class="exp-st" /> Yo'lda</label>
+          <label class="check-row"><input type="checkbox" value="Bajarildi" class="exp-st" /> Bajarildi</label>
+          <label class="check-row"><input type="checkbox" value="Yetkazib berildi" class="exp-st" /> Yetkazib berildi</label>
+          <label class="check-row"><input type="checkbox" value="Bekor qilindi" class="exp-st" /> Bekor qilindi</label>
+          <label class="check-row"><input type="checkbox" value="Mijoz tomonidan bekor qilindi" class="exp-st" /> Mijoz tomonidan bekor qilindi</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <button type="button" class="btn-secondary" onclick="closeExportDrawer()">Bekor qilish</button>
+      <button type="button" class="btn-primary" onclick="runOrdersExport()">Eksport</button>
+    </div>
+  </div>
+
   <!-- YIG'ISH VARAQASI DRAWER -->
   <div id="pickingDrawer" class="drawer hidden">
     <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
@@ -821,9 +880,15 @@
     let customTo = '';
     let activeOrderTab = 'all';
 
+    // Export drawer state
+    let expIntervalTab = 'range';
+    let expYear = 2026;
+    let expMonth = 10;
+    let expSelectedDate = '2026-11-29';
+
     // Picking sheet state
     let pickYear = 2026;
-    let pickMonth = 10; // 0-indexed: 10 = November
+    let pickMonth = 10;
     let pickSelectedDate = '2026-11-29';
     let pickExportType = 'orders';
     let pickExportFormat = 'pdf';
@@ -840,7 +905,6 @@
       customDate: ''
     };
 
-    // Leaflet map instance
     let leafletMap = null;
     let leafletMarkersLayer = null;
 
@@ -912,9 +976,18 @@
       if (view === 'products') renderTable();
     }
 
+    function anyDrawerOpen() {
+      return !document.getElementById('productDrawer').classList.contains('hidden') ||
+             !document.getElementById('orderDrawer').classList.contains('hidden') ||
+             !document.getElementById('exportDrawer').classList.contains('hidden') ||
+             !document.getElementById('pickingDrawer').classList.contains('hidden') ||
+             !document.getElementById('filtersDrawer').classList.contains('hidden');
+    }
+
     function closeAllModals() {
       closeDrawer();
       closeOrderDrawer();
+      closeExportDrawer();
       closePickingDrawer();
       closeFiltersDrawer();
     }
@@ -943,6 +1016,18 @@
       const dd = String(d.getDate()).padStart(2, '0');
       const mo = String(d.getMonth() + 1).padStart(2, '0');
       return dd + '.' + mo + '.' + d.getFullYear() + ' ' + hh + ':' + mm;
+    }
+
+    function formatExportDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      const yyyy = d.getFullYear();
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return yyyy + '-' + mo + '-' + dd + ' ' + hh + ':' + mm;
     }
 
     function isOrderOverdue(o) {
@@ -1137,13 +1222,6 @@
       if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
     }
 
-    function anyDrawerOpen() {
-      return !document.getElementById('productDrawer').classList.contains('hidden') ||
-             !document.getElementById('orderDrawer').classList.contains('hidden') ||
-             !document.getElementById('pickingDrawer').classList.contains('hidden') ||
-             !document.getElementById('filtersDrawer').classList.contains('hidden');
-    }
-
     async function saveOrder() {
       const btn = document.getElementById('saveOrderBtn');
       const customerName = document.getElementById('oCustomerName').value.trim();
@@ -1227,9 +1305,131 @@
       document.getElementById('autoReplyBox').classList.toggle('hidden');
     }
 
-    // ================= YIG'ISH VARAQASI DRAWER =================
+    // ================= FAYL SIFATIDA EKSPORT QILISH =================
     const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
+    function openExportDrawer() {
+      setExportIntervalTab(expIntervalTab);
+      renderExpCalendar();
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('exportDrawer').classList.remove('hidden');
+    }
+
+    function closeExportDrawer() {
+      document.getElementById('exportDrawer').classList.add('hidden');
+      if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    function setExportIntervalTab(tab) {
+      expIntervalTab = tab;
+      document.getElementById('expTabRange').className = 'sub-tab-btn' + (tab === 'range' ? ' active' : '');
+      document.getElementById('expTabAll').className = 'sub-tab-btn' + (tab === 'all' ? ' active' : '');
+      document.getElementById('expRangePanel').classList.toggle('hidden', tab !== 'range');
+      document.getElementById('expAllPanel').classList.toggle('hidden', tab !== 'all');
+    }
+
+    function shiftExpMonth(delta) {
+      expMonth += delta;
+      if (expMonth < 0) { expMonth = 11; expYear--; }
+      if (expMonth > 11) { expMonth = 0; expYear++; }
+      renderExpCalendar();
+    }
+
+    function renderExpCalendar() {
+      document.getElementById('expMonthTitle').textContent = MONTH_NAMES[expMonth] + ', ' + expYear;
+      document.getElementById('expSelectedDateLabel').textContent = expSelectedDate;
+
+      const firstDay = new Date(expYear, expMonth, 1);
+      let startWeekday = firstDay.getDay() - 1;
+      if (startWeekday < 0) startWeekday = 6;
+      const daysInMonth = new Date(expYear, expMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < startWeekday; i++) {
+        html += '<span class="cal-day muted">·</span>';
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = expYear + '-' + String(expMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const selClass = key === expSelectedDate ? 'cal-day selected' : 'cal-day';
+        html += '<span class="' + selClass + '" onclick="selectExpDate(\'' + key + '\')">' + d + '</span>';
+      }
+      document.getElementById('expCalendarGrid').innerHTML = html;
+    }
+
+    function selectExpDate(key) {
+      expSelectedDate = key;
+      renderExpCalendar();
+    }
+
+    function mapDeliveryExport(val) {
+      if (val === 'Olib ketish') return 'PICKUP';
+      if (val === 'Yetkazib berish') return 'DELIVERY';
+      return val || '';
+    }
+
+    function mapStatusExport(val) {
+      if (val === 'Yangi') return 'NEW';
+      if (val === 'Bajarildi' || val === 'Yakunlandi') return 'COMPLETED';
+      if (val === 'Bekor qilindi') return 'CANCELLED';
+      return val || '';
+    }
+
+    function mapPaymentExport(val) {
+      if (val === 'Naqd') return 'CASH';
+      if (val === 'Kartadan kartaga') return 'CARD';
+      return val || '';
+    }
+
+    function runOrdersExport() {
+      const checkedStatuses = Array.prototype.slice.call(document.querySelectorAll('.exp-st:checked')).map(function(cb) { return cb.value; });
+
+      const rows = allOrders.filter(function(o) {
+        if (checkedStatuses.length && checkedStatuses.indexOf(String(o.status || '')) === -1) return false;
+        if (expIntervalTab === 'range' && expSelectedDate && o.created_at) {
+          const d = new Date(o.created_at);
+          if (!isNaN(d.getTime())) {
+            const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            if (key !== expSelectedDate) return false;
+          }
+        }
+        return true;
+      });
+
+      const headers = ['ID', 'Xaridor', 'Telefon raqam', 'Manzil', 'Yetkazish turi', 'Holati', "To'lov turi", 'Umumiy summa', 'Sana'];
+
+      const bodyHtml = rows.map(function(o) {
+        const addr = (o.meta && o.meta.address) || o.note || '';
+        return '<tr>' +
+          '<td>' + esc(o.order_number || o.id) + '</td>' +
+          '<td>' + esc(o.customer_name || '') + '</td>' +
+          '<td>' + esc(o.customer_phone || '') + '</td>' +
+          '<td>' + esc(addr) + '</td>' +
+          '<td>' + esc(mapDeliveryExport(o.delivery_type)) + '</td>' +
+          '<td>' + esc(mapStatusExport(o.status)) + '</td>' +
+          '<td>' + esc(mapPaymentExport(o.payment_method)) + '</td>' +
+          '<td>' + getOrderPrice(o) + '</td>' +
+          '<td>' + esc(formatExportDate(o.created_at)) + '</td>' +
+        '</tr>';
+      }).join('');
+
+      const xlsContent =
+        '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+        '<head><meta charset="UTF-8" /></head><body><table><thead><tr>' +
+        headers.map(function(h) { return '<th>' + esc(h) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' + bodyHtml + '</tbody></table></body></html>';
+
+      const blob = new Blob(['\uFEFF' + xlsContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const suffix = expIntervalTab === 'all' ? 'all' : expSelectedDate;
+      a.download = 'orders_' + suffix + '.xls';
+      a.click();
+      URL.revokeObjectURL(url);
+      closeExportDrawer();
+    }
+
+    // ================= YIG'ISH VARAQASI DRAWER =================
     function openPickingDrawer() {
       renderPickCalendar();
       document.getElementById('drawerBackdrop').classList.remove('hidden');
@@ -1402,25 +1602,6 @@
       document.getElementById('fltCustomDateInput').value = '';
       toggleCustomFilterDate();
       applyFiltersDrawer();
-    }
-
-    function exportOrdersCsv() {
-      const list = getFilteredOrders();
-      const header = ['Buyurtma ID', 'Mijoz', 'Telefon', 'Sana', 'Narx', 'Tolov', 'Yetkazish', 'Holat', 'Platforma'];
-      const lines = [header.join(',')].concat(list.map(function(o) {
-        return [
-          o.order_number || o.id, o.customer_name || '', o.customer_phone || '',
-          o.created_at || '', getOrderPrice(o), o.payment_method || '',
-          o.delivery_type || '', o.status || '', o.platform || ''
-        ].map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
-      }));
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'buyurtmalar.csv';
-      a.click();
-      URL.revokeObjectURL(url);
     }
 
     // ================= DASHBOARD LOGIC =================
