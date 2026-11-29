@@ -28,7 +28,9 @@
     .btn-secondary { background: #fff; color: #334155; border: 1px solid #cbd5e1; padding: 9px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-secondary:hover { background: #f8fafc; }
     .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-danger-solid { background: #f43f5e; color: #fff; border: 0; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn-accept { background: #059669; color: #fff; border: 0; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-dark { background: #1e293b; color: #fff; border: 0; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
     .input, .select, .textarea { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 13px; background: #fff; color: #0f172a; }
@@ -36,7 +38,7 @@
     table { width: 100%; border-collapse: collapse; text-align: left; }
     thead { background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 11px; text-transform: uppercase; color: #64748b; }
     th, td { padding: 13px 15px; vertical-align: middle; }
-    tbody tr { border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    tbody tr { border-bottom: 1px solid #f1f5f9; font-size: 13px; cursor: pointer; }
     tbody tr:hover { background: #f8fafc; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 16px; }
@@ -50,8 +52,9 @@
     .hidden { display: none !important; }
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40; }
     .drawer { position: fixed; top: 0; right: 0; height: 100%; width: 100%; max-width: 520px; background: #fff; z-index: 50; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.15); }
+    .drawer-wide { max-width: 600px; }
     .drawer-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
-    .drawer-foot { padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: flex-end; gap: 10px; }
+    .drawer-foot { padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .field-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -61,7 +64,7 @@
     .st-jarayonda { background: #eff6ff; color: #1d4ed8; }
     .st-tayyor { background: #f0fdf4; color: #15803d; }
     .st-yolda { background: #fefce8; color: #a16207; }
-    .st-yakunlandi { background: #f1f5f9; color: #334155; }
+    .st-yakunlandi, .st-bajarildi { background: #dcfce7; color: #15803d; }
     .st-bekor { background: #fef2f2; color: #dc2626; }
     .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #475569; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -85,11 +88,37 @@
     .sub-tab-btn { flex: 1; padding: 9px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }
     .sub-tab-btn.active { color: #047857; border-bottom-color: #047857; }
     .info-banner-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; display: flex; gap: 10px; align-items: flex-start; color: #065f46; font-size: 12px; }
+
+    /* Order Detail Stepper & Sections */
+    .stepper-wrap { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 4px 6px; }
+    .stepper-line { position: absolute; top: 29px; left: 12%; right: 12%; height: 2px; background: #cbd5e1; z-index: 0; }
+    .step-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; width: 25%; }
+    .step-circle { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #94a3b8; background: #fff; color: #64748b; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .step-node.done .step-circle { border-color: #059669; background: #ecfdf5; color: #059669; }
+    .step-node.active .step-circle { border-color: #059669; background: #fff; color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+    .step-label { font-size: 12px; font-weight: 700; color: #0f172a; }
+    .step-time { font-size: 10px; color: #64748b; margin-top: 2px; line-height: 1.25; }
+    .detail-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; background: #fff; }
+    .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 13px; border-bottom: 1px solid #f8fafc; }
+    .detail-row:last-child { border-bottom: 0; }
+    .detail-k { color: #64748b; }
+    .detail-v { font-weight: 600; color: #0f172a; text-align: right; }
+    .pay-unpaid { color: #ef4444; font-weight: 700; }
+    .pay-paid { color: #059669; font-weight: 700; }
+
+    /* Toast notification */
+    .toast-box { position: fixed; top: 18px; right: 18px; z-index: 80; background: #fff; border: 1px solid #bbf7d0; border-left: 4px solid #059669; border-radius: 10px; padding: 12px 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #065f46; }
+
     @media (max-width: 900px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
     @media (max-width: 768px) { .sidebar { display: none; } .row-2, .row-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+
+  <div id="toastNotice" class="toast-box hidden">
+    <span>✔</span>
+    <span id="toastText">Amal muvaffaqiyatli yakunlandi.</span>
+  </div>
 
   <aside class="sidebar">
     <div>
@@ -285,7 +314,7 @@
       <div class="header-row">
         <div>
           <h1 class="title">Buyurtmalar ro'yxati</h1>
-          <p class="subtitle">Kelgan buyurtmalarni qabul qilish, filtrlar, yig'ish varaqasi va fayl eksporti</p>
+          <p class="subtitle">Buyurtmani bosib tafsilotlarini ko'ring, holatini o'zgartiring, chek chiqaring yoki eksport qiling</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button type="button" class="btn-secondary" onclick="openPickingDrawer()">📋 Yig'ish varaqasi</button>
@@ -399,6 +428,117 @@
 
   <div id="drawerBackdrop" class="backdrop hidden" onclick="closeAllModals()"></div>
 
+  <!-- ORDER DETAIL & WORKFLOW DRAWER (RASMLARDAGI PANEL) -->
+  <div id="orderDetailDrawer" class="drawer drawer-wide hidden">
+    <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <h2 style="font-size:17px;font-weight:700;">Buyurtma #<span id="odNumber">—</span></h2>
+        <span id="odTopBadge" class="badge st-yangi">Yangi</span>
+      </div>
+      <button type="button" onclick="closeOrderDetailDrawer()" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:#64748b;">✕</button>
+    </div>
+
+    <div class="drawer-body" id="odBody">
+      <!-- 4-BOSQICH STEPPER -->
+      <div class="stepper-wrap">
+        <div class="stepper-line"></div>
+
+        <div id="stepNodeCreated" class="step-node done">
+          <div class="step-circle">✓</div>
+          <div class="step-label">Yaratilgan</div>
+          <div id="stepTimeCreated" class="step-time">—</div>
+        </div>
+
+        <div id="stepNodeProgress" class="step-node">
+          <div class="step-circle">⟳</div>
+          <div class="step-label">Jarayonda</div>
+          <div id="stepTimeProgress" class="step-time">—</div>
+        </div>
+
+        <div id="stepNodeReady" class="step-node">
+          <div class="step-circle">✓</div>
+          <div class="step-label">Tayyor</div>
+          <div id="stepTimeReady" class="step-time">—</div>
+        </div>
+
+        <div id="stepNodeDone" class="step-node">
+          <div class="step-circle">📦</div>
+          <div class="step-label">Bajarildi</div>
+          <div id="stepTimeDone" class="step-time">—</div>
+        </div>
+      </div>
+
+      <!-- BUYURTMA TAFSILOTLARI -->
+      <div class="detail-card">
+        <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:#0f172a;">Buyurtma tafsilotlari</div>
+        <div id="odOperatorRow" class="detail-row hidden">
+          <span class="detail-k">Operator</span>
+          <span id="odOperatorVal" class="detail-v">admin</span>
+        </div>
+        <div id="odItemsList" style="margin-bottom:8px;"></div>
+        <div class="detail-row">
+          <span class="detail-k">Oraliq jami</span>
+          <span id="odSubtotal" class="detail-v">0 UZS</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-k">Yetkazib berish</span>
+          <span id="odDeliveryFee" class="detail-v">0 UZS</span>
+        </div>
+        <div class="detail-row" style="border-top:1px dashed #cbd5e1;margin-top:4px;padding-top:10px;">
+          <strong style="font-size:15px;color:#0f172a;">Jami</strong>
+          <strong id="odTotal" style="font-size:16px;color:#0f172a;">0 UZS</strong>
+        </div>
+      </div>
+
+      <!-- BUYURTMA HAQIDA MA'LUMOT -->
+      <div class="detail-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:14px;color:#0f172a;">Buyurtma haqida ma'lumot</strong>
+          <span style="font-size:12px;color:#64748b;">⌃</span>
+        </div>
+        <div class="detail-row"><span class="detail-k">Buyurtma ID'si</span><span id="odInfoId" class="detail-v">—</span></div>
+        <div class="detail-row">
+          <span class="detail-k">Mijoz ismi</span>
+          <span class="detail-v"><span id="odInfoCustomer">—</span> <span style="color:#059669;margin-left:4px;">💬</span></span>
+        </div>
+        <div class="detail-row"><span class="detail-k">Telefon raqami</span><span id="odInfoPhone" class="detail-v">—</span></div>
+        <div class="detail-row"><span class="detail-k">Izoh</span><span id="odInfoNote" class="detail-v">-</span></div>
+        <div class="detail-row">
+          <span class="detail-k">Hozirgi holati</span>
+          <span id="odInfoStatusBadge" class="badge st-yangi">Yangi</span>
+        </div>
+        <div class="detail-row"><span class="detail-k">To'lov usuli</span><span id="odInfoPayment" class="detail-v">Naqd</span></div>
+        <div class="detail-row">
+          <span class="detail-k">To'lov holati</span>
+          <span id="odInfoPayStatus" class="pay-unpaid">⊗ To'lanmagan</span>
+        </div>
+      </div>
+
+      <!-- YETKAZIB BERISH HAQIDA MA'LUMOT -->
+      <div class="detail-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:14px;color:#0f172a;">Yetkazib berish haqida ma'lumot</strong>
+          <span style="font-size:12px;color:#64748b;">⌃</span>
+        </div>
+        <div class="detail-row"><span class="detail-k">Yetkazib berish turi</span><span id="odDelType" class="detail-v">Olib ketish</span></div>
+        <div class="detail-row"><span class="detail-k">Yetkazib berish</span><span id="odDelPrice" class="detail-v">0 UZS</span></div>
+        <div class="detail-row"><span class="detail-k">Filial</span><span id="odDelBranch" class="detail-v">Asosiy ombor</span></div>
+      </div>
+
+      <!-- HOLAT UCHUN IZOH -->
+      <div>
+        <label class="field-label">Izoh</label>
+        <textarea id="odStageNote" rows="2" placeholder="Ushbu holat uchun fikringizni yozing" class="textarea" style="width:100%;"></textarea>
+        <div id="odSavedNotesBox" style="margin-top:6px;font-size:12px;color:#475569;"></div>
+      </div>
+    </div>
+
+    <div class="drawer-foot" id="odFoot">
+      <button type="button" class="btn-dark" onclick="printOrderReceipt()">🖨 Chop etish</button>
+      <div id="odActionButtons" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
   <!-- PRODUCT DRAWER -->
   <div id="productDrawer" class="drawer hidden">
     <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
@@ -500,13 +640,13 @@
       </div>
     </div>
 
-    <div class="drawer-foot">
+    <div class="drawer-foot" style="justify-content:flex-end;">
       <button type="button" class="btn-secondary" onclick="closeDrawer()">Bekor qilish</button>
       <button type="button" id="saveBtn" class="btn-primary" onclick="saveProduct()">Saqlash</button>
     </div>
   </div>
 
-  <!-- ORDER DRAWER -->
+  <!-- ORDER CREATE DRAWER -->
   <div id="orderDrawer" class="drawer hidden">
     <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
       <h2 id="orderDrawerTitle" style="font-size:18px;font-weight:700;">Yangi buyurtma</h2>
@@ -630,7 +770,7 @@
       </div>
     </div>
 
-    <div class="drawer-foot">
+    <div class="drawer-foot" style="justify-content:flex-end;">
       <button type="button" class="btn-secondary" onclick="closeOrderDrawer()">Bekor qilish</button>
       <button type="button" id="saveOrderBtn" class="btn-primary" onclick="saveOrder()">Saqlash</button>
     </div>
@@ -690,7 +830,7 @@
       </div>
     </div>
 
-    <div class="drawer-foot">
+    <div class="drawer-foot" style="justify-content:flex-end;">
       <button type="button" class="btn-secondary" onclick="closeExportDrawer()">Bekor qilish</button>
       <button type="button" class="btn-primary" onclick="runOrdersExport()">Eksport</button>
     </div>
@@ -753,7 +893,7 @@
       </div>
     </div>
 
-    <div class="drawer-foot">
+    <div class="drawer-foot" style="justify-content:flex-end;">
       <button type="button" class="btn-secondary" onclick="closePickingDrawer()">Bekor qilish</button>
       <button type="button" class="btn-primary" onclick="downloadPickingSheet()">Yuklab olish</button>
     </div>
@@ -853,7 +993,7 @@
       </div>
     </div>
 
-    <div class="drawer-foot">
+    <div class="drawer-foot" style="justify-content:flex-end;">
       <button type="button" class="btn-secondary" onclick="resetFilters()">Bekor qilish</button>
       <button type="button" class="btn-primary" onclick="applyFiltersDrawer()">Filtr</button>
     </div>
@@ -879,6 +1019,7 @@
     let customFrom = '';
     let customTo = '';
     let activeOrderTab = 'all';
+    let currentDetailOrderId = null;
 
     // Export drawer state
     let expIntervalTab = 'range';
@@ -907,6 +1048,19 @@
 
     let leafletMap = null;
     let leafletMarkersLayer = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastNotice');
+      const txt = document.getElementById('toastText');
+      if (!box || !txt) return;
+      txt.textContent = msg || 'Amal muvaffaqiyatli yakunlandi.';
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        box.classList.add('hidden');
+      }, 3000);
+    }
 
     function esc(str) {
       return String(str || '').replace(/[&<>"']/g, function(m) {
@@ -979,6 +1133,7 @@
     function anyDrawerOpen() {
       return !document.getElementById('productDrawer').classList.contains('hidden') ||
              !document.getElementById('orderDrawer').classList.contains('hidden') ||
+             !document.getElementById('orderDetailDrawer').classList.contains('hidden') ||
              !document.getElementById('exportDrawer').classList.contains('hidden') ||
              !document.getElementById('pickingDrawer').classList.contains('hidden') ||
              !document.getElementById('filtersDrawer').classList.contains('hidden');
@@ -987,6 +1142,7 @@
     function closeAllModals() {
       closeDrawer();
       closeOrderDrawer();
+      closeOrderDetailDrawer();
       closeExportDrawer();
       closePickingDrawer();
       closeFiltersDrawer();
@@ -1018,6 +1174,16 @@
       return dd + '.' + mo + '.' + d.getFullYear() + ' ' + hh + ':' + mm;
     }
 
+    function formatStepTime(isoOrNow) {
+      const d = isoOrNow ? new Date(isoOrNow) : new Date();
+      if (isNaN(d.getTime())) return '—';
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      return hh + ':' + mm + '; ' + dd + '.' + mo + '.' + d.getFullYear();
+    }
+
     function formatExportDate(iso) {
       if (!iso) return '';
       const d = new Date(iso);
@@ -1047,17 +1213,9 @@
       if (s === 'Jarayonda') return 'badge st-jarayonda';
       if (s === 'Tayyor') return 'badge st-tayyor';
       if (s === "Yo'lda") return 'badge st-yolda';
-      if (s === 'Yakunlandi' || s === 'Bajarildi' || s === 'Yetkazib berildi') return 'badge st-yakunlandi';
+      if (s === 'Yakunlandi' || s === 'Bajarildi' || s === 'Yetkazib berildi') return 'badge st-bajarildi';
       if (s === 'Bekor qilindi' || s === 'Mijoz tomonidan bekor qilindi') return 'badge st-bekor';
       return 'badge';
-    }
-
-    function nextOrderStatus(current) {
-      const s = String(current || 'Yangi');
-      if (s === 'Yangi') return 'Jarayonda';
-      if (s === 'Jarayonda') return 'Tayyor';
-      if (s === 'Tayyor') return "Yo'lda";
-      return 'Bajarildi';
     }
 
     function updateOrderCounters() {
@@ -1154,25 +1312,253 @@
       }
 
       tbody.innerHTML = list.map(function(o) {
-        const nextSt = nextOrderStatus(o.status);
-        const canAdvance = !isHistoryStatus(o.status);
-        const canCancel = !isHistoryStatus(o.status);
+        const st = o.status || 'Yangi';
+        const plat = String(o.platform || 'Telegram');
+        const platIcon = plat.toLowerCase().indexOf('telegram') !== -1 ? '✈️ ' : (plat.toLowerCase().indexOf('sayt') !== -1 || plat.toLowerCase().indexOf('web') !== -1 ? '🌐 ' : '📱 ');
 
-        return '<tr>' +
+        let rowActionHtml = '';
+        if (st === 'Yangi') {
+          rowActionHtml =
+            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true)">Bekor qilish</button>' +
+            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Jarayonda\', true)">Qabul qilish</button>';
+        } else if (st === 'Jarayonda') {
+          rowActionHtml =
+            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true)">Bekor qilish</button>' +
+            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Tayyor\', true)">Tayyor</button>';
+        } else if (st === 'Tayyor' || st === "Yo'lda") {
+          rowActionHtml =
+            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true)">Bekor qilish</button>' +
+            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bajarildi\', true)">To\'lash va yakunlash</button>';
+        }
+
+        return '<tr onclick="openOrderDetailDrawer(' + o.id + ')">' +
           '<td><strong>' + esc(o.order_number || ('#' + o.id)) + '</strong></td>' +
           '<td><div><strong>' + esc(o.customer_name || 'Mijoz') + '</strong></div><div style="font-size:11px;color:#64748b;">' + esc(o.customer_phone || '') + '</div></td>' +
           '<td>' + esc(formatOrderDate(o.created_at)) + '</td>' +
           '<td><strong>' + getOrderPrice(o).toLocaleString() + ' UZS</strong></td>' +
           '<td>' + esc(o.payment_method || 'Naqd') + '</td>' +
-          '<td><strong>' + esc(o.delivery_type || 'Olib ketish') + '</strong></td>' +
-          '<td><span class="' + statusBadgeClass(o.status) + '">' + esc(o.status || 'Yangi') + '</span></td>' +
-          '<td>' + esc(o.platform || 'Telegram') + '</td>' +
-          '<td><div class="actions-cell">' +
-            (canCancel ? '<button type="button" class="btn-danger" onclick="changeOrderStatus(' + o.id + ', \'Bekor qilindi\')">Bekor qilish</button>' : '') +
-            (canAdvance ? '<button type="button" class="btn-accept" onclick="changeOrderStatus(' + o.id + ', \'' + esc(nextSt) + '\')">' + (o.status === 'Yangi' ? 'Qabul qilish' : '→ ' + esc(nextSt)) + '</button>' : '') +
-          '</div></td>' +
+          '<td><strong style="color:#047857;">' + esc(o.delivery_type || 'Olib ketish') + '</strong></td>' +
+          '<td><span class="' + statusBadgeClass(st) + '">' + esc(st) + '</span></td>' +
+          '<td>' + platIcon + esc(plat) + '</td>' +
+          '<td><div class="actions-cell">' + rowActionHtml + '</div></td>' +
         '</tr>';
       }).join('');
+    }
+
+    // ================= BUYURTMA TAFSILOTLARI PANELI (RASMLARDAGI DIZAYN) =================
+    function openOrderDetailDrawer(orderId) {
+      const o = allOrders.find(function(item) { return Number(item.id) === Number(orderId); });
+      if (!o) return;
+      currentDetailOrderId = o.id;
+
+      const meta = o.meta && typeof o.meta === 'object' ? o.meta : {};
+      const st = o.status || 'Yangi';
+      const price = getOrderPrice(o);
+      const delFee = Number(o.delivery_fee || meta.delivery_fee || 0) || 0;
+      const subtotal = Math.max(0, price - delFee) || price;
+
+      document.getElementById('odNumber').textContent = o.order_number || ('#' + o.id);
+      const topBadge = document.getElementById('odTopBadge');
+      topBadge.textContent = st;
+      topBadge.className = statusBadgeClass(st);
+
+      // Stepper times & states
+      const createdStr = formatStepTime(o.created_at);
+      const progStr = meta.progress_at || (st !== 'Yangi' ? formatStepTime(meta.updated_at || new Date()) : '—');
+      const readyStr = meta.ready_at || (st === 'Tayyor' || st === 'Bajarildi' || st === 'Yakunlandi' ? formatStepTime(meta.updated_at || new Date()) : '—');
+      const doneStr = meta.done_at || (st === 'Bajarildi' || st === 'Yakunlandi' ? formatStepTime(meta.updated_at || new Date()) : '—');
+
+      document.getElementById('stepTimeCreated').textContent = createdStr;
+      document.getElementById('stepTimeProgress').textContent = progStr;
+      document.getElementById('stepTimeReady').textContent = readyStr;
+      document.getElementById('stepTimeDone').textContent = doneStr;
+
+      const sCreated = document.getElementById('stepNodeCreated');
+      const sProg = document.getElementById('stepNodeProgress');
+      const sReady = document.getElementById('stepNodeReady');
+      const sDone = document.getElementById('stepNodeDone');
+
+      sCreated.className = 'step-node done';
+      sProg.className = 'step-node';
+      sReady.className = 'step-node';
+      sDone.className = 'step-node';
+
+      if (st === 'Yangi') {
+        sProg.classList.add('active');
+      } else if (st === 'Jarayonda') {
+        sProg.classList.add('done');
+        sReady.classList.add('active');
+      } else if (st === 'Tayyor' || st === "Yo'lda") {
+        sProg.classList.add('done');
+        sReady.classList.add('done');
+        sDone.classList.add('active');
+      } else if (st === 'Bajarildi' || st === 'Yakunlandi' || st === 'Yetkazib berildi') {
+        sProg.classList.add('done');
+        sReady.classList.add('done');
+        sDone.classList.add('done');
+      }
+
+      // Operator (visible once accepted / past Yangi)
+      const opRow = document.getElementById('odOperatorRow');
+      const opVal = meta.staff || o.staff || (st !== 'Yangi' ? 'admin' : '');
+      if (opVal) {
+        opRow.classList.remove('hidden');
+        document.getElementById('odOperatorVal').textContent = opVal;
+      } else {
+        opRow.classList.add('hidden');
+      }
+
+      // Items list
+      const items = Array.isArray(o.items) && o.items.length
+        ? o.items
+        : [{ qty: 1, unit: 'Dona', name: 'Buyurtma mahsuloti', price: price }];
+
+      document.getElementById('odItemsList').innerHTML = items.map(function(it) {
+        const qty = Number(it.qty || it.quantity || 1) || 1;
+        const unit = it.unit || 'Dona';
+        const name = it.name || it.title || 'Mahsulot';
+        const linePrice = Number(it.price || it.total || price) || 0;
+        return '<div class="detail-row">' +
+          '<div><strong style="color:#059669;">x' + qty + '</strong> <span style="color:#334155;">' + esc(unit) + '</span> <strong style="margin-left:6px;color:#0f172a;">' + esc(name) + '</strong></div>' +
+          '<strong style="color:#0f172a;">' + linePrice.toLocaleString() + ' UZS</strong>' +
+        '</div>';
+      }).join('');
+
+      document.getElementById('odSubtotal').textContent = subtotal.toLocaleString() + ' UZS';
+      document.getElementById('odDeliveryFee').textContent = delFee.toLocaleString() + ' UZS';
+      document.getElementById('odTotal').textContent = price.toLocaleString() + ' UZS';
+
+      // Info card
+      document.getElementById('odInfoId').textContent = o.order_number || String(o.id);
+      document.getElementById('odInfoCustomer').textContent = o.customer_name || 'Mijoz';
+      document.getElementById('odInfoPhone').textContent = o.customer_phone || '-';
+      document.getElementById('odInfoNote').textContent = o.note || '-';
+      const infoBadge = document.getElementById('odInfoStatusBadge');
+      infoBadge.textContent = st;
+      infoBadge.className = statusBadgeClass(st);
+      document.getElementById('odInfoPayment').textContent = o.payment_method || 'Naqd';
+
+      const isPaid = Boolean(o.is_paid || meta.is_paid || st === 'Bajarildi' || st === 'Yakunlandi' || st === 'Yetkazib berildi');
+      const payEl = document.getElementById('odInfoPayStatus');
+      if (isPaid) {
+        payEl.textContent = "✓ To'langan";
+        payEl.className = 'pay-paid';
+      } else {
+        payEl.textContent = "⊗ To'lanmagan";
+        payEl.className = 'pay-unpaid';
+      }
+
+      // Delivery card
+      document.getElementById('odDelType').textContent = o.delivery_type || 'Olib ketish';
+      document.getElementById('odDelPrice').textContent = delFee.toLocaleString() + ' UZS';
+      document.getElementById('odDelBranch').textContent = o.branch || 'Asosiy ombor';
+
+      // Stage notes
+      document.getElementById('odStageNote').value = '';
+      const stageNotes = Array.isArray(meta.stage_notes) ? meta.stage_notes : [];
+      document.getElementById('odSavedNotesBox').innerHTML = stageNotes.length
+        ? stageNotes.map(function(n) {
+            return '<div style="padding:4px 0;border-bottom:1px solid #f1f5f9;"><strong>[' + esc(n.status) + ']</strong> ' + esc(n.text) + ' <span style="color:#94a3b8;">(' + esc(n.time) + ')</span></div>';
+          }).join('')
+        : '';
+
+      // Footer action buttons depending on status (just like screenshots)
+      const actWrap = document.getElementById('odActionButtons');
+      if (st === 'Yangi') {
+        actWrap.innerHTML =
+          '<button type="button" class="btn-danger-solid" onclick="advanceDetailOrder(\'Bekor qilindi\')">Bekor qilish</button>' +
+          '<button type="button" class="btn-accept" style="padding:9px 16px;font-size:13px;" onclick="advanceDetailOrder(\'Jarayonda\')">Qabul qilish</button>';
+      } else if (st === 'Jarayonda') {
+        actWrap.innerHTML =
+          '<button type="button" class="btn-danger-solid" onclick="advanceDetailOrder(\'Bekor qilindi\')">Bekor qilish</button>' +
+          '<button type="button" class="btn-accept" style="padding:9px 16px;font-size:13px;" onclick="advanceDetailOrder(\'Tayyor\')">✓ Tayyor</button>';
+      } else if (st === 'Tayyor' || st === "Yo'lda") {
+        actWrap.innerHTML =
+          '<button type="button" class="btn-danger-solid" onclick="advanceDetailOrder(\'Bekor qilindi\')">Bekor qilish</button>' +
+          '<button type="button" class="btn-primary" style="background:#1d4ed8;padding:9px 16px;font-size:13px;" onclick="advanceDetailOrder(\'Bajarildi\', true)">✓ To\'lash va yakunlash</button>';
+      } else {
+        actWrap.innerHTML = '';
+      }
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('orderDetailDrawer').classList.remove('hidden');
+    }
+
+    function closeOrderDetailDrawer() {
+      currentDetailOrderId = null;
+      document.getElementById('orderDetailDrawer').classList.add('hidden');
+      if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    async function advanceDetailOrder(newStatus, markPaid) {
+      if (!currentDetailOrderId) return;
+      const o = allOrders.find(function(item) { return Number(item.id) === Number(currentDetailOrderId); });
+      if (!o) return;
+
+      const noteInput = (document.getElementById('odStageNote').value || '').trim();
+      const prevMeta = (o.meta && typeof o.meta === 'object') ? Object.assign({}, o.meta) : {};
+      const nowStr = formatStepTime(new Date());
+      const stageNotes = Array.isArray(prevMeta.stage_notes) ? prevMeta.stage_notes.slice() : [];
+
+      if (noteInput) {
+        stageNotes.push({ status: newStatus, text: noteInput, time: nowStr });
+      }
+      prevMeta.stage_notes = stageNotes;
+      prevMeta.updated_at = new Date().toISOString();
+      if (!prevMeta.staff) prevMeta.staff = o.staff || 'admin';
+      if (newStatus === 'Jarayonda' && !prevMeta.progress_at) prevMeta.progress_at = nowStr;
+      if (newStatus === 'Tayyor' && !prevMeta.ready_at) prevMeta.ready_at = nowStr;
+      if (newStatus === 'Bajarildi' && !prevMeta.done_at) prevMeta.done_at = nowStr;
+      if (markPaid) prevMeta.is_paid = true;
+
+      const patchBody = {
+        status: newStatus,
+        meta: prevMeta
+      };
+      if (markPaid) patchBody.is_paid = true;
+
+      await changeOrderStatus(o.id, newStatus, false, patchBody, true);
+    }
+
+    function printOrderReceipt() {
+      if (!currentDetailOrderId) return;
+      const o = allOrders.find(function(item) { return Number(item.id) === Number(currentDetailOrderId); });
+      if (!o) return;
+
+      const price = getOrderPrice(o);
+      const items = Array.isArray(o.items) && o.items.length
+        ? o.items
+        : [{ qty: 1, unit: 'Dona', name: 'Mahsulot', price: price }];
+
+      const itemsHtml = items.map(function(it) {
+        const qty = Number(it.qty || it.quantity || 1) || 1;
+        const unit = it.unit || 'Dona';
+        const name = it.name || it.title || 'Mahsulot';
+        const lp = Number(it.price || it.total || price) || 0;
+        return '<div style="display:flex;justify-content:space-between;margin:6px 0;"><span>' + esc(name) + ' x' + qty + ' ' + esc(unit) + ':</span><strong>' + lp.toLocaleString() + ' UZS</strong></div>';
+      }).join('');
+
+      const win = window.open('', '_blank', 'width=420,height=640');
+      win.document.write(
+        '<html><head><title>Chek #' + esc(o.order_number || o.id) + '</title>' +
+        '<style>body{font-family:monospace,sans-serif;padding:20px;max-width:360px;margin:0 auto;color:#0f172a}hr{border:0;border-top:1px dashed #334155;margin:12px 0}.row{display:flex;justify-content:space-between;margin:5px 0;font-size:13px}</style></head><body>' +
+        '<div style="text-align:center;font-weight:700;font-size:16px;margin-bottom:8px;">' + esc(o.branch || 'Omborchi Admin') + '</div>' +
+        '<div style="font-size:12px;color:#475569;margin-bottom:10px;">' + esc(formatExportDate(o.created_at || new Date().toISOString())) + '</div>' +
+        '<hr>' + itemsHtml + '<hr>' +
+        '<div class="row"><span>Buyurtma ID\'si:</span><strong>' + esc(o.order_number || o.id) + '</strong></div>' +
+        '<div class="row"><span>Mijoz ismi:</span><strong>' + esc(o.customer_name || '-') + '</strong></div>' +
+        '<div class="row"><span>Telefon raqami:</span><strong>' + esc(o.customer_phone || '-') + '</strong></div>' +
+        '<div class="row"><span>Izoh:</span><span>' + esc(o.note || '') + '</span></div>' +
+        '<div class="row"><span>To\'lov usuli:</span><strong>' + esc(o.payment_method || 'Naqd') + '</strong></div>' +
+        '<hr>' +
+        '<div class="row"><span>Yetkazib berish turi:</span><strong>' + esc(o.delivery_type || 'Olib ketish') + '</strong></div>' +
+        '<div class="row"><span>Filial:</span><strong>' + esc(o.branch || 'Asosiy ombor') + '</strong></div>' +
+        '<div class="row"><span>Yetkazib berish:</span><strong>' + Number(o.delivery_fee || 0).toLocaleString() + ' UZS</strong></div>' +
+        '<div class="row" style="font-size:15px;margin-top:8px;"><strong>Jami:</strong><strong>' + price.toLocaleString() + ' UZS</strong></div>' +
+        '</body></html>'
+      );
+      win.document.close();
+      win.print();
     }
 
     async function loadOrders() {
@@ -1240,10 +1626,10 @@
 
       try {
         const payload = {
-          order_number: document.getElementById('oNumber').value.trim(),
+          order_number: document.getElementById('oNumber').value.trim() || String(Math.floor(100000 + Math.random() * 900000)),
           customer_name: customerName,
           customer_phone: document.getElementById('oCustomerPhone').value.trim(),
-          items: [],
+          items: [{ qty: 1, unit: 'Dona', name: 'Buyurtma mahsuloti', price: totalVal }],
           subtotal: totalVal,
           total: totalVal,
           total_price: totalVal,
@@ -1258,7 +1644,8 @@
             staff: document.getElementById('oStaff').value.trim(),
             traffic_source: document.getElementById('oTrafficSource').value.trim() || "To'g'ridan to'g'ri o'tishlar",
             lat: !isNaN(latVal) ? latVal : null,
-            lng: !isNaN(lngVal) ? lngVal : null
+            lng: !isNaN(lngVal) ? lngVal : null,
+            stage_notes: []
           }
         };
 
@@ -1275,6 +1662,7 @@
 
         closeOrderDrawer();
         await refreshAll();
+        showToast('Amal muvaffaqiyatli yakunlandi.');
       } catch (e) {
         alert("Buyurtma saqlanmadi: " + e.message);
       } finally {
@@ -1283,8 +1671,9 @@
       }
     }
 
-    async function changeOrderStatus(id, newStatus) {
+    async function changeOrderStatus(id, newStatus, closeDrawerAfter, customPatch, notifySuccess) {
       try {
+        const bodyData = customPatch || { status: newStatus };
         await safeFetch(SUPABASE_URL + '/rest/v1/orders?id=eq.' + encodeURIComponent(id), {
           method: 'PATCH',
           headers: {
@@ -1293,9 +1682,17 @@
             'Content-Type': 'application/json',
             'Prefer': 'return=representation'
           },
-          body: JSON.stringify({ status: newStatus })
+          body: JSON.stringify(bodyData)
         });
         await refreshAll();
+        if (closeDrawerAfter) {
+          closeOrderDetailDrawer();
+        } else if (currentDetailOrderId === id) {
+          openOrderDetailDrawer(id);
+        }
+        if (notifySuccess) {
+          showToast('Amal muvaffaqiyatli yakunlandi.');
+        }
       } catch (e) {
         alert("Holat o'zgarmadi: " + e.message);
       }
@@ -1427,6 +1824,7 @@
       a.click();
       URL.revokeObjectURL(url);
       closeExportDrawer();
+      showToast('Amal muvaffaqiyatli yakunlandi.');
     }
 
     // ================= YIG'ISH VARAQASI DRAWER =================
@@ -2189,7 +2587,7 @@
           '<td><div style="font-weight:500;">' + esc(p.category || 'Umumiy') + '</div><div style="font-size:11px;color:#64748b;margin-top:2px;">' + esc(metaChips.join(' • ')) + '</div></td>' +
           '<td><strong>' + Number(p.price || 0).toLocaleString() + ' UZS</strong></td>' +
           '<td><span class="badge">' + Number(p.stock || 0) + ' ' + esc(p.unit || 'dona') + '</span></td>' +
-          '<td style="text-align:right;"><button type="button" class="btn-secondary" onclick=\'openDrawer(' + JSON.stringify(p).replace(/'/g, '&#39;') + ')\'>Tahrirlash</button> <button type="button" class="btn-danger" onclick="deleteProduct(' + p.id + ')">O\'chirish</button></td>' +
+          '<td style="text-align:right;"><button type="button" class="btn-secondary" onclick=\'event.stopPropagation(); openDrawer(' + JSON.stringify(p).replace(/'/g, '&#39;') + ')\'>Tahrirlash</button> <button type="button" class="btn-danger" onclick="event.stopPropagation(); deleteProduct(' + p.id + ')">O\'chirish</button></td>' +
         '</tr>';
       }).join('');
     }
@@ -2249,6 +2647,7 @@
 
         closeDrawer();
         await refreshAll();
+        showToast('Amal muvaffaqiyatli yakunlandi.');
       } catch (e) {
         alert("Saqlashda xato: " + e.message);
       } finally {
@@ -2268,6 +2667,7 @@
           }
         });
         await refreshAll();
+        showToast('Amal muvaffaqiyatli yakunlandi.');
       } catch (e) {
         alert("O'chirishda xato: " + e.message);
       }
