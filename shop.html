@@ -19,6 +19,23 @@
     .cat-btn.active { background: #7000ff; color: #fff; border-color: #7000ff; }
     .banner-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
     .story-card { min-width: 185px; height: 102px; border-radius: 14px; background: linear-gradient(135deg, #1e293b, #7000ff); color: #fff; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; flex-shrink: 0; }
+
+    /* UZUM USLUBIDAGI ALMASHUVCHAN REKLAMA KARUSELI */
+    .hero-carousel { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; margin-bottom: 14px; min-height: 158px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
+    .hero-slide { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; min-height: 158px; cursor: pointer; transition: opacity 0.25s ease; }
+    .hero-content { flex: 1; min-width: 0; z-index: 2; }
+    .hero-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.85); color: #334155; margin-bottom: 8px; border: 1px solid rgba(15,23,42,0.08); }
+    .hero-title { font-size: 19px; font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
+    .hero-disc { display: inline-block; background: #fde047; color: #0f172a; font-weight: 800; font-size: 13px; padding: 2px 8px; border-radius: 6px; margin-right: 6px; }
+    .hero-sub { font-size: 12px; opacity: 0.85; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hero-img { width: 118px; height: 118px; object-fit: cover; border-radius: 12px; flex-shrink: 0; background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.8); }
+    .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 999px; border: 1px solid rgba(15,23,42,0.12); background: rgba(255,255,255,0.88); color: #0f172a; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
+    .carousel-arrow.prev { left: 8px; }
+    .carousel-arrow.next { right: 8px; }
+    .carousel-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 3; }
+    .c-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(15,23,42,0.25); border: 0; cursor: pointer; padding: 0; }
+    .c-dot.active { width: 18px; background: #7000ff; }
+
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: transform 0.12s; }
     .p-img-wrap { position: relative; cursor: pointer; }
@@ -57,6 +74,11 @@
     .review-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; background: #fff; }
     .hidden { display: none !important; }
     .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 90; background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+    @media (max-width: 520px) {
+      .hero-title { font-size: 16px; }
+      .hero-img { width: 92px; height: 92px; }
+      .hero-slide { padding: 14px 36px; }
+    }
   </style>
 </head>
 <body>
@@ -76,6 +98,15 @@
     <!-- 1. ASOSIY -->
     <section id="tabHome">
       <input id="homeSearch" oninput="renderHome()" type="text" placeholder="🔍 Mahsulot va kategoriyalarni qidirish..." class="search-box" />
+
+      <!-- ALMASHUVCHAN REKLAMA KARUSELI -->
+      <div id="heroCarousel" class="hero-carousel hidden">
+        <div id="heroSlideBox" class="hero-slide" onclick="handleBannerClick()"></div>
+        <button type="button" class="carousel-arrow prev" onclick="event.stopPropagation(); shiftBanner(-1)">‹</button>
+        <button type="button" class="carousel-arrow next" onclick="event.stopPropagation(); shiftBanner(1)">›</button>
+        <div id="heroDots" class="carousel-dots"></div>
+      </div>
+
       <div id="storyRow" class="banner-row"></div>
       <div style="font-size:15px;font-weight:700;margin-bottom:10px;">Tavsiya etilgan mahsulotlar</div>
       <div id="homeGrid" class="grid"></div>
@@ -156,7 +187,7 @@
     </section>
   </main>
 
-  <!-- MAHSULOT TAFSILOTI, REYTING VA SHARHLAR OYNASI (UZUM USLUBIDA) -->
+  <!-- MAHSULOT TAFSILOTI, REYTING VA SHARHLAR OYNASI -->
   <div id="detailBackdrop" class="backdrop hidden" onclick="closeProductDetail()"></div>
   <div id="productDetailModal" class="detail-modal hidden">
     <div class="detail-head">
@@ -191,7 +222,6 @@
         <div id="pdDesc" style="font-size:13px;color:#475569;line-height:1.45;">—</div>
       </div>
 
-      <!-- 1-5 YULDUZCHA VA IZOH QOLDIRISH -->
       <div class="box" style="margin-bottom:0;background:#fafaff;">
         <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Mahsulotga baho bering va izoh qoldiring</div>
         <div class="star-picker" id="starPicker">
@@ -208,7 +238,6 @@
         </div>
       </div>
 
-      <!-- BARCHA SHARHLAR RO'YXATI -->
       <div>
         <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Mijozlar sharhlari (<span id="pdReviewsCount">0</span>)</div>
         <div id="pdReviewsList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -249,7 +278,26 @@
       'Content-Type': 'application/json'
     };
 
+    const FALLBACK_BANNERS = [
+      {
+        id: 0,
+        badge: 'Reklama',
+        title: 'Maxsus aksiyalar va chegirmalar',
+        subtitle: "Barcha do'kon botlarida umumiy aksiya va yangiliklar markaziy JSON orqali boshqariladi.",
+        discount_text: '-15%',
+        image_url: '',
+        target_category: '',
+        target_url: '',
+        bg_gradient: 'linear-gradient(120deg, #dbeafe 0%, #eff6ff 55%, #e0f2fe 100%)',
+        text_color: '#0f172a',
+        payload: {}
+      }
+    ];
+
     let products = [];
+    let banners = [];
+    let bannerIndex = 0;
+    let bannerTimer = null;
     let statsMap = {};
     let reviewsMap = {};
     let cart = JSON.parse(localStorage.getItem('omborchi_cart') || '{}');
@@ -292,6 +340,115 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       setTimeout(function() { el.classList.add('hidden'); }, 2500);
+    }
+
+    function normalizeBanner(raw) {
+      const extra = (raw && typeof raw.payload === 'object' && raw.payload !== null) ? raw.payload : {};
+      return {
+        id: raw.id,
+        badge: raw.badge || extra.badge || 'Reklama',
+        title: raw.title || extra.title || '',
+        subtitle: raw.subtitle || extra.subtitle || '',
+        discount_text: raw.discount_text || extra.discount_text || '',
+        image_url: raw.image_url || extra.image_url || '',
+        target_category: raw.target_category || extra.target_category || '',
+        target_url: raw.target_url || extra.target_url || '',
+        bg_gradient: raw.bg_gradient || extra.bg_gradient || 'linear-gradient(120deg, #dbeafe 0%, #eff6ff 55%, #e0f2fe 100%)',
+        text_color: raw.text_color || extra.text_color || '#0f172a',
+        payload: extra
+      };
+    }
+
+    async function loadBanners() {
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/promo_banners?select=*&order=priority.desc,id.desc', { headers: HEADERS });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data.map(normalizeBanner) : [];
+        banners = list.length ? list : FALLBACK_BANNERS.slice();
+      } catch (e) {
+        banners = FALLBACK_BANNERS.slice();
+      }
+      bannerIndex = 0;
+      renderBannerCarousel();
+      startBannerAutoplay();
+    }
+
+    function renderBannerCarousel() {
+      const wrap = document.getElementById('heroCarousel');
+      const slideBox = document.getElementById('heroSlideBox');
+      const dotsBox = document.getElementById('heroDots');
+      if (!banners.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const item = banners[bannerIndex % banners.length];
+      slideBox.style.background = item.bg_gradient;
+      slideBox.style.color = item.text_color;
+
+      const discHtml = item.discount_text
+        ? '<span class="hero-disc">' + esc(item.discount_text) + '</span>'
+        : '';
+      const imgHtml = item.image_url
+        ? '<img src="' + esc(item.image_url) + '" alt="" class="hero-img" />'
+        : '';
+
+      slideBox.innerHTML =
+        '<div class="hero-content">' +
+          '<span class="hero-badge">' + esc(item.badge) + '</span>' +
+          '<div class="hero-title">' + discHtml + esc(item.title) + '</div>' +
+          (item.subtitle ? '<div class="hero-sub">' + esc(item.subtitle) + '</div>' : '') +
+        '</div>' +
+        imgHtml;
+
+      const showNav = banners.length > 1;
+      wrap.querySelector('.carousel-arrow.prev').classList.toggle('hidden', !showNav);
+      wrap.querySelector('.carousel-arrow.next').classList.toggle('hidden', !showNav);
+
+      dotsBox.innerHTML = showNav
+        ? banners.map(function(_, i) {
+            return '<button type="button" class="c-dot' + (i === bannerIndex ? ' active' : '') + '" onclick="event.stopPropagation(); goToBanner(' + i + ')"></button>';
+          }).join('')
+        : '';
+    }
+
+    function goToBanner(idx) {
+      if (!banners.length) return;
+      bannerIndex = ((idx % banners.length) + banners.length) % banners.length;
+      renderBannerCarousel();
+      startBannerAutoplay();
+    }
+
+    function shiftBanner(delta) {
+      goToBanner(bannerIndex + delta);
+    }
+
+    function startBannerAutoplay() {
+      clearInterval(bannerTimer);
+      if (banners.length > 1) {
+        bannerTimer = setInterval(function() {
+          bannerIndex = (bannerIndex + 1) % banners.length;
+          renderBannerCarousel();
+        }, 4000);
+      }
+    }
+
+    function handleBannerClick() {
+      const item = banners[bannerIndex % banners.length];
+      if (!item) return;
+      if (item.target_url) {
+        if (window.Telegram && window.Telegram.WebApp && item.target_url.indexOf('http') === 0) {
+          window.Telegram.WebApp.openLink(item.target_url);
+        } else {
+          window.open(item.target_url, '_blank');
+        }
+        return;
+      }
+      if (item.target_category) {
+        selectedCategory = item.target_category;
+        openTab('catalog');
+      }
     }
 
     function getProductStats(id) {
@@ -533,7 +690,7 @@
         const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=*&order=id.desc', { headers: HEADERS });
         const data = await res.json();
         products = Array.isArray(data) ? data : [];
-        await loadStatsAndReviews();
+        await Promise.all([loadStatsAndReviews(), loadBanners()]);
         renderStories();
         renderCategories();
         refreshAllViews();
