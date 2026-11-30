@@ -76,8 +76,10 @@
     .step-title { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
     .step-num { width: 22px; height: 22px; border-radius: 50%; background: #047857; color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
     .check-row { display: flex; align-items: center; gap: 8px; padding: 5px 2px; font-size: 13px; color: #334155; cursor: pointer; }
-    .choice-card { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; background: #fff; font-weight: 600; font-size: 13px; }
+    .choice-card { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; background: #fff; font-weight: 600; font-size: 13px; color: #334155; }
     .choice-card.active { border-color: #047857; background: #ecfdf5; color: #047857; }
+    .seg-btn { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; background: #fff; color: #475569; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 8px; }
+    .seg-btn.active { border-color: #047857; background: #ecfdf5; color: #047857; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px; }
     .cal-day { padding: 7px 0; border-radius: 50%; cursor: pointer; color: #334155; }
     .cal-day:hover { background: #f1f5f9; }
@@ -89,7 +91,6 @@
     .sub-tab-btn.active { color: #047857; border-bottom-color: #047857; }
     .info-banner-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; display: flex; gap: 10px; align-items: flex-start; color: #065f46; font-size: 12px; }
 
-    /* Order Detail Stepper & Sections */
     .stepper-wrap { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 4px 6px; }
     .stepper-line { position: absolute; top: 29px; left: 12%; right: 12%; height: 2px; background: #cbd5e1; z-index: 0; }
     .step-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; width: 25%; }
@@ -106,7 +107,6 @@
     .pay-unpaid { color: #ef4444; font-weight: 700; }
     .pay-paid { color: #059669; font-weight: 700; }
 
-    /* Toast notification */
     .toast-box { position: fixed; top: 18px; right: 18px; z-index: 80; background: #fff; border: 1px solid #bbf7d0; border-left: 4px solid #059669; border-radius: 10px; padding: 12px 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #065f46; }
 
     @media (max-width: 900px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
@@ -428,7 +428,7 @@
 
   <div id="drawerBackdrop" class="backdrop hidden" onclick="closeAllModals()"></div>
 
-  <!-- ORDER DETAIL & WORKFLOW DRAWER (RASMLARDAGI PANEL) -->
+  <!-- ORDER DETAIL & WORKFLOW DRAWER -->
   <div id="orderDetailDrawer" class="drawer drawer-wide hidden">
     <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -439,7 +439,6 @@
     </div>
 
     <div class="drawer-body" id="odBody">
-      <!-- 4-BOSQICH STEPPER -->
       <div class="stepper-wrap">
         <div class="stepper-line"></div>
 
@@ -468,7 +467,6 @@
         </div>
       </div>
 
-      <!-- BUYURTMA TAFSILOTLARI -->
       <div class="detail-card">
         <div style="font-size:15px;font-weight:700;margin-bottom:10px;color:#0f172a;">Buyurtma tafsilotlari</div>
         <div id="odOperatorRow" class="detail-row hidden">
@@ -490,7 +488,6 @@
         </div>
       </div>
 
-      <!-- BUYURTMA HAQIDA MA'LUMOT -->
       <div class="detail-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:14px;color:#0f172a;">Buyurtma haqida ma'lumot</strong>
@@ -514,7 +511,6 @@
         </div>
       </div>
 
-      <!-- YETKAZIB BERISH HAQIDA MA'LUMOT -->
       <div class="detail-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:14px;color:#0f172a;">Yetkazib berish haqida ma'lumot</strong>
@@ -525,7 +521,6 @@
         <div class="detail-row"><span class="detail-k">Filial</span><span id="odDelBranch" class="detail-v">Asosiy ombor</span></div>
       </div>
 
-      <!-- HOLAT UCHUN IZOH -->
       <div>
         <label class="field-label">Izoh</label>
         <textarea id="odStageNote" rows="2" placeholder="Ushbu holat uchun fikringizni yozing" class="textarea" style="width:100%;"></textarea>
@@ -836,7 +831,7 @@
     </div>
   </div>
 
-  <!-- YIG'ISH VARAQASI DRAWER -->
+  <!-- YIG'ISH VARAQASI DRAWER (RASMLARDAGI 4-BOSQICHLI OQIM) -->
   <div id="pickingDrawer" class="drawer hidden">
     <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
       <h2 style="font-size:18px;font-weight:700;">Yig'ish varaqasi</h2>
@@ -882,12 +877,25 @@
           <div id="expTypeOrders" class="choice-card active" onclick="setExportType('orders')">📄 Buyurtmalar bo'yicha</div>
           <div id="expTypeProducts" class="choice-card" onclick="setExportType('products')">📦 Mahsulotlar bo'yicha</div>
         </div>
+
+        <div id="pickProductScopeBox" class="hidden" style="margin-top:10px;">
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <button type="button" id="scopeBtnAll" class="seg-btn active" onclick="setProductScope('all')">Barchasi</button>
+            <button type="button" id="scopeBtnSelect" class="seg-btn" onclick="setProductScope('select')">Tanlash</button>
+          </div>
+          <div id="pickProductSelectBox" class="hidden">
+            <label class="field-label">Mahsulot</label>
+            <select id="pickProductSelect" class="select" style="width:100%;">
+              <option value="">Mahsulotni tanlang</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <div>
         <div class="step-title"><span class="step-num">4</span><span>Fayl turi</span></div>
         <div class="row-2">
-          <div id="expFormatPdf" class="choice-card active" onclick="setExportFormat('pdf')">🖨 PDF</div>
+          <div id="expFormatPdf" class="choice-card active" onclick="setExportFormat('pdf')">📄 PDF</div>
           <div id="expFormatExcel" class="choice-card" onclick="setExportFormat('excel')">📊 Excel</div>
         </div>
       </div>
@@ -1021,20 +1029,18 @@
     let activeOrderTab = 'all';
     let currentDetailOrderId = null;
 
-    // Export drawer state
     let expIntervalTab = 'range';
     let expYear = 2026;
     let expMonth = 10;
     let expSelectedDate = '2026-11-29';
 
-    // Picking sheet state
     let pickYear = 2026;
     let pickMonth = 10;
     let pickSelectedDate = '2026-11-29';
     let pickExportType = 'orders';
+    let pickProductScope = 'all';
     let pickExportFormat = 'pdf';
 
-    // Filters state
     let appliedFilters = {
       branch: '',
       staff: '',
@@ -1196,6 +1202,16 @@
       return yyyy + '-' + mo + '-' + dd + ' ' + hh + ':' + mm;
     }
 
+    function formatAssemblyFilename(ext) {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mo = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return 'assembly-sheet-' + yyyy + '-' + mo + '-' + dd + '-' + hh + mm + '.' + ext;
+    }
+
     function isOrderOverdue(o) {
       const st = String(o.status || '');
       if (st === 'Yakunlandi' || st === 'Bajarildi' || st === 'Yetkazib berildi' || st === 'Bekor qilindi') return false;
@@ -1319,16 +1335,16 @@
         let rowActionHtml = '';
         if (st === 'Yangi') {
           rowActionHtml =
-            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true)">Bekor qilish</button>' +
-            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Jarayonda\', true)">Qabul qilish</button>';
+            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true, null, true)">Bekor qilish</button>' +
+            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Jarayonda\', true, null, true)">Qabul qilish</button>';
         } else if (st === 'Jarayonda') {
           rowActionHtml =
-            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true)">Bekor qilish</button>' +
-            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Tayyor\', true)">Tayyor</button>';
+            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true, null, true)">Bekor qilish</button>' +
+            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Tayyor\', true, null, true)">Tayyor</button>';
         } else if (st === 'Tayyor' || st === "Yo'lda") {
           rowActionHtml =
-            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true)">Bekor qilish</button>' +
-            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bajarildi\', true)">To\'lash va yakunlash</button>';
+            '<button type="button" class="btn-danger" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bekor qilindi\', true, null, true)">Bekor qilish</button>' +
+            '<button type="button" class="btn-accept" onclick="event.stopPropagation(); changeOrderStatus(' + o.id + ', \'Bajarildi\', true, { status: \'Bajarildi\', is_paid: true }, true)">To\'lash va yakunlash</button>';
         }
 
         return '<tr onclick="openOrderDetailDrawer(' + o.id + ')">' +
@@ -1345,7 +1361,7 @@
       }).join('');
     }
 
-    // ================= BUYURTMA TAFSILOTLARI PANELI (RASMLARDAGI DIZAYN) =================
+    // ================= BUYURTMA TAFSILOTLARI PANELI =================
     function openOrderDetailDrawer(orderId) {
       const o = allOrders.find(function(item) { return Number(item.id) === Number(orderId); });
       if (!o) return;
@@ -1362,7 +1378,6 @@
       topBadge.textContent = st;
       topBadge.className = statusBadgeClass(st);
 
-      // Stepper times & states
       const createdStr = formatStepTime(o.created_at);
       const progStr = meta.progress_at || (st !== 'Yangi' ? formatStepTime(meta.updated_at || new Date()) : '—');
       const readyStr = meta.ready_at || (st === 'Tayyor' || st === 'Bajarildi' || st === 'Yakunlandi' ? formatStepTime(meta.updated_at || new Date()) : '—');
@@ -1398,7 +1413,6 @@
         sDone.classList.add('done');
       }
 
-      // Operator (visible once accepted / past Yangi)
       const opRow = document.getElementById('odOperatorRow');
       const opVal = meta.staff || o.staff || (st !== 'Yangi' ? 'admin' : '');
       if (opVal) {
@@ -1408,7 +1422,6 @@
         opRow.classList.add('hidden');
       }
 
-      // Items list
       const items = Array.isArray(o.items) && o.items.length
         ? o.items
         : [{ qty: 1, unit: 'Dona', name: 'Buyurtma mahsuloti', price: price }];
@@ -1428,7 +1441,6 @@
       document.getElementById('odDeliveryFee').textContent = delFee.toLocaleString() + ' UZS';
       document.getElementById('odTotal').textContent = price.toLocaleString() + ' UZS';
 
-      // Info card
       document.getElementById('odInfoId').textContent = o.order_number || String(o.id);
       document.getElementById('odInfoCustomer').textContent = o.customer_name || 'Mijoz';
       document.getElementById('odInfoPhone').textContent = o.customer_phone || '-';
@@ -1448,12 +1460,10 @@
         payEl.className = 'pay-unpaid';
       }
 
-      // Delivery card
       document.getElementById('odDelType').textContent = o.delivery_type || 'Olib ketish';
       document.getElementById('odDelPrice').textContent = delFee.toLocaleString() + ' UZS';
       document.getElementById('odDelBranch').textContent = o.branch || 'Asosiy ombor';
 
-      // Stage notes
       document.getElementById('odStageNote').value = '';
       const stageNotes = Array.isArray(meta.stage_notes) ? meta.stage_notes : [];
       document.getElementById('odSavedNotesBox').innerHTML = stageNotes.length
@@ -1462,7 +1472,6 @@
           }).join('')
         : '';
 
-      // Footer action buttons depending on status (just like screenshots)
       const actWrap = document.getElementById('odActionButtons');
       if (st === 'Yangi') {
         actWrap.innerHTML =
@@ -1827,8 +1836,32 @@
       showToast('Amal muvaffaqiyatli yakunlandi.');
     }
 
-    // ================= YIG'ISH VARAQASI DRAWER =================
+    // ================= YIG'ISH VARAQASI DRAWER (RASMLARDAGI OQIM) =================
+    function populatePickingProducts() {
+      const sel = document.getElementById('pickProductSelect');
+      const prev = sel.value;
+      const names = [];
+
+      allProducts.forEach(function(p) {
+        const n = String(p.name_uz || p.name_ru || p.name || '').trim();
+        if (n && names.indexOf(n) === -1) names.push(n);
+      });
+
+      allOrders.forEach(function(o) {
+        const items = Array.isArray(o.items) ? o.items : [];
+        items.forEach(function(it) {
+          const n = String((it && (it.name || it.title)) || '').trim();
+          if (n && names.indexOf(n) === -1) names.push(n);
+        });
+      });
+
+      sel.innerHTML = '<option value="">Mahsulotni tanlang</option>' + names.map(function(n) {
+        return '<option value="' + esc(n) + '"' + (n === prev ? ' selected' : '') + '>' + esc(n) + '</option>';
+      }).join('');
+    }
+
     function openPickingDrawer() {
+      populatePickingProducts();
       renderPickCalendar();
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('pickingDrawer').classList.remove('hidden');
@@ -1876,6 +1909,14 @@
       pickExportType = t;
       document.getElementById('expTypeOrders').className = 'choice-card' + (t === 'orders' ? ' active' : '');
       document.getElementById('expTypeProducts').className = 'choice-card' + (t === 'products' ? ' active' : '');
+      document.getElementById('pickProductScopeBox').classList.toggle('hidden', t !== 'products');
+    }
+
+    function setProductScope(sc) {
+      pickProductScope = sc;
+      document.getElementById('scopeBtnAll').className = 'seg-btn' + (sc === 'all' ? ' active' : '');
+      document.getElementById('scopeBtnSelect').className = 'seg-btn' + (sc === 'select' ? ' active' : '');
+      document.getElementById('pickProductSelectBox').classList.toggle('hidden', sc !== 'select');
     }
 
     function setExportFormat(f) {
@@ -1884,10 +1925,11 @@
       document.getElementById('expFormatExcel').className = 'choice-card' + (f === 'excel' ? ' active' : '');
     }
 
-    function downloadPickingSheet() {
+    function buildAssemblyRows() {
       const checkedStatuses = Array.prototype.slice.call(document.querySelectorAll('.pick-st:checked')).map(function(cb) { return cb.value; });
+      const selectedProdName = (document.getElementById('pickProductSelect').value || '').trim();
 
-      const rows = allOrders.filter(function(o) {
+      const matchedOrders = allOrders.filter(function(o) {
         if (checkedStatuses.length && checkedStatuses.indexOf(String(o.status || '')) === -1) return false;
         if (pickSelectedDate && o.created_at) {
           const d = new Date(o.created_at);
@@ -1899,33 +1941,118 @@
         return true;
       });
 
-      const list = rows.length ? rows : getFilteredOrders();
+      const sourceOrders = matchedOrders.length ? matchedOrders : allOrders;
+      const lines = [];
+
+      sourceOrders.forEach(function(o) {
+        const meta = o.meta && typeof o.meta === 'object' ? o.meta : {};
+        const orderIdVal = o.order_number || o.id;
+        const totalOrderPrice = getOrderPrice(o);
+        const promo = Number(meta.promokod || meta.promo || 0) || 0;
+        const cashback = Number(meta.cashback || 0) || 0;
+
+        const items = Array.isArray(o.items) && o.items.length
+          ? o.items
+          : [{ name: 'Buyurtma mahsuloti', price: totalOrderPrice, qty: 1, total: totalOrderPrice }];
+
+        items.forEach(function(it) {
+          const prodName = String((it && (it.name || it.title)) || 'Mahsulot');
+          if (pickExportType === 'products' && pickProductScope === 'select' && selectedProdName) {
+            if (prodName.toLowerCase() !== selectedProdName.toLowerCase()) return;
+          }
+          const qty = Number((it && (it.qty || it.quantity)) || 1) || 1;
+          const unitPrice = Number((it && it.price) || (totalOrderPrice / qty) || 0) || 0;
+          const lineTotal = Number((it && it.total) || (unitPrice * qty) || totalOrderPrice) || 0;
+
+          lines.push({
+            orderId: orderIdVal,
+            productName: prodName,
+            productPrice: unitPrice,
+            productQty: qty,
+            promokod: promo > 0 ? promo : '',
+            cashback: cashback,
+            totalPrice: lineTotal
+          });
+        });
+      });
+
+      return lines;
+    }
+
+    function downloadPickingSheet() {
+      const rows = buildAssemblyRows();
+      const sumQty = rows.reduce(function(s, r) { return s + (Number(r.productQty) || 0); }, 0);
+      const sumCashback = rows.reduce(function(s, r) { return s + (Number(r.cashback) || 0); }, 0);
+      const sumTotal = rows.reduce(function(s, r) { return s + (Number(r.totalPrice) || 0); }, 0);
 
       if (pickExportFormat === 'excel') {
-        const header = ['Buyurtma ID', 'Mijoz', 'Telefon', 'Yetkazish', 'Holat', 'Narx'];
-        const lines = [header.join(',')].concat(list.map(function(o) {
-          return [
-            o.order_number || o.id, o.customer_name || '', o.customer_phone || '',
-            o.delivery_type || '', o.status || '', getOrderPrice(o)
-          ].map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
-        }));
-        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const headers = ['#', "Buyurtma ID'si", 'Mahsulot nomi', 'Mahsulot narxi', 'Mahsulot soni', 'Promokod', 'Cashback', 'Umumiy narx'];
+
+        const bodyHtml = rows.map(function(r, idx) {
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td>' + esc(r.orderId) + '</td>' +
+            '<td>' + esc(r.productName) + '</td>' +
+            '<td>' + Number(r.productPrice || 0) + '</td>' +
+            '<td>' + Number(r.productQty || 0) + '</td>' +
+            '<td>' + esc(r.promokod) + '</td>' +
+            '<td>' + Number(r.cashback || 0) + '</td>' +
+            '<td>' + Number(r.totalPrice || 0) + '</td>' +
+          '</tr>';
+        }).join('') +
+        '<tr style="font-weight:700;background:#dbeafe;">' +
+          '<td>Total</td><td></td><td></td><td></td>' +
+          '<td>' + sumQty + '</td>' +
+          '<td></td>' +
+          '<td>' + sumCashback + '</td>' +
+          '<td>' + sumTotal + '</td>' +
+        '</tr>';
+
+        const xlsContent =
+          '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+          '<head><meta charset="UTF-8" /></head><body><table><thead><tr style="background:#1e40af;color:#ffffff;">' +
+          headers.map(function(h) { return '<th>' + esc(h) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' + bodyHtml + '</tbody></table></body></html>';
+
+        const blob = new Blob(['\uFEFF' + xlsContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'yigish-varaqasi-' + pickSelectedDate + '.csv';
+        a.download = formatAssemblyFilename('xls');
         a.click();
         URL.revokeObjectURL(url);
       } else {
-        const bodyRows = list.map(function(o) {
-          return '<tr><td>' + esc(o.order_number || ('#' + o.id)) + '</td><td>' + esc(o.customer_name) + '</td><td>' + esc(o.delivery_type) + '</td><td>' + esc(o.status) + '</td><td>' + getOrderPrice(o).toLocaleString() + ' UZS</td></tr>';
+        const fileTitle = formatAssemblyFilename('pdf');
+        const bodyRows = rows.map(function(r, idx) {
+          return '<tr>' +
+            '<td>' + (idx + 1) + '</td>' +
+            '<td>' + esc(r.orderId) + '</td>' +
+            '<td>' + esc(r.productName) + '</td>' +
+            '<td style="text-align:right;">' + Number(r.productPrice || 0).toLocaleString() + '</td>' +
+            '<td style="text-align:right;">' + Number(r.productQty || 0) + '</td>' +
+            '<td style="text-align:right;">' + (r.promokod !== '' ? Number(r.promokod).toLocaleString() : '') + '</td>' +
+            '<td style="text-align:right;">' + Number(r.cashback || 0).toLocaleString() + '</td>' +
+            '<td style="text-align:right;">' + Number(r.totalPrice || 0).toLocaleString() + '</td>' +
+          '</tr>';
         }).join('');
-        const win = window.open('', '_blank', 'width=820,height=600');
-        win.document.write('<html><head><title>Yig\'ish varaqasi</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}</style></head><body><h2>Yig\'ish varaqasi (' + esc(pickSelectedDate) + ' • ' + (pickExportType === 'products' ? 'Mahsulotlar bo\'yicha' : 'Buyurtmalar bo\'yicha') + ')</h2><table><thead><tr><th>ID</th><th>Mijoz</th><th>Yetkazish</th><th>Holat</th><th>Narx</th></tr></thead><tbody>' + bodyRows + '</tbody></table></body></html>');
+
+        const win = window.open('', '_blank', 'width=900,height=650');
+        win.document.write(
+          '<html><head><title>' + esc(fileTitle) + '</title>' +
+          '<style>body{font-family:sans-serif;padding:24px;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#2c5282;color:#fff;padding:8px 6px;border:1px solid #cbd5e1}td{padding:7px 6px;border:1px solid #cbd5e1}.tot td{background:#e2e8f0;font-weight:700}</style></head><body>' +
+          '<div style="font-size:11px;color:#64748b;margin-bottom:8px;">' + esc(fileTitle) + ' • Sana: ' + esc(pickSelectedDate) + '</div>' +
+          '<table><thead><tr>' +
+          '<th>#</th><th>Buyurtma ID\'si</th><th>Mahsulot nomi</th><th>Mahsulot narxi</th><th>Mahsulot soni</th><th>Promokod</th><th>Cashback</th><th>Umumiy narx</th>' +
+          '</tr></thead><tbody>' + bodyRows +
+          '<tr class="tot"><td>Total</td><td></td><td></td><td></td><td style="text-align:right;">' + sumQty + '</td><td></td><td style="text-align:right;">' + sumCashback.toLocaleString() + '</td><td style="text-align:right;">' + sumTotal.toLocaleString() + '</td></tr>' +
+          '</tbody></table></body></html>'
+        );
         win.document.close();
         win.print();
       }
+
       closePickingDrawer();
+      showToast('Amal muvaffaqiyatli yakunlandi.');
     }
 
     // ================= FILTRLAR DRAWER =================
