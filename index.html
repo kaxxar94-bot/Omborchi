@@ -90,7 +90,6 @@
     .sub-tab-btn { flex: 1; padding: 9px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; }
     .sub-tab-btn.active { color: #047857; border-bottom-color: #047857; }
     .info-banner-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; display: flex; gap: 10px; align-items: flex-start; color: #065f46; font-size: 12px; }
-
     .stepper-wrap { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 4px 6px; }
     .stepper-line { position: absolute; top: 29px; left: 12%; right: 12%; height: 2px; background: #cbd5e1; z-index: 0; }
     .step-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; width: 25%; }
@@ -106,9 +105,7 @@
     .detail-v { font-weight: 600; color: #0f172a; text-align: right; }
     .pay-unpaid { color: #ef4444; font-weight: 700; }
     .pay-paid { color: #059669; font-weight: 700; }
-
     .toast-box { position: fixed; top: 18px; right: 18px; z-index: 80; background: #fff; border: 1px solid #bbf7d0; border-left: 4px solid #059669; border-radius: 10px; padding: 12px 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #065f46; }
-
     @media (max-width: 900px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
     @media (max-width: 768px) { .sidebar { display: none; } .row-2, .row-3 { grid-template-columns: 1fr; } }
   </style>
@@ -654,6 +651,16 @@
         <input id="oNumber" type="text" placeholder="Masalan: 129579" class="input" style="width:100%;" />
       </div>
 
+      <div class="box-soft">
+        <strong style="display:block;font-size:13px;margin-bottom:8px;">Buyurtma mahsulotlari (Ombordan tanlash)</strong>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <select id="oProductSelect" class="select" style="flex:1;"></select>
+          <input id="oProductQty" type="number" min="1" value="1" class="input" style="width:76px;" />
+          <button type="button" class="btn-secondary" onclick="addOrderProductItem()">+ Qo'shish</button>
+        </div>
+        <div id="oSelectedItemsList" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+      </div>
+
       <div class="row-2">
         <div>
           <label class="field-label">Mijoz ismi *</label>
@@ -831,7 +838,7 @@
     </div>
   </div>
 
-  <!-- YIG'ISH VARAQASI DRAWER (RASMLARDAGI 4-BOSQICHLI OQIM) -->
+  <!-- YIG'ISH VARAQASI DRAWER -->
   <div id="pickingDrawer" class="drawer hidden">
     <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
       <h2 style="font-size:18px;font-weight:700;">Yig'ish varaqasi</h2>
@@ -1021,6 +1028,7 @@
 
     let allProducts = [];
     let allOrders = [];
+    let draftOrderItems = [];
     let selectedFile = null;
     let currentBranches = [];
     let activePeriod = 'week';
@@ -1161,7 +1169,6 @@
       setSyncStatus('Baza ulandi • ' + new Date().toLocaleTimeString(), false);
     }
 
-    // ================= ORDERS LOGIC =================
     function getOrderPrice(o) {
       return Number(o.total_price != null ? o.total_price : (o.total != null ? o.total : 0)) || 0;
     }
@@ -1361,7 +1368,6 @@
       }).join('');
     }
 
-    // ================= BUYURTMA TAFSILOTLARI PANELI =================
     function openOrderDetailDrawer(orderId) {
       const o = allOrders.find(function(item) { return Number(item.id) === Number(orderId); });
       if (!o) return;
@@ -1592,8 +1598,66 @@
       }
     }
 
+    function refreshOrderProductSelect() {
+      const sel = document.getElementById('oProductSelect');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">Mahsulotni tanlang...</option>' + allProducts.map(function(p) {
+        const title = p.name_uz || p.name_ru || p.name || 'Mahsulot';
+        const price = Number(p.price) || 0;
+        return '<option value="' + p.id + '">' + esc(title) + ' (' + price.toLocaleString() + ' UZS)</option>';
+      }).join('');
+    }
+
+    function addOrderProductItem() {
+      const sel = document.getElementById('oProductSelect');
+      const qtyInput = document.getElementById('oProductQty');
+      const prodId = Number(sel.value);
+      const qty = Math.max(1, Number(qtyInput.value) || 1);
+      if (!prodId) return;
+
+      const p = allProducts.find(function(item) { return Number(item.id) === prodId; });
+      if (!p) return;
+
+      const title = p.name_uz || p.name_ru || p.name || 'Mahsulot';
+      const unitPrice = Number(p.price) || 0;
+      draftOrderItems.push({
+        product_id: p.id,
+        name: title,
+        unit: p.unit || 'dona',
+        qty: qty,
+        price: unitPrice * qty
+      });
+      renderDraftOrderItems();
+    }
+
+    function removeDraftOrderItem(idx) {
+      draftOrderItems.splice(idx, 1);
+      renderDraftOrderItems();
+    }
+
+    function renderDraftOrderItems() {
+      const wrap = document.getElementById('oSelectedItemsList');
+      if (!wrap) return;
+      if (!draftOrderItems.length) {
+        wrap.innerHTML = '<span style="color:#94a3b8;">Mahsulot tanlanmagan (ixtiyoriy)</span>';
+        return;
+      }
+      const sum = draftOrderItems.reduce(function(s, it) { return s + (Number(it.price) || 0); }, 0);
+      document.getElementById('oTotalPrice').value = sum;
+      wrap.innerHTML = draftOrderItems.map(function(it, i) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e2e8f0;padding:6px 10px;border-radius:8px;">' +
+          '<span><strong>x' + it.qty + '</strong> ' + esc(it.name) + ' — <strong>' + Number(it.price).toLocaleString() + ' UZS</strong></span>' +
+          '<button type="button" onclick="removeDraftOrderItem(' + i + ')" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button>' +
+        '</div>';
+      }).join('');
+    }
+
     function openOrderDrawer() {
       document.getElementById('oNumber').value = '';
+      document.getElementById('oProductQty').value = '1';
+      draftOrderItems = [];
+      refreshOrderProductSelect();
+      renderDraftOrderItems();
       document.getElementById('oCustomerName').value = '';
       document.getElementById('oCustomerPhone').value = '';
       document.getElementById('oTotalPrice').value = '';
@@ -1632,13 +1696,16 @@
 
       const latVal = parseFloat(document.getElementById('oLat').value);
       const lngVal = parseFloat(document.getElementById('oLng').value);
+      const orderItems = draftOrderItems.length
+        ? draftOrderItems.slice()
+        : [{ qty: 1, unit: 'Dona', name: 'Buyurtma mahsuloti', price: totalVal }];
 
       try {
         const payload = {
           order_number: document.getElementById('oNumber').value.trim() || String(Math.floor(100000 + Math.random() * 900000)),
           customer_name: customerName,
           customer_phone: document.getElementById('oCustomerPhone').value.trim(),
-          items: [{ qty: 1, unit: 'Dona', name: 'Buyurtma mahsuloti', price: totalVal }],
+          items: orderItems,
           subtotal: totalVal,
           total: totalVal,
           total_price: totalVal,
@@ -1711,7 +1778,6 @@
       document.getElementById('autoReplyBox').classList.toggle('hidden');
     }
 
-    // ================= FAYL SIFATIDA EKSPORT QILISH =================
     const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
     function openExportDrawer() {
@@ -1836,7 +1902,6 @@
       showToast('Amal muvaffaqiyatli yakunlandi.');
     }
 
-    // ================= YIG'ISH VARAQASI DRAWER (RASMLARDAGI OQIM) =================
     function populatePickingProducts() {
       const sel = document.getElementById('pickProductSelect');
       const prev = sel.value;
@@ -2055,7 +2120,6 @@
       showToast('Amal muvaffaqiyatli yakunlandi.');
     }
 
-    // ================= FILTRLAR DRAWER =================
     function populateStaffSelect() {
       const sel = document.getElementById('fltStaff');
       const prev = sel.value;
@@ -2129,7 +2193,6 @@
       applyFiltersDrawer();
     }
 
-    // ================= DASHBOARD LOGIC =================
     function setPeriod(p) {
       activePeriod = p;
       customFrom = '';
@@ -2471,7 +2534,6 @@
       document.getElementById('statBranchesSummary').textContent = vogue + ' / ' + couture + ' / ' + main + ' ta';
     }
 
-    // ================= PRODUCTS LOGIC =================
     function setLang(lang) {
       document.getElementById('fieldsUz').classList.toggle('hidden', lang !== 'uz');
       document.getElementById('fieldsRu').classList.toggle('hidden', lang !== 'ru');
