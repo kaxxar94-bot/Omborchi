@@ -1495,6 +1495,7 @@
         actWrap.innerHTML = '';
       }
 
+      document.body.classList.add('rs-modal-open');
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('orderDetailDrawer').classList.remove('hidden');
     }
@@ -1502,7 +1503,10 @@
     function closeOrderDetailDrawer() {
       currentDetailOrderId = null;
       document.getElementById('orderDetailDrawer').classList.add('hidden');
-      if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
+      if (!anyDrawerOpen()) {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.body.classList.remove('rs-modal-open');
+      }
     }
 
     async function advanceDetailOrder(newStatus, markPaid) {
@@ -1672,13 +1676,17 @@
       document.getElementById('oLng').value = '';
       document.getElementById('oNote').value = '';
 
+      document.body.classList.add('rs-modal-open');
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('orderDrawer').classList.remove('hidden');
     }
 
     function closeOrderDrawer() {
       document.getElementById('orderDrawer').classList.add('hidden');
-      if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
+      if (!anyDrawerOpen()) {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.body.classList.remove('rs-modal-open');
+      }
     }
 
     async function saveOrder() {
@@ -1783,13 +1791,17 @@
     function openExportDrawer() {
       setExportIntervalTab(expIntervalTab);
       renderExpCalendar();
+      document.body.classList.add('rs-modal-open');
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('exportDrawer').classList.remove('hidden');
     }
 
     function closeExportDrawer() {
       document.getElementById('exportDrawer').classList.add('hidden');
-      if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
+      if (!anyDrawerOpen()) {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.body.classList.remove('rs-modal-open');
+      }
     }
 
     function setExportIntervalTab(tab) {
@@ -1928,13 +1940,17 @@
     function openPickingDrawer() {
       populatePickingProducts();
       renderPickCalendar();
+      document.body.classList.add('rs-modal-open');
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('pickingDrawer').classList.remove('hidden');
     }
 
     function closePickingDrawer() {
       document.getElementById('pickingDrawer').classList.add('hidden');
-      if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
+      if (!anyDrawerOpen()) {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.body.classList.remove('rs-modal-open');
+      }
     }
 
     function shiftPickMonth(delta) {
@@ -2134,13 +2150,17 @@
     }
 
     function openFiltersDrawer() {
+      document.body.classList.add('rs-modal-open');
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('filtersDrawer').classList.remove('hidden');
     }
 
     function closeFiltersDrawer() {
       document.getElementById('filtersDrawer').classList.add('hidden');
-      if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
+      if (!anyDrawerOpen()) {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.body.classList.remove('rs-modal-open');
+      }
     }
 
     function toggleCustomFilterDate() {
@@ -2707,13 +2727,17 @@
       currentBranches = (it && Array.isArray(it.branches)) ? it.branches.slice() : [];
       renderBranches();
 
+      document.body.classList.add('rs-modal-open');
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('productDrawer').classList.remove('hidden');
     }
 
     function closeDrawer() {
       document.getElementById('productDrawer').classList.add('hidden');
-      if (!anyDrawerOpen()) document.getElementById('drawerBackdrop').classList.add('hidden');
+      if (!anyDrawerOpen()) {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.body.classList.remove('rs-modal-open');
+      }
     }
 
     async function loadProducts() {
@@ -2985,6 +3009,7 @@
 
     window.openSuperPromoGate = function() {
       isPromoUnlocked = false;
+      document.body.classList.add('rs-modal-open');
       document.getElementById('promoLoginInput').value = '';
       document.getElementById('promoPinInput').value = '';
       document.getElementById('superPromoBackdrop').classList.remove('hidden');
@@ -3007,6 +3032,9 @@
       document.getElementById('superPromoBackdrop').classList.add('hidden');
       document.getElementById('promoPinBox').classList.remove('hidden');
       document.getElementById('promoAdminPanel').classList.add('hidden');
+      if (typeof anyDrawerOpen !== 'function' || !anyDrawerOpen()) {
+        document.body.classList.remove('rs-modal-open');
+      }
     };
 
     window.verifyPromoPin = function() {
@@ -3324,6 +3352,12 @@
     cursor: pointer;
   }
   .rs-menu-row:hover { background: #f1f5f9; }
+  body.rs-modal-open .rs-topbar,
+  body.rs-modal-open #superPromoLauncher,
+  body.rs-modal-open [id*="Reklama"],
+  body.rs-modal-open [class*="reklama"] {
+    display: none !important;
+  }
 </style>
 
 <div id="rsTopbar" class="rs-topbar">
@@ -3610,6 +3644,7 @@
 
   window.rsOpenBizModal = function() {
     rsCloseAll();
+    document.body.classList.add('rs-modal-open');
     document.getElementById('rsBackdrop').classList.remove('hidden');
     document.getElementById('rsBizModal').classList.remove('hidden');
   };
@@ -3637,6 +3672,7 @@
   window.rsOpenTopupDrawer = function() {
     rsCloseAll();
     rsShowCardForm(false);
+    document.body.classList.add('rs-modal-open');
     document.getElementById('rsBackdrop').classList.remove('hidden');
     document.getElementById('rsTopupDrawer').classList.remove('hidden');
   };
@@ -3719,6 +3755,7 @@
     const wasOpen = !document.getElementById(id).classList.contains('hidden');
     rsCloseAll();
     if (!wasOpen) {
+      document.body.classList.add('rs-modal-open');
       document.getElementById('rsBackdrop').classList.remove('hidden');
       document.getElementById(id).classList.remove('hidden');
     }
@@ -3737,6 +3774,9 @@
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById('rsBackdrop').classList.add('hidden');
+    if (typeof anyDrawerOpen !== 'function' || !anyDrawerOpen()) {
+      document.body.classList.remove('rs-modal-open');
+    }
   };
 
   syncAll();
@@ -3744,3 +3784,4 @@
 </script>
 </body>
 </html>
+```[cite: 15]
