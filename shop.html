@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Omborchi — Onlayn Do'kon</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -30,7 +31,6 @@
       transition: background 0.45s ease, color 0.3s ease;
     }
 
-    /* ATMOSFERALI ORQA SAHNA (FAQAT KOMFORT PULLIK REJIMDA KO'RINADI) */
     .hud-horizon {
       display: none;
       position: fixed;
@@ -114,7 +114,6 @@
       border: 1px solid rgba(255,255,255,0.15);
     }
 
-    /* UZUM USLUBIDAGI ALMASHUVCHAN REKLAMA KARUSELI */
     .hero-carousel { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; margin-bottom: 14px; min-height: 158px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
     .hero-slide { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; min-height: 158px; cursor: pointer; transition: opacity 0.25s ease; }
     .hero-content { flex: 1; min-width: 0; z-index: 2; }
@@ -132,14 +131,12 @@
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
 
-    /* AN'ANAVIY (BEPUL) KARTA */
     .card {
       background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
       overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
       position: relative; transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
-    /* KOMFORT (PULLIK HUD + SHAFQOF OYNA + SUZISH + YALTIRASH) KARTA */
     body.comfort-active .card {
       background: var(--card-bg);
       border: 1px solid rgba(255,255,255,0.18);
@@ -165,7 +162,6 @@
       50% { transform: translateY(calc(-1 * var(--float-amp))); }
     }
 
-    /* YALTIRAB E'TIBOR TORTISH NURI */
     .glint-beam { display: none; }
     body.comfort-active.has-glint .glint-beam {
       display: block;
@@ -193,7 +189,6 @@
       38%, 100% { left: 170%; }
     }
 
-    /* HUD BURCHAK RAMKALARI */
     .hud-corners { display: none; }
     body.comfort-active .hud-corners { display: block; pointer-events: none; z-index: 3; }
     .hud-c { position: absolute; width: 13px; height: 13px; border-color: var(--accent); border-style: solid; opacity: 0.85; }
@@ -202,7 +197,6 @@
     .hud-bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
     .hud-br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
 
-    /* HUD SHKALALAR (FAQAT KOMFORT REJIMDA) */
     .hud-meters { display: none; flex-direction: column; gap: 5px; margin: 4px 0; }
     body.comfort-active .hud-meters { display: flex; }
     .hud-m-row { display: flex; align-items: center; gap: 6px; font-size: 10px; }
@@ -221,13 +215,19 @@
 
     .p-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
     .p-title { font-size: 14px; font-weight: 700; cursor: pointer; line-height: 1.3; }
+    .p-short { font-size: 11px; font-weight: 600; color: #7000ff; background: #f3e8ff; display: inline-block; width: fit-content; padding: 2px 7px; border-radius: 6px; }
+    body.comfort-active .p-short { background: rgba(255,255,255,0.12); color: var(--accent); }
     .p-rating-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; cursor: pointer; }
     body.comfort-active .p-rating-row { color: #cbd5e1; }
     .star-gold { color: #f59e0b; font-weight: 700; }
     .p-desc { font-size: 12px; color: #64748b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     body.comfort-active .p-desc { color: #cbd5e1; }
-    .p-price { font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    .p-price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .p-price { font-size: 15px; font-weight: 700; color: #0f172a; }
     body.comfort-active .p-price { color: var(--accent); }
+    .p-old-price { font-size: 12px; color: #94a3b8; text-decoration: line-through; }
+    .p-meta-stock { font-size: 11px; color: #64748b; }
+    body.comfort-active .p-meta-stock { color: #cbd5e1; }
 
     .btn-add { width: 100%; padding: 9px 12px; border: 0; border-radius: 9px; background: #7000ff; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 4px; }
     .btn-add:hover { background: #5a00cc; }
@@ -272,8 +272,10 @@
     .pay-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 8px; }
     .hold-hint { font-size: 12px; color: #0f766e; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 9px 11px; line-height: 1.4; }
     .mini-btn { border: 0; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .extra-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .extra-tag { font-size: 11px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; font-weight: 600; }
+    .video-link-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #7000ff; background: #f3e8ff; padding: 6px 10px; border-radius: 8px; text-decoration: none; width: fit-content; }
 
-    /* KOMFORT REJIMDA BANNER VA MODAL MOSLASHUVI */
     body.comfort-active .hero-carousel { border-color: rgba(255, 255, 255, 0.16); }
     body.comfort-active .hero-slide {
       background: rgba(15, 23, 42, 0.62) !important;
@@ -293,7 +295,8 @@
     }
     body.comfort-active .detail-body .box,
     body.comfort-active .review-card,
-    body.comfort-active .stat-chip {
+    body.comfort-active .stat-chip,
+    body.comfort-active .extra-tag {
       background: rgba(30, 41, 59, 0.78) !important;
       color: #f8fafc !important;
       border-color: rgba(255, 255, 255, 0.14) !important;
@@ -313,7 +316,6 @@
 <body>
   <div id="toastBox" class="toast hidden"></div>
 
-  <!-- ATMOSFERALI ORQA FON SAHNASI (PULLIK KOMFORT REJIMDA) -->
   <div class="hud-horizon">
     <div class="hud-grid"></div>
     <div class="hud-glow"></div>
@@ -333,11 +335,9 @@
   </header>
 
   <main class="container">
-    <!-- 1. ASOSIY -->
     <section id="tabHome">
       <input id="homeSearch" oninput="renderHome()" type="text" placeholder="🔍 Mahsulot va kategoriyalarni qidirish..." class="search-box" />
 
-      <!-- ALMASHUVCHAN REKLAMA KARUSELI -->
       <div id="heroCarousel" class="hero-carousel hidden">
         <div id="heroSlideBox" class="hero-slide" onclick="handleBannerClick()"></div>
         <button type="button" class="carousel-arrow prev" onclick="event.stopPropagation(); shiftBanner(-1)">‹</button>
@@ -353,14 +353,12 @@
       <div id="homeGrid" class="grid"></div>
     </section>
 
-    <!-- 2. KATALOG -->
     <section id="tabCatalog" class="hidden">
       <input id="catalogSearch" oninput="renderCatalog()" type="text" placeholder="🔍 Katalogdan qidirish..." class="search-box" />
       <div id="categoryBar" class="cats"></div>
       <div id="catalogGrid" class="grid"></div>
     </section>
 
-    <!-- 3. SAVAT -->
     <section id="tabCart" class="hidden">
       <div class="box">
         <div style="font-size:15px;font-weight:700;margin-bottom:10px;">Savatdagi mahsulotlar</div>
@@ -425,13 +423,11 @@
       </div>
     </section>
 
-    <!-- 4. SEVIMLILAR -->
     <section id="tabFavorites" class="hidden">
       <div style="font-size:15px;font-weight:700;margin-bottom:10px;">Sevimli mahsulotlar</div>
       <div id="favoritesGrid" class="grid"></div>
     </section>
 
-    <!-- 5. PROFIL -->
     <section id="tabProfile" class="hidden">
       <div class="box">
         <div style="font-size:16px;font-weight:700;margin-bottom:4px;" id="profName">Mijoz</div>
@@ -453,7 +449,6 @@
     </section>
   </main>
 
-  <!-- MAHSULOT TAFSILOTI, REYTING VA SHARHLAR OYNASI -->
   <div id="detailBackdrop" class="backdrop hidden" onclick="closeProductDetail()"></div>
   <div id="productDetailModal" class="detail-modal hidden">
     <div class="detail-head">
@@ -465,6 +460,7 @@
       <img id="pdImg" src="" alt="" class="detail-img hidden" />
 
       <div>
+        <div id="pdShortNote" class="p-short hidden" style="margin-bottom:6px;"></div>
         <h2 id="pdTitle" style="font-size:19px;font-weight:700;margin-bottom:6px;">—</h2>
         <div class="stat-strip">
           <span class="stat-chip"><span class="star-gold">★</span> <span id="pdRatingText">0.0 (0 sharh)</span></span>
@@ -472,13 +468,21 @@
           <button type="button" id="pdLikeBtn" class="stat-chip" style="cursor:pointer;" onclick="toggleCurrentProductLike()">
             <span id="pdLikeHeart">♡</span> <span id="pdLikesText">0</span> yoqtirgan
           </button>
+          <span id="pdStockChip" class="stat-chip hidden"></span>
+        </div>
+        <div id="pdExtrasBox" class="extra-tags hidden"></div>
+        <div id="pdVideoWrap" class="hidden" style="margin-top:8px;">
+          <a id="pdVideoLink" href="#" target="_blank" rel="noopener noreferrer" class="video-link-btn">▶ Mahsulot videosini ko'rish</a>
         </div>
       </div>
 
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div>
           <div style="font-size:11px;color:#64748b;">Narxi</div>
-          <div id="pdPrice" style="font-size:20px;font-weight:800;color:#0f172a;">0 UZS</div>
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <span id="pdPrice" style="font-size:20px;font-weight:800;color:#0f172a;">0 UZS</span>
+            <span id="pdOldPrice" class="p-old-price hidden"></span>
+          </div>
         </div>
         <div id="pdCartAction" style="min-width:165px;"></div>
       </div>
@@ -544,7 +548,6 @@
       'Content-Type': 'application/json'
     };
 
-    // 7 YO'NALISH x 7 VARIANT = 49 TA KOMFORT DIZAYN KONFIGURATSIYASI
     const COMFORT_THEMES = {
       food: {
         metrics: ["Ta'm", "Talab", "Tezkor"],
@@ -674,7 +677,21 @@
       ).trim();
     }
 
-    function applyComfortStorefront(cfg) {
+    function normalizeComfortConfig(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const cfg = (typeof raw.comfort_config === 'object' && raw.comfort_config !== null) ? raw.comfort_config : raw;
+      return {
+        is_active: Boolean(cfg.is_active !== undefined ? cfg.is_active : cfg.active),
+        category_key: cfg.category_key || cfg.category || cfg.direction || 'universal',
+        variant_id: cfg.variant_id || cfg.variant || cfg.theme_id || '',
+        float_enabled: cfg.float_enabled !== undefined ? Boolean(cfg.float_enabled) : true,
+        glint_enabled: cfg.glint_enabled !== undefined ? Boolean(cfg.glint_enabled) : true,
+        expires_at: cfg.expires_at || null
+      };
+    }
+
+    function applyComfortStorefront(rawCfg) {
+      const cfg = normalizeComfortConfig(rawCfg);
       const root = document.documentElement.style;
       const badge = document.getElementById('comfortBadgeLabel');
       const notExpired = !cfg || !cfg.expires_at || (new Date(cfg.expires_at).getTime() > Date.now());
@@ -981,18 +998,20 @@
 
     function normalizeBanner(raw) {
       const extra = (raw && typeof raw.payload === 'object' && raw.payload !== null) ? raw.payload : {};
+      const configObj = (raw && typeof raw.config === 'object' && raw.config !== null) ? raw.config : {};
+      const merged = Object.assign({}, configObj, extra);
       return {
         id: raw.id,
-        badge: raw.badge || extra.badge || 'Reklama',
-        title: raw.title || extra.title || '',
-        subtitle: raw.subtitle || extra.subtitle || '',
-        discount_text: raw.discount_text || extra.discount_text || '',
-        image_url: raw.image_url || extra.image_url || '',
-        target_category: raw.target_category || extra.target_category || '',
-        target_url: raw.target_url || extra.target_url || '',
-        bg_gradient: raw.bg_gradient || extra.bg_gradient || 'linear-gradient(120deg, #dbeafe 0%, #eff6ff 55%, #e0f2fe 100%)',
-        text_color: raw.text_color || extra.text_color || '#0f172a',
-        payload: extra
+        badge: raw.badge || merged.badge || 'Reklama',
+        title: raw.title || merged.title || '',
+        subtitle: raw.subtitle || merged.subtitle || '',
+        discount_text: raw.discount_text || merged.discount_text || '',
+        image_url: raw.image_url || merged.image_url || '',
+        target_category: raw.target_category || merged.target_category || '',
+        target_url: raw.target_url || merged.target_url || '',
+        bg_gradient: raw.bg_gradient || merged.bg_gradient || 'linear-gradient(120deg, #dbeafe 0%, #eff6ff 55%, #e0f2fe 100%)',
+        text_color: raw.text_color || merged.text_color || '#0f172a',
+        payload: merged
       };
     }
 
@@ -1086,6 +1105,23 @@
         selectedCategory = item.target_category;
         openTab('catalog');
       }
+    }
+
+    function parseExtraField(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.filter(Boolean).map(String);
+      if (typeof val === 'object') {
+        return Object.entries(val).map(function(pair) { return pair[0] + ': ' + pair[1]; });
+      }
+      if (typeof val === 'string') {
+        try {
+          const parsed = JSON.parse(val);
+          return parseExtraField(parsed);
+        } catch (e) {
+          return val.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+        }
+      }
+      return [];
     }
 
     function getProductStats(id) {
@@ -1203,7 +1239,9 @@
 
       const title = p.name_uz || p.name_ru || p.name || 'Mahsulot';
       const desc = p.description_uz || p.description_ru || "Tavsif kiritilmagan.";
+      const shortNote = p.short_note || '';
       const price = Number(p.price) || 0;
+      const oldPrice = Number(p.old_price) || 0;
       const st = getProductStats(pid);
       const rat = getRatingSummary(pid);
       const revs = getProductReviews(pid);
@@ -1212,6 +1250,54 @@
       document.getElementById('pdHeaderTitle').textContent = title;
       document.getElementById('pdTitle').textContent = title;
       document.getElementById('pdPrice').textContent = price.toLocaleString() + ' UZS';
+
+      const oldPriceEl = document.getElementById('pdOldPrice');
+      if (oldPrice > price) {
+        oldPriceEl.textContent = oldPrice.toLocaleString() + ' UZS';
+        oldPriceEl.classList.remove('hidden');
+      } else {
+        oldPriceEl.classList.add('hidden');
+      }
+
+      const shortEl = document.getElementById('pdShortNote');
+      if (shortNote) {
+        shortEl.textContent = shortNote;
+        shortEl.classList.remove('hidden');
+      } else {
+        shortEl.classList.add('hidden');
+      }
+
+      const stockChip = document.getElementById('pdStockChip');
+      const stockParts = [];
+      if (p.listed_qty !== undefined && p.listed_qty !== null && p.listed_qty !== '') stockParts.push('Sotuvda: ' + p.listed_qty);
+      if (p.sold_qty !== undefined && p.sold_qty !== null && p.sold_qty !== '') stockParts.push('Sotilgan: ' + p.sold_qty);
+      if (stockParts.length) {
+        stockChip.textContent = stockParts.join(' • ');
+        stockChip.classList.remove('hidden');
+      } else {
+        stockChip.classList.add('hidden');
+      }
+
+      const extraItems = parseExtraField(p.variants).concat(parseExtraField(p.attributes));
+      const extrasBox = document.getElementById('pdExtrasBox');
+      if (extraItems.length) {
+        extrasBox.innerHTML = extraItems.map(function(t) {
+          return '<span class="extra-tag">' + esc(t) + '</span>';
+        }).join('');
+        extrasBox.classList.remove('hidden');
+      } else {
+        extrasBox.classList.add('hidden');
+      }
+
+      const videoWrap = document.getElementById('pdVideoWrap');
+      const videoLink = document.getElementById('pdVideoLink');
+      if (p.video_url) {
+        videoLink.href = p.video_url;
+        videoWrap.classList.remove('hidden');
+      } else {
+        videoWrap.classList.add('hidden');
+      }
+
       document.getElementById('pdDesc').textContent = desc;
       document.getElementById('pdRatingText').textContent = rat.avg + ' (' + rat.count + ' sharh)';
       document.getElementById('pdViewsText').textContent = st.views_count;
@@ -1366,13 +1452,21 @@
       const pid = Number(p.id);
       const title = p.name_uz || p.name_ru || p.name || 'Mahsulot';
       const desc = p.description_uz || p.description_ru || '';
+      const shortNote = p.short_note ? '<span class="p-short">' + esc(p.short_note) + '</span>' : '';
       const price = Number(p.price) || 0;
+      const oldPrice = Number(p.old_price) || 0;
+      const oldPriceHtml = oldPrice > price ? '<span class="p-old-price">' + oldPrice.toLocaleString() + ' UZS</span>' : '';
       const qty = cart[pid] || 0;
       const isLiked = myLikedIds.indexOf(pid) !== -1;
       const st = getProductStats(pid);
       const rat = getRatingSummary(pid);
       const ratePct = Math.min(100, Math.max(20, Math.round(((parseFloat(rat.avg) || 4.8) / 5) * 100)));
       const interestPct = Math.min(98, Math.max(45, 55 + (st.views_count % 40)));
+
+      const stockInfo = [];
+      if (p.listed_qty !== undefined && p.listed_qty !== null && p.listed_qty !== '') stockInfo.push('Qoldiq: ' + p.listed_qty);
+      if (p.sold_qty !== undefined && p.sold_qty !== null && p.sold_qty !== '') stockInfo.push('Sotilgan: ' + p.sold_qty);
+      const stockHtml = stockInfo.length ? '<div class="p-meta-stock">' + esc(stockInfo.join(' • ')) + '</div>' : '';
 
       const imgHtml = p.image_url
         ? '<img src="' + esc(p.image_url) + '" class="p-img" alt="" />'
@@ -1397,6 +1491,7 @@
           '<span class="view-pill">👁 ' + st.views_count + '</span>' +
         '</div>' +
         '<div class="p-body">' +
+          shortNote +
           '<div class="p-title" onclick="openProductDetail(' + pid + ')">' + esc(title) + '</div>' +
           '<div class="p-rating-row" onclick="openProductDetail(' + pid + ')">' +
             '<span class="star-gold">★ ' + rat.avg + '</span><span>(' + rat.count + ' sharh)</span>' +
@@ -1407,7 +1502,8 @@
             '<div class="hud-m-row"><span class="hud-m-lbl">' + esc(activeComfortMetrics[2]) + '</span><div class="hud-m-bar"><div class="hud-m-fill" style="width:' + interestPct + '%;"></div></div><span class="hud-m-val">' + interestPct + '%</span></div>' +
           '</div>' +
           '<div class="p-desc">' + esc(desc) + '</div>' +
-          '<div class="p-price">' + price.toLocaleString() + ' UZS</div>' +
+          stockHtml +
+          '<div class="p-price-row"><span class="p-price">' + price.toLocaleString() + ' UZS</span>' + oldPriceHtml + '</div>' +
           actionHtml +
         '</div>' +
       '</div>';
@@ -1417,7 +1513,8 @@
       const q = (document.getElementById('homeSearch').value || '').trim().toLowerCase();
       const list = products.filter(function(p) {
         const title = String(p.name_uz || p.name_ru || p.name || '').toLowerCase();
-        return !q || title.indexOf(q) !== -1;
+        const shortN = String(p.short_note || '').toLowerCase();
+        return !q || title.indexOf(q) !== -1 || shortN.indexOf(q) !== -1;
       });
       document.getElementById('homeGrid').innerHTML = list.length
         ? list.map(productCardHtml).join('')
@@ -1439,8 +1536,9 @@
       const q = (document.getElementById('catalogSearch').value || '').trim().toLowerCase();
       const list = products.filter(function(p) {
         const title = String(p.name_uz || p.name_ru || p.name || '').toLowerCase();
+        const shortN = String(p.short_note || '').toLowerCase();
         const cat = String(p.category || '').trim();
-        return (selectedCategory === 'Barchasi' || cat === selectedCategory) && (!q || title.indexOf(q) !== -1);
+        return (selectedCategory === 'Barchasi' || cat === selectedCategory) && (!q || title.indexOf(q) !== -1 || shortN.indexOf(q) !== -1);
       });
       document.getElementById('catalogGrid').innerHTML = list.length
         ? list.map(productCardHtml).join('')
