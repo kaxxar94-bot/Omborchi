@@ -560,7 +560,11 @@
           <input id="fNameUz" type="text" placeholder="Masalan: Qishki kurtka" class="input" style="width:100%;" />
         </div>
         <div>
-          <label class="field-label">Ta'rif (O'zbek)</label>
+          <label class="field-label">Kartochkadagi qisqa izoh</label>
+          <input id="fShortNote" type="text" placeholder="Masalan: yoqimli va musaffo ifor" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">To'liq ta'rif (O'zbek)</label>
           <textarea id="fDescUz" rows="2" placeholder="Mahsulot haqida ma'lumot..." class="textarea" style="width:100%;"></textarea>
         </div>
       </div>
@@ -576,15 +580,33 @@
         </div>
       </div>
 
-      <div>
-        <label class="field-label">Kategoriya</label>
-        <input id="fCategory" type="text" placeholder="Masalan: Ustiboshlar" class="input" style="width:100%;" />
+      <div class="row-2">
+        <div>
+          <label class="field-label">Kategoriya</label>
+          <input id="fCategory" list="catSuggestionsList" type="text" placeholder="Masalan: Ustiboshlar" class="input" style="width:100%;" />
+          <datalist id="catSuggestionsList">
+            <option value="parfyumeriya"></option>
+            <option value="kasmetika"></option>
+            <option value="yozgi kiyimlar"></option>
+            <option value="kiyim"></option>
+            <option value="ovqat"></option>
+            <option value="ichimlik"></option>
+          </datalist>
+        </div>
+        <div>
+          <label class="field-label">Video URL (ixtiyoriy)</label>
+          <input id="fVideoUrl" type="text" placeholder="https://...mp4" class="input" style="width:100%;" />
+        </div>
       </div>
 
-      <div class="row-2">
+      <div class="row-3">
         <div>
           <label class="field-label">Narx (UZS) *</label>
           <input id="fPrice" type="number" placeholder="269000" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Eski narx (ixtiyoriy)</label>
+          <input id="fOldPrice" type="number" placeholder="320000" class="input" style="width:100%;" />
         </div>
         <div>
           <label class="field-label">O'lchov birligi</label>
@@ -592,24 +614,45 @@
         </div>
       </div>
 
-      <div>
-        <label class="field-label">Ombordagi soni</label>
-        <input id="fStock" type="number" value="1" class="input" style="width:100%;" />
+      <div class="row-3">
+        <div>
+          <label class="field-label">Ombordagi soni</label>
+          <input id="fStock" type="number" value="1" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Sotuvga qo'yilgan</label>
+          <input id="fListedQty" type="number" value="1" class="input" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">Sotilgan soni</label>
+          <input id="fSoldQty" type="number" value="0" class="input" style="width:100%;" />
+        </div>
       </div>
 
       <div class="box-soft">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:13px;">Mahsulot xarakteristikasi</strong>
+          <strong style="font-size:13px;">Variantlar (Hajm / Razmer / Narx)</strong>
           <button type="button" class="btn-danger" onclick="clearCharacteristics()">🗑 Tozalash</button>
         </div>
         <div id="characteristicsList" style="display:flex;flex-direction:column;gap:8px;"></div>
         <div style="margin-top:8px;text-align:right;">
-          <button type="button" class="btn-secondary" onclick="addCharacteristicRow()">+ Qo'shish</button>
+          <button type="button" class="btn-secondary" onclick="addCharacteristicRow()">+ Variant qo'shish</button>
         </div>
       </div>
 
       <div class="box-soft">
-        <strong style="display:block;font-size:13px;margin-bottom:8px;">Qo'shimcha xarakteristikalar</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:13px;">Xarakteristikalar (Brend, Material...)</strong>
+          <span style="font-size:11px;color:#64748b;">"Karta" = kartochkada chiqsin</span>
+        </div>
+        <div id="attributesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="margin-top:8px;text-align:right;">
+          <button type="button" class="btn-secondary" onclick="addAttributeRow()">+ Xarakteristika qo'shish</button>
+        </div>
+      </div>
+
+      <div class="box-soft">
+        <strong style="display:block;font-size:13px;margin-bottom:8px;">Qo'shimcha parametr guruhlari</strong>
         <div id="extraCharacteristicsList" style="display:flex;flex-direction:column;gap:10px;"></div>
         <div style="display:flex;gap:8px;margin-top:10px;">
           <button type="button" class="btn-danger" style="flex:1;" onclick="removeLastExtraGroup()">🗑 Parametrni o'chirish</button>
@@ -626,6 +669,7 @@
             <option value="MELANO Vogue">MELANO Vogue</option>
             <option value="MELANO Couture">MELANO Couture</option>
             <option value="Asosiy ombor">Asosiy ombor</option>
+            <option value="Bekuz">Bekuz</option>
           </select>
           <button type="button" class="btn-secondary" onclick="addBranchFromSelect()">+ Qo'shish</button>
         </div>
@@ -637,7 +681,6 @@
       <button type="button" id="saveBtn" class="btn-primary" onclick="saveProduct()">Saqlash</button>
     </div>
   </div>
-
   <!-- ORDER CREATE DRAWER -->
   <div id="orderDrawer" class="drawer hidden">
     <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
@@ -2594,7 +2637,7 @@
       return SUPABASE_URL + '/storage/v1/object/public/' + BUCKET_NAME + '/' + path;
     }
 
-    function addCharacteristicRow(d) {
+function addCharacteristicRow(d) {
       const item = d || {};
       const div = document.createElement('div');
       div.className = 'char-row';
@@ -2604,7 +2647,7 @@
           '<span>Variant</span><button type="button" onclick="this.closest(\'.char-row\').remove()" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button>' +
         '</div>' +
         '<div class="row-3">' +
-          '<input type="text" value="' + esc(item.name || '') + '" placeholder="Masalan: M/L 42" class="input char-name" />' +
+          '<input type="text" value="' + esc(item.name || '') + '" placeholder="Masalan: M/L 42 yoki 100ml" class="input char-name" />' +
           '<select class="select char-unit">' + unitOptions(item.unit || 'dona') + '</select>' +
           '<input type="number" value="' + (item.price != null ? item.price : '') + '" placeholder="Narx" class="input char-price" />' +
         '</div>';
@@ -2613,6 +2656,31 @@
 
     function clearCharacteristics() {
       document.getElementById('characteristicsList').innerHTML = '';
+    }
+
+    function addAttributeRow(a) {
+      const item = a || {};
+      const div = document.createElement('div');
+      div.className = 'attr-row';
+      div.style.cssText = 'background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;';
+      div.innerHTML =
+        '<input type="text" value="' + esc(item.key || item.name || '') + '" placeholder="Nomi (masalan: Brend)" class="input attr-key" style="flex:1;min-width:110px;" />' +
+        '<input type="text" value="' + esc(item.value || '') + '" placeholder="Qiymati (masalan: Zara)" class="input attr-val" style="flex:1;min-width:110px;" />' +
+        '<label style="font-size:11px;color:#334155;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">' +
+          '<input type="checkbox" class="attr-card"' + (item.show_on_card ? ' checked' : '') + ' /> Karta' +
+        '</label>' +
+        '<button type="button" onclick="this.closest(\'.attr-row\').remove()" style="border:0;background:transparent;color:#dc2626;cursor:pointer;">✕</button>';
+      document.getElementById('attributesList').appendChild(div);
+    }
+
+    function collectAttributes() {
+      return Array.prototype.slice.call(document.querySelectorAll('#attributesList .attr-row')).map(function(r) {
+        return {
+          key: r.querySelector('.attr-key').value.trim(),
+          value: r.querySelector('.attr-val').value.trim(),
+          show_on_card: r.querySelector('.attr-card').checked
+        };
+      }).filter(function(x) { return x.key || x.value; });
     }
 
     function addExtraGroup(g) {
@@ -2704,21 +2772,30 @@
       document.getElementById('drawerTitle').textContent = it ? "Mahsulotni o'zgartirish" : "Yangi mahsulot";
       document.getElementById('fImageUrl').value = (it && it.image_url) || '';
       document.getElementById('fNameUz').value = (it && it.name_uz) || '';
+      document.getElementById('fShortNote').value = (it && it.short_note) || '';
       document.getElementById('fDescUz').value = (it && it.description_uz) || '';
       document.getElementById('fNameRu').value = (it && it.name_ru) || '';
       document.getElementById('fDescRu').value = (it && it.description_ru) || '';
       document.getElementById('fCategory').value = (it && it.category) || '';
+      document.getElementById('fVideoUrl').value = (it && it.video_url) || '';
       document.getElementById('fPrice').value = (it && it.price) || '';
+      document.getElementById('fOldPrice').value = (it && it.old_price) || '';
       document.getElementById('fUnit').innerHTML = unitOptions((it && it.unit) || 'dona');
       document.getElementById('fStock').value = (it && it.stock != null) ? it.stock : 1;
+      document.getElementById('fListedQty').value = (it && it.listed_qty != null) ? it.listed_qty : ((it && it.stock != null) ? it.stock : 1);
+      document.getElementById('fSoldQty').value = (it && it.sold_qty != null) ? it.sold_qty : 0;
 
       const prev = document.getElementById('imgPreview');
       if (it && it.image_url) { prev.src = it.image_url; prev.classList.remove('hidden'); }
       else { prev.src = ''; prev.classList.add('hidden'); }
 
       clearCharacteristics();
-      const chars = (it && Array.isArray(it.characteristics)) ? it.characteristics : [];
+      const chars = (it && Array.isArray(it.characteristics)) ? it.characteristics : ((it && Array.isArray(it.variants)) ? it.variants : []);
       if (chars.length) chars.forEach(addCharacteristicRow); else addCharacteristicRow();
+
+      document.getElementById('attributesList').innerHTML = '';
+      const attrs = (it && Array.isArray(it.attributes)) ? it.attributes : [];
+      if (attrs.length) attrs.forEach(addAttributeRow); else addAttributeRow();
 
       document.getElementById('extraCharacteristicsList').innerHTML = '';
       const extras = (it && Array.isArray(it.extra_characteristics)) ? it.extra_characteristics : [];
@@ -2783,7 +2860,7 @@
       tbody.innerHTML = filtered.map(function(p) {
         const title = p.name_uz || p.name_ru || p.name || 'Nomsiz mahsulot';
         const branches = Array.isArray(p.branches) ? p.branches : [];
-        const chars = Array.isArray(p.characteristics) ? p.characteristics : [];
+        const chars = Array.isArray(p.characteristics) ? p.characteristics : (Array.isArray(p.variants) ? p.variants : []);
         const extras = Array.isArray(p.extra_characteristics) ? p.extra_characteristics : [];
 
         const imgHtml = p.image_url
@@ -2796,9 +2873,9 @@
         if (branches.length) metaChips.push(branches.join(', '));
 
         return '<tr>' +
-          '<td><div style="display:flex;align-items:center;gap:12px;">' + imgHtml + '<div><div style="font-weight:600;color:#0f172a;">' + esc(title) + '</div><div style="font-size:12px;color:#64748b;">' + esc(p.description_uz || p.description_ru || '') + '</div></div></div></td>' +
+          '<td><div style="display:flex;align-items:center;gap:12px;">' + imgHtml + '<div><div style="font-weight:600;color:#0f172a;">' + esc(title) + '</div><div style="font-size:12px;color:#64748b;">' + esc(p.short_note || p.description_uz || p.description_ru || '') + '</div></div></div></td>' +
           '<td><div style="font-weight:500;">' + esc(p.category || 'Umumiy') + '</div><div style="font-size:11px;color:#64748b;margin-top:2px;">' + esc(metaChips.join(' • ')) + '</div></td>' +
-          '<td><strong>' + Number(p.price || 0).toLocaleString() + ' UZS</strong></td>' +
+          '<td><strong>' + Number(p.price || 0).toLocaleString() + ' UZS</strong>' + (p.old_price ? '<div style="font-size:11px;color:#94a3b8;text-decoration:line-through;">' + Number(p.old_price).toLocaleString() + ' UZS</div>' : '') + '</td>' +
           '<td><span class="badge">' + Number(p.stock || 0) + ' ' + esc(p.unit || 'dona') + '</span></td>' +
           '<td style="text-align:right;"><button type="button" class="btn-secondary" onclick=\'event.stopPropagation(); openDrawer(' + JSON.stringify(p).replace(/'/g, '&#39;') + ')\'>Tahrirlash</button> <button type="button" class="btn-danger" onclick="event.stopPropagation(); deleteProduct(' + p.id + ')">O\'chirish</button></td>' +
         '</tr>';
@@ -2810,6 +2887,7 @@
       const nameUz = document.getElementById('fNameUz').value.trim();
       const nameRu = document.getElementById('fNameRu').value.trim();
       const price = Number(document.getElementById('fPrice').value) || 0;
+      const oldPriceVal = Number(document.getElementById('fOldPrice').value) || null;
 
       if (!nameUz && !nameRu) {
         alert("Mahsulot nomini kiriting!");
@@ -2827,18 +2905,26 @@
         }
 
         const editId = document.getElementById('editId').value;
+        const collectedVariants = collectCharacteristics();
         const payload = {
           name: nameUz || nameRu,
           name_uz: nameUz,
           name_ru: nameRu,
+          short_note: document.getElementById('fShortNote').value.trim(),
           description_uz: document.getElementById('fDescUz').value.trim(),
           description_ru: document.getElementById('fDescRu').value.trim(),
           category: document.getElementById('fCategory').value.trim(),
+          video_url: document.getElementById('fVideoUrl').value.trim(),
           price: price,
+          old_price: oldPriceVal,
           unit: document.getElementById('fUnit').value,
           stock: Number(document.getElementById('fStock').value) || 0,
+          listed_qty: Number(document.getElementById('fListedQty').value) || 0,
+          sold_qty: Number(document.getElementById('fSoldQty').value) || 0,
           image_url: imageUrl,
-          characteristics: collectCharacteristics(),
+          characteristics: collectedVariants,
+          variants: collectedVariants,
+          attributes: collectAttributes(),
           extra_characteristics: collectExtraCharacteristics(),
           branches: currentBranches.slice()
         };
