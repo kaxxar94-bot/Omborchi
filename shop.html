@@ -74,6 +74,9 @@
     .review-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; background: #fff; }
     .hidden { display: none !important; }
     .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 90; background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+    .pay-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 8px; }
+    .hold-hint { font-size: 12px; color: #0f766e; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 9px 11px; line-height: 1.4; }
+    .mini-btn { border: 0; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     @media (max-width: 520px) {
       .hero-title { font-size: 16px; }
       .hero-img { width: 92px; height: 92px; }
@@ -146,13 +149,29 @@
           </div>
           <div>
             <label class="label">To'lov usuli</label>
-            <select id="cPayment" class="select">
-              <option value="Naqd">Naqd</option>
+            <select id="cPayment" class="select" onchange="renderPaymentRuleHint()">
+              <option value="Naqd">Naqd (Bot garovi bilan)</option>
               <option value="Kartadan kartaga">Kartadan kartaga</option>
               <option value="Click">Click</option>
               <option value="Payme">Payme</option>
             </select>
           </div>
+
+          <div id="paymentRuleHint" class="hold-hint"></div>
+
+          <div id="pendingCardPaymentBox" class="pay-box hidden">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Karta / Onlayn to'lov kutilmoqda</div>
+            <div id="pendingCardText" style="font-size:12px;color:#334155;margin-bottom:8px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="confirmCardPaidBtn" onclick="confirmPendingCardOrder()" class="mini-btn" style="background:#047857;color:#fff;">
+                To'lovni amalga oshirdim (Zakazni yopish)
+              </button>
+              <button type="button" onclick="cancelPendingCardOrder()" class="mini-btn" style="background:#e2e8f0;color:#0f172a;">
+                Bekor qilish
+              </button>
+            </div>
+          </div>
+
           <div>
             <label class="label">Manzil yoki izoh</label>
             <textarea id="cNote" rows="2" placeholder="Manzil yoki izoh..." class="textarea"></textarea>
@@ -179,6 +198,15 @@
       <div class="box">
         <div style="font-size:16px;font-weight:700;margin-bottom:4px;" id="profName">Mijoz</div>
         <div style="font-size:12px;color:#64748b;" id="profMeta">Telegram Mini App foydalanuvchisi</div>
+        <div id="walletSummaryBox" style="margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div>
+            Bot shoti: <strong id="walletAvailableText" style="color:#047857;">0</strong> birlik •
+            Garovda: <strong id="walletHeldText" style="color:#b45309;">0</strong> birlik
+          </div>
+          <button type="button" onclick="topupTestWallet()" class="mini-btn" style="background:#7000ff;color:#fff;">
+            + 5 000 birlik to'ldirish (Test)
+          </button>
+        </div>
       </div>
       <div class="box">
         <div style="font-size:14px;font-weight:700;margin-bottom:8px;">Mening buyurtmalarim</div>
@@ -306,6 +334,8 @@
     let tgUser = null;
     let activeProductId = null;
     let selectedStarRating = 5;
+    let wallet = { available_balance: 5000, held_balance: 0 };
+    let pendingCardOrder = null;
 
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
@@ -321,6 +351,195 @@
         if (tgUser.username) {
           document.getElementById('profMeta').textContent = '@' + tgUser.username + ' • ID: ' + tgUser.id;
         }
+      }
+    }
+
+    function getCustomerUid() {
+      if (tgUser && tgUser.id) return Number(tgUser.id);
+      let localUid = Number(localStorage.getItem('omborchi_guest_uid') || 0);
+      if (!localUid) {
+        localUid = Math.floor(100000000 + Math.random() * 899999999);
+        localStorage.setItem('omborchi_guest_uid', String(localUid));
+      }
+      return localUid;
+    }
+
+    // Mahsulot qiymatiga mos 100 - 10 000 birlik oralig'ida garov miqdori
+    function calcHoldAmount(totalPrice) {
+      const price = Number(totalPrice) || 0;
+      if (price <= 0) return 0;
+      const raw = Math.round(price * 0.01);
+      return Math.max(100, Math.min(10000, raw));
+    }
+
+    function isCardOrOnlinePayment(method) {
+      return method === 'Kartadan kartaga' || method === 'Click' || method === 'Payme';
+    }
+
+    function renderPaymentRuleHint() {
+      const s = getCartSummary();
+      const method = document.getElementById('cPayment').value;
+      const hint = document.getElementById('paymentRuleHint');
+      if (!hint) return;
+
+      if (method === 'Naqd') {
+        const holdAmt = calcHoldAmount(s.totalPrice);
+        hint.innerHTML =
+          '<strong>Naqd to\'lov qoidasi:</strong> Mahsulot qiymatiga ko\'ra <strong>' + holdAmt.toLocaleString() + ' birlik</strong> (100–10 000) bot shotingizdan <strong>garovga olinadi</strong>. ' +
+          'Mavjud shot: <strong>' + Number(wallet.available_balance || 0).toLocaleString() + '</strong> birlik. ' +
+          'Naqt to\'lagach garov yechiladi, mahsulot olinmasa garov bekor qilinadi.';
+      } else {
+        hint.innerHTML =
+          '<strong>' + esc(method) + ' to\'lov qoidasi:</strong> Avval buyurtma to\'lov kutilmoqda holatida yaratiladi. ' +
+          'Summani to\'lab tasdiqlaganingizdan keyin zakaz yopiladi va sotuv shotiga tushadi.';
+      }
+    }
+
+    async function loadCustomerWallet() {
+      const uid = getCustomerUid();
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/customer_wallets?tg_user_id=eq.' + uid + '&select=*', { headers: HEADERS });
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length) {
+          wallet = {
+            available_balance: Number(rows[0].available_balance) || 0,
+            held_balance: Number(rows[0].held_balance) || 0
+          };
+        } else {
+          await fetch(SUPABASE_URL + '/rest/v1/customer_wallets?on_conflict=tg_user_id', {
+            method: 'POST',
+            headers: Object.assign({}, HEADERS, { 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+            body: JSON.stringify({ tg_user_id: uid, available_balance: 5000, held_balance: 0 })
+          });
+          wallet = { available_balance: 5000, held_balance: 0 };
+        }
+      } catch (e) {}
+      renderWalletUI();
+    }
+
+    function renderWalletUI() {
+      const av = document.getElementById('walletAvailableText');
+      const hl = document.getElementById('walletHeldText');
+      if (av) av.textContent = Number(wallet.available_balance || 0).toLocaleString();
+      if (hl) hl.textContent = Number(wallet.held_balance || 0).toLocaleString();
+      renderPaymentRuleHint();
+    }
+
+    async function saveCustomerWallet() {
+      const uid = getCustomerUid();
+      await fetch(SUPABASE_URL + '/rest/v1/customer_wallets?on_conflict=tg_user_id', {
+        method: 'POST',
+        headers: Object.assign({}, HEADERS, { 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({
+          tg_user_id: uid,
+          available_balance: Math.max(0, Number(wallet.available_balance) || 0),
+          held_balance: Math.max(0, Number(wallet.held_balance) || 0),
+          updated_at: new Date().toISOString()
+        })
+      });
+      renderWalletUI();
+    }
+
+    async function topupTestWallet() {
+      wallet.available_balance = (Number(wallet.available_balance) || 0) + 5000;
+      await saveCustomerWallet();
+      showToast("Bot shotiga 5 000 birlik qo'shildi");
+    }
+
+    async function createOrderHold(orderNumber, totalAmount, paymentMethod, holdAmount) {
+      const uid = getCustomerUid();
+      const storeId = localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+      wallet.available_balance = Math.max(0, (Number(wallet.available_balance) || 0) - holdAmount);
+      wallet.held_balance = (Number(wallet.held_balance) || 0) + holdAmount;
+      await saveCustomerWallet();
+
+      await fetch(SUPABASE_URL + '/rest/v1/order_holds?on_conflict=order_number', {
+        method: 'POST',
+        headers: Object.assign({}, HEADERS, { 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({
+          order_number: String(orderNumber),
+          store_id: storeId,
+          tg_user_id: uid,
+          payment_method: paymentMethod,
+          order_amount: Number(totalAmount) || 0,
+          hold_amount: Number(holdAmount) || 0,
+          status: 'held'
+        })
+      });
+    }
+
+    // Mijoz naqt pulni to'laganidan keyin garovni yechish va sotuvni ledger'ga yozish
+    async function settleCashHoldOrder(orderNumber) {
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/order_holds?order_number=eq.' + encodeURIComponent(orderNumber) + '&select=*', { headers: HEADERS });
+        const rows = await res.json();
+        const holdRow = Array.isArray(rows) && rows[0];
+        if (!holdRow || holdRow.status !== 'held') return;
+
+        const holdAmt = Number(holdRow.hold_amount) || 0;
+        const orderAmt = Number(holdRow.order_amount) || 0;
+        const storeId = holdRow.store_id || localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+
+        wallet.held_balance = Math.max(0, (Number(wallet.held_balance) || 0) - holdAmt);
+        wallet.available_balance = (Number(wallet.available_balance) || 0) + holdAmt;
+        await saveCustomerWallet();
+
+        await fetch(SUPABASE_URL + '/rest/v1/order_holds?order_number=eq.' + encodeURIComponent(orderNumber), {
+          method: 'PATCH',
+          headers: HEADERS,
+          body: JSON.stringify({ status: 'settled', updated_at: new Date().toISOString() })
+        });
+
+        await fetch(SUPABASE_URL + '/rest/v1/orders?order_number=eq.' + encodeURIComponent(orderNumber), {
+          method: 'PATCH',
+          headers: HEADERS,
+          body: JSON.stringify({ status: 'Yopilgan' })
+        });
+
+        await recordShopSaleToLedger({
+          storeId: storeId,
+          amount: orderAmt,
+          provider: 'Naqd',
+          orderId: orderNumber,
+          note: "Naqt to'lov tasdiqlandi #" + orderNumber
+        });
+
+        showToast("Naqt to'lov qabul qilindi, garov yechildi!");
+        await loadMyOrders();
+      } catch (e) {
+        alert("Garovni yechishda xato: " + e.message);
+      }
+    }
+
+    // Mahsulot olinmaganidan keyin garovni bekor qilish
+    async function releaseCashHoldOrder(orderNumber) {
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/order_holds?order_number=eq.' + encodeURIComponent(orderNumber) + '&select=*', { headers: HEADERS });
+        const rows = await res.json();
+        const holdRow = Array.isArray(rows) && rows[0];
+        if (!holdRow || holdRow.status !== 'held') return;
+
+        const holdAmt = Number(holdRow.hold_amount) || 0;
+        wallet.held_balance = Math.max(0, (Number(wallet.held_balance) || 0) - holdAmt);
+        wallet.available_balance = (Number(wallet.available_balance) || 0) + holdAmt;
+        await saveCustomerWallet();
+
+        await fetch(SUPABASE_URL + '/rest/v1/order_holds?order_number=eq.' + encodeURIComponent(orderNumber), {
+          method: 'PATCH',
+          headers: HEADERS,
+          body: JSON.stringify({ status: 'released', updated_at: new Date().toISOString() })
+        });
+
+        await fetch(SUPABASE_URL + '/rest/v1/orders?order_number=eq.' + encodeURIComponent(orderNumber), {
+          method: 'PATCH',
+          headers: HEADERS,
+          body: JSON.stringify({ status: 'Bekor qilingan' })
+        });
+
+        showToast("Mahsulot olinmagani sabab garov bekor qilindi");
+        await loadMyOrders();
+      } catch (e) {
+        alert("Garovni bekor qilishda xato: " + e.message);
       }
     }
 
@@ -717,7 +936,7 @@
       if (tab === 'catalog') { renderCategories(); renderCatalog(); }
       if (tab === 'cart') renderCartTab();
       if (tab === 'favorites') renderFavoritesTab();
-      if (tab === 'profile') loadMyOrders();
+      if (tab === 'profile') { loadCustomerWallet(); loadMyOrders(); }
     }
 
     function refreshAllViews() {
@@ -732,7 +951,7 @@
         const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=*&order=id.desc', { headers: HEADERS });
         const data = await res.json();
         products = Array.isArray(data) ? data : [];
-        await Promise.all([loadStatsAndReviews(), loadBanners()]);
+        await Promise.all([loadStatsAndReviews(), loadBanners(), loadCustomerWallet()]);
         renderStories();
         renderCategories();
         refreshAllViews();
@@ -876,6 +1095,7 @@
       badge.textContent = s.totalCount;
       badge.classList.toggle('hidden', s.totalCount === 0);
       document.getElementById('cartTotalLabel').textContent = s.totalPrice.toLocaleString() + ' UZS';
+      renderPaymentRuleHint();
     }
 
     function renderCartTab() {
@@ -901,8 +1121,17 @@
     async function loadMyOrders() {
       const box = document.getElementById('myOrdersList');
       try {
-        const res = await fetch(SUPABASE_URL + '/rest/v1/orders?select=*&order=id.desc&limit=10', { headers: HEADERS });
-        const data = await res.json();
+        const [ordRes, holdRes] = await Promise.all([
+          fetch(SUPABASE_URL + '/rest/v1/orders?select=*&order=id.desc&limit=15', { headers: HEADERS }),
+          fetch(SUPABASE_URL + '/rest/v1/order_holds?select=*', { headers: HEADERS })
+        ]);
+        const data = await ordRes.json();
+        const holds = await holdRes.json();
+        const holdByOrder = {};
+        if (Array.isArray(holds)) {
+          holds.forEach(function(h) { holdByOrder[String(h.order_number)] = h; });
+        }
+
         const mine = (Array.isArray(data) ? data : []).filter(function(o) {
           if (!tgUser || !o.meta || !o.meta.tg_user_id) return true;
           return Number(o.meta.tg_user_id) === Number(tgUser.id);
@@ -912,14 +1141,75 @@
           return;
         }
         box.innerHTML = mine.map(function(o) {
-          return '<div style="padding:8px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;">' +
-            '<div><strong>#' + esc(o.order_number || o.id) + '</strong> • ' + esc(o.status || 'Yangi') + '</div>' +
-            '<strong>' + Number(o.total_price || o.total || 0).toLocaleString() + ' UZS</strong>' +
+          const ordNum = String(o.order_number || o.id);
+          const h = holdByOrder[ordNum];
+          const holdActions = (h && h.status === 'held')
+            ? '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<span style="font-size:11px;color:#b45309;">Garovda: <strong>' + Number(h.hold_amount).toLocaleString() + '</strong> birlik</span>' +
+                '<button type="button" onclick="settleCashHoldOrder(\'' + esc(ordNum) + '\')" class="mini-btn" style="background:#047857;color:#fff;">Naqt to\'landi</button>' +
+                '<button type="button" onclick="releaseCashHoldOrder(\'' + esc(ordNum) + '\')" class="mini-btn" style="background:#fee2e2;color:#b91c1c;">Mahsulot olinmadi</button>' +
+              '</div>'
+            : '';
+
+          return '<div style="padding:8px 0;border-bottom:1px solid #f1f5f9;">' +
+            '<div style="display:flex;justify-content:space-between;">' +
+              '<div><strong>#' + esc(ordNum) + '</strong> • ' + esc(o.payment_method || '') + ' • ' + esc(o.status || 'Yangi') + '</div>' +
+              '<strong>' + Number(o.total_price || o.total || 0).toLocaleString() + ' UZS</strong>' +
+            '</div>' +
+            holdActions +
           '</div>';
         }).join('');
       } catch (e) {
         box.innerHTML = 'Buyurtmalarni yuklab bo\'lmadi.';
       }
+    }
+
+    async function confirmPendingCardOrder() {
+      if (!pendingCardOrder) return;
+      const btn = document.getElementById('confirmCardPaidBtn');
+      btn.disabled = true;
+      try {
+        await fetch(SUPABASE_URL + '/rest/v1/orders?order_number=eq.' + encodeURIComponent(pendingCardOrder.orderNumber), {
+          method: 'PATCH',
+          headers: HEADERS,
+          body: JSON.stringify({ status: 'Yopilgan' })
+        });
+
+        await recordShopSaleToLedger({
+          storeId: localStorage.getItem('omborchi_active_store_id') || 'bekuz',
+          amount: pendingCardOrder.totalAmount,
+          provider: pendingCardOrder.paymentMethod,
+          orderId: pendingCardOrder.createdOrderId,
+          note: "Buyurtma #" + pendingCardOrder.orderNumber + " (" + pendingCardOrder.name + ")"
+        });
+
+        pendingCardOrder = null;
+        document.getElementById('pendingCardPaymentBox').classList.add('hidden');
+        cart = {};
+        saveLocal();
+        refreshAllViews();
+        renderCartTab();
+        showToast("To'lov tasdiqlandi va zakaz yopildi!");
+        openTab('profile');
+      } catch (e) {
+        alert("To'lovni tasdiqlashda xato: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function cancelPendingCardOrder() {
+      if (!pendingCardOrder) return;
+      try {
+        await fetch(SUPABASE_URL + '/rest/v1/orders?order_number=eq.' + encodeURIComponent(pendingCardOrder.orderNumber), {
+          method: 'PATCH',
+          headers: HEADERS,
+          body: JSON.stringify({ status: 'Bekor qilingan' })
+        });
+      } catch (e) {}
+      pendingCardOrder = null;
+      document.getElementById('pendingCardPaymentBox').classList.add('hidden');
+      showToast("To'lov kutilayotgan buyurtma bekor qilindi");
     }
 
     async function submitCustomerOrder() {
@@ -929,14 +1219,31 @@
       const phone = document.getElementById('cPhone').value.trim();
       if (!name || !phone) { alert("Ism va telefon raqamingizni kiriting!"); return; }
 
+      const paymentMethod = document.getElementById('cPayment').value;
+      const totalAmount = Number(s.totalPrice) || 0;
+      const holdAmount = calcHoldAmount(totalAmount);
+
+      // Naqd bo'lsa: mijoz shotida 100-10 000 oralig'idagi garov summasi borligini tekshiramiz
+      if (paymentMethod === 'Naqd') {
+        await loadCustomerWallet();
+        if ((Number(wallet.available_balance) || 0) < holdAmount) {
+          alert(
+            "Naqd buyurtma uchun bot shotingizda kamida " + holdAmount.toLocaleString() +
+            " birlik garov mablag'i bo'lishi kerak! Hozir mavjud: " +
+            Number(wallet.available_balance || 0).toLocaleString() + " birlik."
+          );
+          return;
+        }
+      }
+
       const btn = document.getElementById('submitOrderBtn');
       btn.disabled = true;
       btn.textContent = 'Yuborilmoqda...';
 
       try {
         const orderNumber = String(Math.floor(100000 + Math.random() * 900000));
-        const paymentMethod = document.getElementById('cPayment').value;
-        const totalAmount = Number(s.totalPrice) || 0;
+        const isCard = isCardOrOnlinePayment(paymentMethod);
+        const initialStatus = isCard ? 'To\'lov kutilmoqda' : 'Garovda (Naqd kutilmoqda)';
 
         const payload = {
           order_number: orderNumber,
@@ -950,12 +1257,13 @@
           delivery_type: document.getElementById('cDelivery').value,
           branch: 'Asosiy ombor',
           platform: 'Telegram',
-          status: 'Yangi',
+          status: initialStatus,
           note: document.getElementById('cNote').value.trim(),
           meta: {
             source: 'telegram_mini_app',
-            tg_user_id: tgUser ? tgUser.id : null,
-            tg_username: tgUser && tgUser.username ? tgUser.username : null
+            tg_user_id: tgUser ? tgUser.id : getCustomerUid(),
+            tg_username: tgUser && tgUser.username ? tgUser.username : null,
+            hold_amount: paymentMethod === 'Naqd' ? holdAmount : 0
           }
         };
 
@@ -971,23 +1279,31 @@
           ? createdOrders[0].id
           : orderNumber;
 
-        try {
-          await recordShopSaleToLedger({
-            storeId: localStorage.getItem('omborchi_active_store_id') || 'bekuz',
-            amount: totalAmount,
-            provider: paymentMethod,
-            orderId: createdOrderId,
-            note: "Buyurtma #" + orderNumber + " (" + name + ")"
-          });
-        } catch (ledgerErr) {
-          console.warn("Ledger yozishda ogohlantirish:", ledgerErr.message);
+        if (isCard) {
+          // Karta / Click / Payme tanlanganda: zakaz to'lov tasdiqlanguncha yopilmaydi
+          pendingCardOrder = {
+            orderNumber: orderNumber,
+            createdOrderId: createdOrderId,
+            totalAmount: totalAmount,
+            paymentMethod: paymentMethod,
+            name: name
+          };
+          document.getElementById('pendingCardText').innerHTML =
+            'Buyurtma <strong>#' + esc(orderNumber) + '</strong> uchun <strong>' + totalAmount.toLocaleString() + ' UZS</strong> ' +
+            '(' + esc(paymentMethod) + ') to\'lovini o\'tkazing va quyidagi tugmani bosing.';
+          document.getElementById('pendingCardPaymentBox').classList.remove('hidden');
+          showToast("Summani to'lang, shundan keyin zakaz yopiladi");
+          return;
         }
+
+        // Naqd tanlanganda: garovga olinadi (100 - 10 000 birlik)
+        await createOrderHold(orderNumber, totalAmount, paymentMethod, holdAmount);
 
         cart = {};
         saveLocal();
         refreshAllViews();
         renderCartTab();
-        showToast("Buyurtmangiz qabul qilindi!");
+        showToast("Garovga " + holdAmount.toLocaleString() + " birlik olindi. Zakaz rasmiylashtirildi!");
         openTab('profile');
       } catch (e) {
         alert("Buyurtma yuborishda xato: " + e.message);
