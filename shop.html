@@ -272,6 +272,37 @@
     .pay-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 8px; }
     .hold-hint { font-size: 12px; color: #0f766e; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 9px 11px; line-height: 1.4; }
     .mini-btn { border: 0; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* KOMFORT REJIMDA BANNER VA MODAL MOSLASHUVI */
+    body.comfort-active .hero-carousel { border-color: rgba(255, 255, 255, 0.16); }
+    body.comfort-active .hero-slide {
+      background: rgba(15, 23, 42, 0.62) !important;
+      color: #f8fafc !important;
+      backdrop-filter: blur(14px);
+    }
+    body.comfort-active .hero-badge {
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--accent);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    body.comfort-active .detail-modal,
+    body.comfort-active .detail-head {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    body.comfort-active .detail-body .box,
+    body.comfort-active .review-card,
+    body.comfort-active .stat-chip {
+      background: rgba(30, 41, 59, 0.78) !important;
+      color: #f8fafc !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    body.comfort-active #pdDesc,
+    body.comfort-active .review-card div {
+      color: #e2e8f0 !important;
+    }
+
     @media (max-width: 520px) {
       .hero-title { font-size: 16px; }
       .hero-img { width: 92px; height: 92px; }
@@ -635,7 +666,12 @@
 
     function getActiveStoreId() {
       const params = new URLSearchParams(window.location.search);
-      return params.get('store') || localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+      return (
+        params.get('store') ||
+        params.get('store_id') ||
+        localStorage.getItem('omborchi_active_store_id') ||
+        'omborchi'
+      ).trim();
     }
 
     function applyComfortStorefront(cfg) {
