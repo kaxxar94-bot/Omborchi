@@ -6,19 +6,113 @@
   <title>Omborchi — Onlayn Do'kon</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    :root {
+      --bg-scene: #f4f5f7;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #7000ff;
+      --float-amp: 0px;
+      --float-dur: 5s;
+      --glint-op: 0;
+      --glint-dur: 4.5s;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f4f5f7; color: #0f172a; padding-bottom: 88px; }
-    .topbar { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    body {
+      background: var(--bg-scene);
+      color: var(--text-main);
+      padding-bottom: 88px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.45s ease, color 0.3s ease;
+    }
+
+    /* ATMOSFERALI ORQA SAHNA (FAQAT KOMFORT PULLIK REJIMDA KO'RINADI) */
+    .hud-horizon {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    body.comfort-active .hud-horizon { display: block; }
+    .hud-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent 88%);
+    }
+    .hud-glow {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 780px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
+      opacity: 0.18;
+      filter: blur(45px);
+    }
+    .hud-silhouette {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 220px;
+      opacity: 0.28;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: #fff; border-bottom: 1px solid #e2e8f0;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    body.comfort-active .topbar {
+      background: rgba(10, 15, 28, 0.75);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      color: #f8fafc;
+    }
+
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
     .brand-badge { width: 32px; height: 32px; border-radius: 9px; background: #047857; color: #fff; display: flex; align-items: center; justify-content: center; }
-    .container { max-width: 780px; margin: 0 auto; padding: 14px 16px; }
-    .search-box { width: 100%; padding: 11px 14px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 14px; background: #fff; margin-bottom: 12px; outline: none; }
+    body.comfort-active .brand-badge { background: var(--accent); color: #090d16; font-weight: 900; }
+
+    .container { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; padding: 14px 16px; }
+
+    .search-box {
+      width: 100%; padding: 11px 14px; border: 1px solid #e2e8f0;
+      border-radius: 12px; font-size: 14px; background: #fff; margin-bottom: 12px; outline: none;
+    }
     .search-box:focus { border-color: #7000ff; }
+    body.comfort-active .search-box {
+      background: rgba(15, 23, 42, 0.55);
+      border-color: rgba(255,255,255,0.16);
+      color: #f8fafc;
+      backdrop-filter: blur(12px);
+    }
+
     .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
     .cat-btn { border: 1px solid #e2e8f0; background: #fff; color: #334155; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .cat-btn.active { background: #7000ff; color: #fff; border-color: #7000ff; }
+    body.comfort-active .cat-btn { background: rgba(15,23,42,0.5); color: #e2e8f0; border-color: rgba(255,255,255,0.14); }
+    body.comfort-active .cat-btn.active { background: var(--accent); color: #090d16; border-color: var(--accent); }
+
     .banner-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
     .story-card { min-width: 185px; height: 102px; border-radius: 14px; background: linear-gradient(135deg, #1e293b, #7000ff); color: #fff; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; flex-shrink: 0; }
+    body.comfort-active .story-card {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
 
     /* UZUM USLUBIDAGI ALMASHUVCHAN REKLAMA KARUSELI */
     .hero-carousel { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; margin-bottom: 14px; min-height: 158px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
@@ -36,29 +130,130 @@
     .c-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(15,23,42,0.25); border: 0; cursor: pointer; padding: 0; }
     .c-dot.active { width: 18px; background: #7000ff; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: transform 0.12s; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+
+    /* AN'ANAVIY (BEPUL) KARTA */
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* KOMFORT (PULLIK HUD + SHAFQOF OYNA + SUZISH + YALTIRASH) KARTA */
+    body.comfort-active .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      color: #f8fafc;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    body.comfort-active.has-float .card {
+      animation: comfortSkyFloat var(--float-dur) ease-in-out infinite;
+    }
+    body.comfort-active.has-float .card:nth-child(2n) { animation-delay: -1.5s; }
+    body.comfort-active.has-float .card:nth-child(3n) { animation-delay: -2.9s; }
+    body.comfort-active .card:hover {
+      animation-play-state: paused;
+      transform: translateY(-6px) scale(1.015);
+      border-color: var(--accent);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.48), 0 0 20px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    @keyframes comfortSkyFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(calc(-1 * var(--float-amp))); }
+    }
+
+    /* YALTIRAB E'TIBOR TORTISH NURI */
+    .glint-beam { display: none; }
+    body.comfort-active.has-glint .glint-beam {
+      display: block;
+      position: absolute;
+      top: -45%;
+      left: -130%;
+      width: 65%;
+      height: 190%;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, var(--glint-op)) 50%,
+        transparent 80%
+      );
+      transform: rotate(18deg);
+      pointer-events: none;
+      z-index: 4;
+      animation: comfortGlint var(--glint-dur) ease-in-out infinite;
+    }
+    body.comfort-active.has-glint .card:nth-child(2n) .glint-beam { animation-delay: 1.3s; }
+    body.comfort-active.has-glint .card:nth-child(3n) .glint-beam { animation-delay: 2.6s; }
+
+    @keyframes comfortGlint {
+      0% { left: -130%; }
+      38%, 100% { left: 170%; }
+    }
+
+    /* HUD BURCHAK RAMKALARI */
+    .hud-corners { display: none; }
+    body.comfort-active .hud-corners { display: block; pointer-events: none; z-index: 3; }
+    .hud-c { position: absolute; width: 13px; height: 13px; border-color: var(--accent); border-style: solid; opacity: 0.85; }
+    .hud-tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+    .hud-tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+    .hud-bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+    .hud-br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+    /* HUD SHKALALAR (FAQAT KOMFORT REJIMDA) */
+    .hud-meters { display: none; flex-direction: column; gap: 5px; margin: 4px 0; }
+    body.comfort-active .hud-meters { display: flex; }
+    .hud-m-row { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+    .hud-m-lbl { width: 58px; color: #cbd5e1; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+    .hud-m-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden; }
+    .hud-m-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .hud-m-val { font-weight: 800; color: #fff; font-size: 10px; }
+
     .p-img-wrap { position: relative; cursor: pointer; }
     .p-img { width: 100%; height: 175px; object-fit: cover; background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; }
-    .fav-pill { position: absolute; top: 9px; right: 9px; height: 32px; padding: 0 10px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.94); color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 2; }
+    body.comfort-active .p-img { background: rgba(15, 23, 42, 0.45); }
+
+    .fav-pill { position: absolute; top: 9px; right: 9px; height: 32px; padding: 0 10px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.94); color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 5; }
     .fav-pill.active { color: #e11d48; }
-    .view-pill { position: absolute; bottom: 8px; left: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(15,23,42,0.65); color: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
-    .p-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .view-pill { position: absolute; bottom: 8px; left: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(15,23,42,0.65); color: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; z-index: 3; }
+
+    .p-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
     .p-title { font-size: 14px; font-weight: 700; cursor: pointer; line-height: 1.3; }
     .p-rating-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; cursor: pointer; }
+    body.comfort-active .p-rating-row { color: #cbd5e1; }
     .star-gold { color: #f59e0b; font-weight: 700; }
     .p-desc { font-size: 12px; color: #64748b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    body.comfort-active .p-desc { color: #cbd5e1; }
     .p-price { font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    body.comfort-active .p-price { color: var(--accent); }
+
     .btn-add { width: 100%; padding: 9px 12px; border: 0; border-radius: 9px; background: #7000ff; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 4px; }
     .btn-add:hover { background: #5a00cc; }
+    body.comfort-active .btn-add { background: rgba(255,255,255,0.08); border: 1px solid var(--accent); color: var(--accent); font-weight: 800; }
+    body.comfort-active .btn-add:hover { background: var(--accent); color: #090d16; }
+
     .qty-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
-    .qty-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; }
+    .qty-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; color: #0f172a; }
+
     .box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .input, .select, .textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; font-size: 13px; background: #fff; }
+    body.comfort-active .box {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(14px);
+      border-color: rgba(255,255,255,0.14);
+      color: #f8fafc;
+    }
+
+    .input, .select, .textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px; font-size: 13px; background: #fff; color: #0f172a; }
     .label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    body.comfort-active .label { color: #e2e8f0; }
+
     .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: #fff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; }
+    body.comfort-active .bottom-nav { background: rgba(10, 15, 28, 0.86); backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,0.12); }
     .nav-item { border: 0; background: transparent; color: #64748b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 2px; position: relative; }
     .nav-item.active { color: #7000ff; }
+    body.comfort-active .nav-item.active { color: var(--accent); }
     .nav-icon { font-size: 18px; line-height: 1; }
     .badge-dot { position: absolute; top: 1px; right: 16%; background: #e11d48; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px; }
     .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 45; }
@@ -87,12 +282,21 @@
 <body>
   <div id="toastBox" class="toast hidden"></div>
 
+  <!-- ATMOSFERALI ORQA FON SAHNASI (PULLIK KOMFORT REJIMDA) -->
+  <div class="hud-horizon">
+    <div class="hud-grid"></div>
+    <div class="hud-glow"></div>
+    <svg class="hud-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <path fill="rgba(255,255,255,0.06)" d="M0,170 L180,170 L200,130 L240,130 L240,95 L252,95 L252,130 L340,130 L370,165 L680,165 L720,120 L860,120 L890,155 L1180,155 L1220,110 L1320,110 L1350,160 L1440,160 L1440,220 L0,220 Z" />
+    </svg>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <span class="brand-badge">O</span>
       <span id="headerTitle">Omborchi Do'kon</span>
     </div>
-    <button type="button" onclick="openTab('cart')" style="border:1px solid #e2e8f0;background:#f8fafc;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
+    <button type="button" onclick="openTab('cart')" style="border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
       🛍 Savat (<span id="topCartCount">0</span>)
     </button>
   </header>
@@ -111,7 +315,10 @@
       </div>
 
       <div id="storyRow" class="banner-row"></div>
-      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">Tavsiya etilgan mahsulotlar</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:15px;font-weight:700;">Tavsiya etilgan mahsulotlar</span>
+        <span id="comfortBadgeLabel" style="font-size:11px;opacity:0.75;">Standart rejim</span>
+      </div>
       <div id="homeGrid" class="grid"></div>
     </section>
 
@@ -197,11 +404,11 @@
     <section id="tabProfile" class="hidden">
       <div class="box">
         <div style="font-size:16px;font-weight:700;margin-bottom:4px;" id="profName">Mijoz</div>
-        <div style="font-size:12px;color:#64748b;" id="profMeta">Telegram Mini App foydalanuvchisi</div>
-        <div id="walletSummaryBox" style="margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+        <div style="font-size:12px;opacity:0.75;" id="profMeta">Telegram Mini App foydalanuvchisi</div>
+        <div id="walletSummaryBox" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.25);font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
           <div>
-            Bot shoti: <strong id="walletAvailableText" style="color:#047857;">0</strong> birlik •
-            Garovda: <strong id="walletHeldText" style="color:#b45309;">0</strong> birlik
+            Bot shoti: <strong id="walletAvailableText" style="color:#10b981;">0</strong> birlik •
+            Garovda: <strong id="walletHeldText" style="color:#f59e0b;">0</strong> birlik
           </div>
           <button type="button" onclick="topupTestWallet()" class="mini-btn" style="background:#7000ff;color:#fff;">
             + 5 000 birlik to'ldirish (Test)
@@ -210,7 +417,7 @@
       </div>
       <div class="box">
         <div style="font-size:14px;font-weight:700;margin-bottom:8px;">Mening buyurtmalarim</div>
-        <div id="myOrdersList" style="font-size:13px;color:#64748b;">Buyurtmalar yuklanmoqda...</div>
+        <div id="myOrdersList" style="font-size:13px;opacity:0.8;">Buyurtmalar yuklanmoqda...</div>
       </div>
     </section>
   </main>
@@ -245,12 +452,12 @@
         <div id="pdCartAction" style="min-width:165px;"></div>
       </div>
 
-      <div id="pdDescBox" class="box" style="margin-bottom:0;">
+      <div id="pdDescBox" class="box" style="margin-bottom:0;color:#0f172a;background:#fff;">
         <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Tavsif</div>
         <div id="pdDesc" style="font-size:13px;color:#475569;line-height:1.45;">—</div>
       </div>
 
-      <div class="box" style="margin-bottom:0;background:#fafaff;">
+      <div class="box" style="margin-bottom:0;background:#fafaff;color:#0f172a;">
         <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Mahsulotga baho bering va izoh qoldiring</div>
         <div class="star-picker" id="starPicker">
           <button type="button" class="star-pick-btn on" data-v="1" onclick="setReviewRating(1)">★ 1</button>
@@ -306,6 +513,94 @@
       'Content-Type': 'application/json'
     };
 
+    // 7 YO'NALISH x 7 VARIANT = 49 TA KOMFORT DIZAYN KONFIGURATSIYASI
+    const COMFORT_THEMES = {
+      food: {
+        metrics: ["Ta'm", "Talab", "Tezkor"],
+        variants: {
+          food_1: { name: "Fresh Morning", bg: "linear-gradient(135deg,#1b2e25,#2d4a3e)", glass: "rgba(255,255,255,0.14)", accent: "#4ade80", amp: "4px", dur: "5.5s", glint: "0.22" },
+          food_2: { name: "Warm Bakery", bg: "linear-gradient(135deg,#2c1e16,#4a3222)", glass: "rgba(255,248,235,0.13)", accent: "#fbbf24", amp: "4px", dur: "5.5s", glint: "0.24" },
+          food_3: { name: "Espresso Lounge", bg: "linear-gradient(135deg,#181210,#36251e)", glass: "rgba(245,230,218,0.12)", accent: "#d97706", amp: "7px", dur: "4.8s", glint: "0.26" },
+          food_4: { name: "Street Grill", bg: "linear-gradient(135deg,#271512,#4c1d18)", glass: "rgba(255,237,213,0.12)", accent: "#fb923c", amp: "7px", dur: "4.8s", glint: "0.35" },
+          food_5: { name: "Emerald Organic", bg: "linear-gradient(135deg,#0d261e,#164e3f)", glass: "rgba(236,253,245,0.14)", accent: "#34d399", amp: "7px", dur: "4.8s", glint: "0.38" },
+          food_6: { name: "Royal Feast", bg: "linear-gradient(135deg,#1f1829,#3b264d)", glass: "rgba(250,245,255,0.14)", accent: "#f59e0b", amp: "10px", dur: "4.2s", glint: "0.42" },
+          food_7: { name: "Chef's Legend", bg: "linear-gradient(135deg,#0f1c1a,#26382b)", glass: "rgba(15,23,42,0.58)", accent: "#eab308", amp: "10px", dur: "4.2s", glint: "0.45" }
+        }
+      },
+      fashion: {
+        metrics: ["Sifat", "Reyting", "Trend"],
+        variants: {
+          fashion_1: { name: "Minimal Silk", bg: "linear-gradient(135deg,#1f2024,#33363d)", glass: "rgba(255,255,255,0.12)", accent: "#e5e7eb", amp: "4px", dur: "5.5s", glint: "0.22" },
+          fashion_2: { name: "Urban Street", bg: "linear-gradient(135deg,#181b20,#2b323c)", glass: "rgba(241,245,249,0.12)", accent: "#38bdf8", amp: "4px", dur: "5.5s", glint: "0.25" },
+          fashion_3: { name: "Milano Noir", bg: "linear-gradient(135deg,#0f0f12,#232329)", glass: "rgba(255,255,255,0.10)", accent: "#d4af37", amp: "7px", dur: "4.8s", glint: "0.28" },
+          fashion_4: { name: "Champagne Gold", bg: "linear-gradient(135deg,#241f18,#423728)", glass: "rgba(254,249,195,0.12)", accent: "#facc15", amp: "7px", dur: "4.8s", glint: "0.36" },
+          fashion_5: { name: "Velvet Runway", bg: "linear-gradient(135deg,#24121d,#451a34)", glass: "rgba(253,242,248,0.12)", accent: "#f472b6", amp: "7px", dur: "4.8s", glint: "0.40" },
+          fashion_6: { name: "Haute Couture", bg: "linear-gradient(135deg,#141824,#273047)", glass: "rgba(15,23,42,0.55)", accent: "#eab308", amp: "10px", dur: "4.2s", glint: "0.42" },
+          fashion_7: { name: "Imperial Vogue", bg: "linear-gradient(135deg,#0c0d10,#292216)", glass: "rgba(12,13,16,0.62)", accent: "#fbbf24", amp: "10px", dur: "4.2s", glint: "0.46" }
+        }
+      },
+      tech: {
+        metrics: ["Quvvat", "Reyting", "Talab"],
+        variants: {
+          tech_1: { name: "Clean Silicon", bg: "linear-gradient(135deg,#16202a,#263645)", glass: "rgba(224,242,254,0.11)", accent: "#7dd3fc", amp: "4px", dur: "5.5s", glint: "0.22" },
+          tech_2: { name: "Arctic Steel", bg: "linear-gradient(135deg,#1b2631,#34495e)", glass: "rgba(241,245,249,0.13)", accent: "#93c5fd", amp: "4px", dur: "5.5s", glint: "0.26" },
+          tech_3: { name: "Deep Navy HUD", bg: "linear-gradient(135deg,#0b132b,#1c2541)", glass: "rgba(15,23,42,0.58)", accent: "#38bdf8", amp: "7px", dur: "4.8s", glint: "0.35" },
+          tech_4: { name: "Neon Cyber", bg: "linear-gradient(135deg,#090d16,#16213e)", glass: "rgba(10,15,30,0.62)", accent: "#22d3ee", amp: "7px", dur: "4.8s", glint: "0.40" },
+          tech_5: { name: "Quantum Matrix", bg: "linear-gradient(135deg,#071a1e,#0f343d)", glass: "rgba(6,24,30,0.60)", accent: "#2dd4bf", amp: "10px", dur: "4.2s", glint: "0.42" },
+          tech_6: { name: "Titanium Pro", bg: "linear-gradient(135deg,#111827,#1f2937)", glass: "rgba(17,24,39,0.64)", accent: "#60a5fa", amp: "10px", dur: "4.2s", glint: "0.44" },
+          tech_7: { name: "Warship Telemetry", bg: "linear-gradient(135deg,#14212e,#2c3e50)", glass: "rgba(15,23,42,0.64)", accent: "#facc15", amp: "10px", dur: "4.2s", glint: "0.48" }
+        }
+      },
+      cosmetics: {
+        metrics: ["Effekt", "Reyting", "Qiziqish"],
+        variants: {
+          cosmetics_1: { name: "Pearl Dew", bg: "linear-gradient(135deg,#2a212b,#433545)", glass: "rgba(255,255,255,0.15)", accent: "#f5d0fe", amp: "4px", dur: "5.5s", glint: "0.22" },
+          cosmetics_2: { name: "Rose Quartz", bg: "linear-gradient(135deg,#2e1a24,#4f2c3d)", glass: "rgba(255,241,242,0.14)", accent: "#fda4af", amp: "4px", dur: "5.5s", glint: "0.25" },
+          cosmetics_3: { name: "Lavender Mist", bg: "linear-gradient(135deg,#211a33,#392d59)", glass: "rgba(245,243,255,0.14)", accent: "#c4b5fd", amp: "7px", dur: "4.8s", glint: "0.28" },
+          cosmetics_4: { name: "Velvet Plum", bg: "linear-gradient(135deg,#261229,#471f4d)", glass: "rgba(30,15,35,0.55)", accent: "#e879f9", amp: "7px", dur: "4.8s", glint: "0.36" },
+          cosmetics_5: { name: "Aura Lumiere", bg: "linear-gradient(135deg,#1d162b,#362852)", glass: "rgba(255,255,255,0.14)", accent: "#fde047", amp: "10px", dur: "4.2s", glint: "0.40" },
+          cosmetics_6: { name: "Diamond Elixir", bg: "linear-gradient(135deg,#161b29,#2b3552)", glass: "rgba(248,250,252,0.15)", accent: "#67e8f9", amp: "10px", dur: "4.2s", glint: "0.44" },
+          cosmetics_7: { name: "Goddess Glow", bg: "linear-gradient(135deg,#241526,#3d2336)", glass: "rgba(20,12,24,0.60)", accent: "#fbbf24", amp: "10px", dur: "4.2s", glint: "0.46" }
+        }
+      },
+      home: {
+        metrics: ["Qulay", "Reyting", "Talab"],
+        variants: {
+          home_1: { name: "Nordic Oak", bg: "linear-gradient(135deg,#26221e,#3d362f)", glass: "rgba(255,251,235,0.12)", accent: "#fde68a", amp: "4px", dur: "5.5s", glint: "0.22" },
+          home_2: { name: "Warm Linen", bg: "linear-gradient(135deg,#292524,#44403c)", glass: "rgba(250,250,249,0.13)", accent: "#e7e5e4", amp: "4px", dur: "5.5s", glint: "0.24" },
+          home_3: { name: "Terracotta Sun", bg: "linear-gradient(135deg,#2b1b15,#4d2e22)", glass: "rgba(255,247,237,0.12)", accent: "#fdba74", amp: "7px", dur: "4.8s", glint: "0.28" },
+          home_4: { name: "Smoked Walnut", bg: "linear-gradient(135deg,#1c1714,#332922)", glass: "rgba(24,20,18,0.58)", accent: "#d97706", amp: "7px", dur: "4.8s", glint: "0.35" },
+          home_5: { name: "Bronze Loft", bg: "linear-gradient(135deg,#1e1d1b,#36332e)", glass: "rgba(28,26,23,0.60)", accent: "#f59e0b", amp: "7px", dur: "4.8s", glint: "0.38" },
+          home_6: { name: "Marble Palace", bg: "linear-gradient(135deg,#1b2024,#303940)", glass: "rgba(248,250,252,0.15)", accent: "#38bdf8", amp: "10px", dur: "4.2s", glint: "0.42" },
+          home_7: { name: "Grand Interior", bg: "linear-gradient(135deg,#171614,#2e2a23)", glass: "rgba(20,19,16,0.62)", accent: "#eab308", amp: "10px", dur: "4.2s", glint: "0.45" }
+        }
+      },
+      auto_sport: {
+        metrics: ["Kuch", "Reyting", "Talab"],
+        variants: {
+          auto_1: { name: "Track Asphalt", bg: "linear-gradient(135deg,#18181b,#27272a)", glass: "rgba(244,244,245,0.11)", accent: "#a1a1aa", amp: "4px", dur: "5.5s", glint: "0.22" },
+          auto_2: { name: "Cobalt Sprint", bg: "linear-gradient(135deg,#101d36,#1d3566)", glass: "rgba(239,246,255,0.12)", accent: "#60a5fa", amp: "4px", dur: "5.5s", glint: "0.26" },
+          auto_3: { name: "Carbon Fiber", bg: "linear-gradient(135deg,#111214,#22252a)", glass: "rgba(15,17,20,0.62)", accent: "#34d399", amp: "7px", dur: "4.8s", glint: "0.36" },
+          auto_4: { name: "Blaze Orange", bg: "linear-gradient(135deg,#26140b,#4d2511)", glass: "rgba(28,16,10,0.60)", accent: "#fb923c", amp: "7px", dur: "4.8s", glint: "0.38" },
+          auto_5: { name: "Nitro Red", bg: "linear-gradient(135deg,#260d11,#4c141d)", glass: "rgba(30,10,14,0.62)", accent: "#f87171", amp: "10px", dur: "4.2s", glint: "0.42" },
+          auto_6: { name: "Titanium Drift", bg: "linear-gradient(135deg,#141b24,#253345)", glass: "rgba(18,24,33,0.64)", accent: "#22d3ee", amp: "10px", dur: "4.2s", glint: "0.44" },
+          auto_7: { name: "Turbo Apex", bg: "linear-gradient(135deg,#0f1115,#291d12)", glass: "rgba(15,17,21,0.66)", accent: "#facc15", amp: "10px", dur: "4.2s", glint: "0.48" }
+        }
+      },
+      universal: {
+        metrics: ["Sifat", "Reyting", "Talab"],
+        variants: {
+          univ_1: { name: "Frost Glass", bg: "linear-gradient(135deg,#1e293b,#334155)", glass: "rgba(255,255,255,0.13)", accent: "#e2e8f0", amp: "4px", dur: "5.5s", glint: "0.22" },
+          univ_2: { name: "Slate Harbor", bg: "linear-gradient(135deg,#1a2634,#2e4053)", glass: "rgba(15,23,42,0.56)", accent: "#7dd3fc", amp: "4px", dur: "5.5s", glint: "0.26" },
+          univ_3: { name: "Emerald Vault", bg: "linear-gradient(135deg,#0c241d,#174739)", glass: "rgba(10,30,24,0.58)", accent: "#34d399", amp: "7px", dur: "4.8s", glint: "0.35" },
+          univ_4: { name: "Sapphire HUD", bg: "linear-gradient(135deg,#0f1b33,#1e3766)", glass: "rgba(12,22,44,0.60)", accent: "#60a5fa", amp: "7px", dur: "4.8s", glint: "0.38" },
+          univ_5: { name: "Amethyst Crown", bg: "linear-gradient(135deg,#1f1333,#3a2261)", glass: "rgba(24,14,40,0.60)", accent: "#c084fc", amp: "10px", dur: "4.2s", glint: "0.42" },
+          univ_6: { name: "Solar Obsidian", bg: "linear-gradient(135deg,#141414,#2b2619)", glass: "rgba(18,18,18,0.64)", accent: "#fbbf24", amp: "10px", dur: "4.2s", glint: "0.45" },
+          univ_7: { name: "Legendary Sovereign", bg: "linear-gradient(135deg,#0d1b22,#1e353d)", glass: "rgba(13,27,34,0.64)", accent: "#eab308", amp: "10px", dur: "4.2s", glint: "0.48" }
+        }
+      }
+    };
+
     const FALLBACK_BANNERS = [
       {
         id: 0,
@@ -336,6 +631,59 @@
     let selectedStarRating = 5;
     let wallet = { available_balance: 5000, held_balance: 0 };
     let pendingCardOrder = null;
+    let activeComfortMetrics = ["Sifat", "Reyting", "Talab"];
+
+    function getActiveStoreId() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('store') || localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+    }
+
+    function applyComfortStorefront(cfg) {
+      const root = document.documentElement.style;
+      const badge = document.getElementById('comfortBadgeLabel');
+      const notExpired = !cfg || !cfg.expires_at || (new Date(cfg.expires_at).getTime() > Date.now());
+
+      if (!cfg || !cfg.is_active || !notExpired) {
+        document.body.classList.remove('comfort-active', 'has-float', 'has-glint');
+        root.setProperty('--bg-scene', '#f4f5f7');
+        root.setProperty('--card-bg', '#ffffff');
+        root.setProperty('--accent', '#7000ff');
+        if (badge) badge.textContent = 'Standart rejim';
+        return;
+      }
+
+      const catObj = COMFORT_THEMES[cfg.category_key] || COMFORT_THEMES.universal;
+      const varObj = catObj.variants[cfg.variant_id] || Object.values(catObj.variants)[0];
+      activeComfortMetrics = catObj.metrics;
+
+      document.body.classList.add('comfort-active');
+      document.body.classList.toggle('has-float', cfg.float_enabled !== false);
+      document.body.classList.toggle('has-glint', cfg.glint_enabled !== false);
+
+      root.setProperty('--bg-scene', varObj.bg);
+      root.setProperty('--card-bg', varObj.glass);
+      root.setProperty('--accent', varObj.accent);
+      root.setProperty('--float-amp', varObj.amp);
+      root.setProperty('--float-dur', varObj.dur);
+      root.setProperty('--glint-op', varObj.glint);
+      if (badge) badge.textContent = '✦ KOMFORT: ' + varObj.name;
+    }
+
+    async function loadStoreComfortConfig() {
+      const storeId = getActiveStoreId();
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/stores?id=eq.' + encodeURIComponent(storeId) + '&select=id,name,comfort_config', { headers: HEADERS });
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows[0]) {
+          if (rows[0].name) document.getElementById('headerTitle').textContent = rows[0].name;
+          applyComfortStorefront(rows[0].comfort_config);
+        } else {
+          applyComfortStorefront(null);
+        }
+      } catch (e) {
+        applyComfortStorefront(null);
+      }
+    }
 
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
@@ -364,7 +712,6 @@
       return localUid;
     }
 
-    // Mahsulot qiymatiga mos 100 - 10 000 birlik oralig'ida garov miqdori
     function calcHoldAmount(totalPrice) {
       const price = Number(totalPrice) || 0;
       if (price <= 0) return 0;
@@ -448,7 +795,7 @@
 
     async function createOrderHold(orderNumber, totalAmount, paymentMethod, holdAmount) {
       const uid = getCustomerUid();
-      const storeId = localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+      const storeId = getActiveStoreId();
       wallet.available_balance = Math.max(0, (Number(wallet.available_balance) || 0) - holdAmount);
       wallet.held_balance = (Number(wallet.held_balance) || 0) + holdAmount;
       await saveCustomerWallet();
@@ -468,7 +815,6 @@
       });
     }
 
-    // Mijoz naqt pulni to'laganidan keyin garovni yechish va sotuvni ledger'ga yozish
     async function settleCashHoldOrder(orderNumber) {
       try {
         const res = await fetch(SUPABASE_URL + '/rest/v1/order_holds?order_number=eq.' + encodeURIComponent(orderNumber) + '&select=*', { headers: HEADERS });
@@ -478,7 +824,7 @@
 
         const holdAmt = Number(holdRow.hold_amount) || 0;
         const orderAmt = Number(holdRow.order_amount) || 0;
-        const storeId = holdRow.store_id || localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+        const storeId = holdRow.store_id || getActiveStoreId();
 
         wallet.held_balance = Math.max(0, (Number(wallet.held_balance) || 0) - holdAmt);
         wallet.available_balance = (Number(wallet.available_balance) || 0) + holdAmt;
@@ -511,7 +857,6 @@
       }
     }
 
-    // Mahsulot olinmaganidan keyin garovni bekor qilish
     async function releaseCashHoldOrder(orderNumber) {
       try {
         const res = await fetch(SUPABASE_URL + '/rest/v1/order_holds?order_number=eq.' + encodeURIComponent(orderNumber) + '&select=*', { headers: HEADERS });
@@ -562,14 +907,9 @@
     }
 
     async function recordShopSaleToLedger(options) {
-      const SB_URL = (typeof SUPABASE_URL !== 'undefined')
-        ? SUPABASE_URL
-        : 'https://sieiokeqidzwrxxbaqma.supabase.co';
-      const SB_KEY = (typeof SUPABASE_KEY !== 'undefined')
-        ? SUPABASE_KEY
-        : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
-
-      const storeId = (options && options.storeId) || localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+      const SB_URL = SUPABASE_URL;
+      const SB_KEY = SUPABASE_KEY;
+      const storeId = (options && options.storeId) || getActiveStoreId();
       const amount = Number(options && options.amount) || 0;
       const provider = (options && options.provider) || 'online_shop';
       const orderId = (options && options.orderId) || String(Date.now());
@@ -914,7 +1254,7 @@
 
     function openTab(tab) {
       const map = {
-        home: ['tabHome', 'navHome', "Omborchi Do'kon"],
+        home: ['tabHome', 'navHome', document.getElementById('headerTitle').textContent || "Omborchi Do'kon"],
         catalog: ['tabCatalog', 'navCatalog', 'Katalog'],
         cart: ['tabCart', 'navCart', 'Savat'],
         favorites: ['tabFavorites', 'navFavorites', 'Sevimlilar'],
@@ -948,6 +1288,7 @@
 
     async function loadShopProducts() {
       try {
+        await loadStoreComfortConfig();
         const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=*&order=id.desc', { headers: HEADERS });
         const data = await res.json();
         products = Array.isArray(data) ? data : [];
@@ -994,6 +1335,8 @@
       const isLiked = myLikedIds.indexOf(pid) !== -1;
       const st = getProductStats(pid);
       const rat = getRatingSummary(pid);
+      const ratePct = Math.min(100, Math.max(20, Math.round(((parseFloat(rat.avg) || 4.8) / 5) * 100)));
+      const interestPct = Math.min(98, Math.max(45, 55 + (st.views_count % 40)));
 
       const imgHtml = p.image_url
         ? '<img src="' + esc(p.image_url) + '" class="p-img" alt="" />'
@@ -1008,6 +1351,8 @@
         : '<button type="button" class="btn-add" onclick="changeCartQty(' + pid + ', 1)">Savatga qo\'shish</button>';
 
       return '<div class="card">' +
+        '<div class="glint-beam"></div>' +
+        '<div class="hud-corners"><span class="hud-c hud-tl"></span><span class="hud-c hud-tr"></span><span class="hud-c hud-bl"></span><span class="hud-c hud-br"></span></div>' +
         '<button type="button" class="fav-pill' + (isLiked ? ' active' : '') + '" onclick="event.stopPropagation(); toggleLike(' + pid + ')">' +
           '<span>' + (isLiked ? '♥' : '♡') + '</span><span>' + st.likes_count + '</span>' +
         '</button>' +
@@ -1019,6 +1364,11 @@
           '<div class="p-title" onclick="openProductDetail(' + pid + ')">' + esc(title) + '</div>' +
           '<div class="p-rating-row" onclick="openProductDetail(' + pid + ')">' +
             '<span class="star-gold">★ ' + rat.avg + '</span><span>(' + rat.count + ' sharh)</span>' +
+          '</div>' +
+          '<div class="hud-meters">' +
+            '<div class="hud-m-row"><span class="hud-m-lbl">' + esc(activeComfortMetrics[0]) + '</span><div class="hud-m-bar"><div class="hud-m-fill" style="width:90%;"></div></div><span class="hud-m-val">PRO</span></div>' +
+            '<div class="hud-m-row"><span class="hud-m-lbl">' + esc(activeComfortMetrics[1]) + '</span><div class="hud-m-bar"><div class="hud-m-fill" style="width:' + ratePct + '%;"></div></div><span class="hud-m-val">' + rat.avg + '</span></div>' +
+            '<div class="hud-m-row"><span class="hud-m-lbl">' + esc(activeComfortMetrics[2]) + '</span><div class="hud-m-bar"><div class="hud-m-fill" style="width:' + interestPct + '%;"></div></div><span class="hud-m-val">' + interestPct + '%</span></div>' +
           '</div>' +
           '<div class="p-desc">' + esc(desc) + '</div>' +
           '<div class="p-price">' + price.toLocaleString() + ' UZS</div>' +
@@ -1108,7 +1458,7 @@
       }
       box.innerHTML = s.items.map(function(it) {
         return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;">' +
-          '<div><strong>' + esc(it.name) + '</strong> <span style="color:#64748b;">(x' + it.qty + ')</span></div>' +
+          '<div><strong>' + esc(it.name) + '</strong> <span style="opacity:0.7;">(x' + it.qty + ')</span></div>' +
           '<div style="display:flex;align-items:center;gap:8px;">' +
             '<strong>' + Number(it.price).toLocaleString() + ' UZS</strong>' +
             '<button type="button" class="qty-btn" onclick="changeCartQty(' + it.product_id + ', -1)">-</button>' +
@@ -1145,13 +1495,13 @@
           const h = holdByOrder[ordNum];
           const holdActions = (h && h.status === 'held')
             ? '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">' +
-                '<span style="font-size:11px;color:#b45309;">Garovda: <strong>' + Number(h.hold_amount).toLocaleString() + '</strong> birlik</span>' +
+                '<span style="font-size:11px;color:#f59e0b;">Garovda: <strong>' + Number(h.hold_amount).toLocaleString() + '</strong> birlik</span>' +
                 '<button type="button" onclick="settleCashHoldOrder(\'' + esc(ordNum) + '\')" class="mini-btn" style="background:#047857;color:#fff;">Naqt to\'landi</button>' +
                 '<button type="button" onclick="releaseCashHoldOrder(\'' + esc(ordNum) + '\')" class="mini-btn" style="background:#fee2e2;color:#b91c1c;">Mahsulot olinmadi</button>' +
               '</div>'
             : '';
 
-          return '<div style="padding:8px 0;border-bottom:1px solid #f1f5f9;">' +
+          return '<div style="padding:8px 0;border-bottom:1px solid rgba(148,163,184,0.2);">' +
             '<div style="display:flex;justify-content:space-between;">' +
               '<div><strong>#' + esc(ordNum) + '</strong> • ' + esc(o.payment_method || '') + ' • ' + esc(o.status || 'Yangi') + '</div>' +
               '<strong>' + Number(o.total_price || o.total || 0).toLocaleString() + ' UZS</strong>' +
@@ -1176,7 +1526,7 @@
         });
 
         await recordShopSaleToLedger({
-          storeId: localStorage.getItem('omborchi_active_store_id') || 'bekuz',
+          storeId: getActiveStoreId(),
           amount: pendingCardOrder.totalAmount,
           provider: pendingCardOrder.paymentMethod,
           orderId: pendingCardOrder.createdOrderId,
@@ -1223,7 +1573,6 @@
       const totalAmount = Number(s.totalPrice) || 0;
       const holdAmount = calcHoldAmount(totalAmount);
 
-      // Naqd bo'lsa: mijoz shotida 100-10 000 oralig'idagi garov summasi borligini tekshiramiz
       if (paymentMethod === 'Naqd') {
         await loadCustomerWallet();
         if ((Number(wallet.available_balance) || 0) < holdAmount) {
@@ -1280,7 +1629,6 @@
           : orderNumber;
 
         if (isCard) {
-          // Karta / Click / Payme tanlanganda: zakaz to'lov tasdiqlanguncha yopilmaydi
           pendingCardOrder = {
             orderNumber: orderNumber,
             createdOrderId: createdOrderId,
@@ -1296,7 +1644,6 @@
           return;
         }
 
-        // Naqd tanlanganda: garovga olinadi (100 - 10 000 birlik)
         await createOrderHold(orderNumber, totalAmount, paymentMethod, holdAmount);
 
         cart = {};
