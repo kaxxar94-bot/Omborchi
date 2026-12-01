@@ -2110,7 +2110,7 @@
             '<td>' + esc(r.orderId) + '</td>' +
             '<td>' + esc(r.productName) + '</td>' +
             '<td style="text-align:right;">' + Number(r.productPrice || 0).toLocaleString() + '</td>' +
-            '<td style="text-align:right;">' + Number(r.productQty || 0) + '</td>' +
+            '<td style="text-align:right;">' + Number(r.productQty || 0).toLocaleString() + '</td>' +
             '<td style="text-align:right;">' + (r.promokod !== '' ? Number(r.promokod).toLocaleString() : '') + '</td>' +
             '<td style="text-align:right;">' + Number(r.cashback || 0).toLocaleString() + '</td>' +
             '<td style="text-align:right;">' + Number(r.totalPrice || 0).toLocaleString() + '</td>' +
@@ -2888,899 +2888,1173 @@
 
     refreshAll();
   </script>
-<!-- SUPER-ADMIN REKLAMA MARKAZI (LOGIN + PAROL + HAR SAFAR KIRISH + JSON) -->
-<div id="superPromoLauncher" style="position:fixed;right:18px;bottom:18px;z-index:990;">
-  <button type="button" onclick="openSuperPromoGate()" style="background:#7000ff;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(112,0,255,0.28);">
-    📢 Reklamalar (JSON)
-  </button>
-</div>
 
-<div id="superPromoBackdrop" class="hidden" onclick="closeSuperPromoModal()" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;"></div>
-
-<div id="superPromoModal" class="hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,95vw);max-height:90vh;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;z-index:1010;padding:18px;box-shadow:0 20px 45px rgba(15,23,42,0.2);">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;">
-    <div>
-      <strong style="font-size:16px;">Markaziy Reklama Boshqaruvi</strong>
-      <div style="font-size:12px;color:#64748b;">admin bilan bog'laning va sizni reklamangizni xam joylash mumkun bu yerda TEL: +998911511101</div>
-    </div>
-    <button type="button" onclick="closeSuperPromoModal()" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+  <!-- SUPER-ADMIN REKLAMA + 49 TA KOMFORT DIZAYN STUDIYASI (LOGIN + PAROL + JSON) -->
+  <div id="superPromoLauncher" style="position:fixed;right:18px;bottom:18px;z-index:990;display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" onclick="openSuperComfortGate()" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:12px;padding:11px 15px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,0.28);">
+      ✦ 49 Dizayn (JSON)
+    </button>
+    <button type="button" onclick="openSuperPromoGate()" style="background:#7000ff;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(112,0,255,0.28);">
+      📢 Reklamalar (JSON)
+    </button>
   </div>
 
-  <!-- LOGIN + PAROL OYNA (HAR SAFAR SO'RAYDI) -->
-  <div id="promoPinBox" style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:12px auto;">
-    <div>
-      <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Super-Admin Login</label>
-      <input id="promoLoginInput" type="text" placeholder="Login" autocomplete="off" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:14px;" />
-    </div>
-    <div>
-      <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Parol</label>
-      <input id="promoPinInput" type="password" placeholder="Parol" autocomplete="new-password" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:14px;" />
-    </div>
-    <button type="button" onclick="verifyPromoPin()" style="background:#7000ff;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;">Kirish</button>
-  </div>
+  <div id="superPromoBackdrop" class="hidden" onclick="closeSuperPromoModal()" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;"></div>
 
-  <!-- ASOSIY BOSHQARUV PANELI -->
-  <div id="promoAdminPanel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-    <div style="display:flex;justify-content:flex-end;">
-      <button type="button" onclick="lockSuperPromoPanel()" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Chiqish (Qulflash)</button>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+  <div id="superPromoModal" class="hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,95vw);max-height:90vh;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;z-index:1010;padding:18px;box-shadow:0 20px 45px rgba(15,23,42,0.2);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;">
       <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yorliq (Badge)</label>
-        <input id="prBadge" type="text" value="Reklama" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+        <strong id="superModalTitle" style="font-size:16px;">Markaziy Reklama Boshqaruvi</strong>
+        <div style="font-size:12px;color:#64748b;">admin bilan bog'laning va sizni reklamangizni xam joylash mumkun bu yerda TEL: +998911511101</div>
+      </div>
+      <button type="button" onclick="closeSuperPromoModal()" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+    </div>
+
+    <!-- LOGIN + PAROL OYNA (HAR SAFAR SO'RAYDI) -->
+    <div id="promoPinBox" style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:12px auto;">
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Super-Admin Login</label>
+        <input id="promoLoginInput" type="text" placeholder="Login" autocomplete="off" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:14px;" />
       </div>
       <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Chegirma / Matn</label>
-        <input id="prDiscount" type="text" placeholder="-15% yoki YANGI" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+        <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Parol</label>
+        <input id="promoPinInput" type="password" placeholder="Parol" autocomplete="new-password" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:14px;" />
       </div>
-      <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Navbat (Priority)</label>
-        <input id="prPriority" type="number" value="1" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+      <button type="button" onclick="verifyPromoPin()" style="background:#7000ff;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;">Kirish</button>
+    </div>
+
+    <!-- 1. REKLAMA BOSHQARUV PANELI -->
+    <div id="promoAdminPanel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="switchSuperMode('comfort')" style="background:#0f172a;color:#38bdf8;border:0;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">✦ 49 ta Dizayn (JSON) ga o'tish</button>
+        <button type="button" onclick="lockSuperPromoPanel()" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Chiqish (Qulflash)</button>
       </div>
-    </div>
 
-    <div>
-      <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Sarlavha *</label>
-      <input id="prTitle" type="text" placeholder="Masalan: Aksiya — ushbu mahsulotga maxsus narx!" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
-    </div>
-
-    <div>
-      <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Qisqa tavsif</label>
-      <input id="prSubtitle" type="text" placeholder="Aksiya shartlari..." style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
-    </div>
-
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
-      <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">Kompyuterdan rasm tanlash (yoki havola qo'yish)</label>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <input id="prFileInput" type="file" accept="image/*" onchange="handlePromoFileSelect(event)" style="font-size:12px;" />
-        <input id="prImage" type="text" placeholder="Rasm avtomatik joylanadi yoki URL kiriting" style="flex:1;min-width:200px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:12px;background:#fff;" />
-      </div>
-      <img id="prImgPreview" src="" alt="" style="display:none;max-height:110px;border-radius:10px;margin-top:8px;border:1px solid #cbd5e1;" />
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
-      <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">1-usul: Mahsulotga olib borish</label>
-        <select id="prProductId" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;">
-          <option value="">— Mahsulot tanlanmagan —</option>
-        </select>
-      </div>
-      <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">2-usul: Bot / Tashqi havola</label>
-        <input id="prUrl" type="text" placeholder="https://t.me/bot_username" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
-      </div>
-      <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yoki Kategoriya</label>
-        <input id="prCategory" type="text" placeholder="masalan: kasmetika" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
-      </div>
-    </div>
-
-    <div>
-      <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">JSON payload</label>
-      <textarea id="prJsonPayload" rows="2" style="width:100%;font-family:monospace;font-size:12px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;">{"campaign":"global","version":3}</textarea>
-    </div>
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" onclick="saveSuperPromoBanner()" style="background:#047857;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;">+ Reklama qo'shish</button>
-      <button type="button" onclick="loadSuperPromoList()" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;">Ro'yxatni yangilash</button>
-    </div>
-
-    <div style="border-top:1px solid #e2e8f0;padding-top:10px;">
-      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Mavjud reklamalar (JSON)</div>
-      <div id="superPromoList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-</div>
-
-<script>
-  (function() {
-    const SUPER_LOGIN = 'admin';
-    const SUPER_PASS = '7777';
-    const SB_URL = (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://sieiokeqidzwrxxbaqma.supabase.co';
-    const SB_KEY = (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
-    const SB_HEADERS = {
-      'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + SB_KEY,
-      'Content-Type': 'application/json'
-    };
-
-    let isPromoUnlocked = false;
-
-    window.openSuperPromoGate = function() {
-      isPromoUnlocked = false;
-      document.body.classList.add('rs-modal-open');
-      document.getElementById('promoLoginInput').value = '';
-      document.getElementById('promoPinInput').value = '';
-      document.getElementById('superPromoBackdrop').classList.remove('hidden');
-      document.getElementById('superPromoModal').classList.remove('hidden');
-      document.getElementById('promoPinBox').classList.remove('hidden');
-      document.getElementById('promoAdminPanel').classList.add('hidden');
-    };
-
-    window.lockSuperPromoPanel = function() {
-      isPromoUnlocked = false;
-      document.getElementById('promoLoginInput').value = '';
-      document.getElementById('promoPinInput').value = '';
-      document.getElementById('promoPinBox').classList.remove('hidden');
-      document.getElementById('promoAdminPanel').classList.add('hidden');
-    };
-
-    window.closeSuperPromoModal = function() {
-      isPromoUnlocked = false;
-      document.getElementById('superPromoModal').classList.add('hidden');
-      document.getElementById('superPromoBackdrop').classList.add('hidden');
-      document.getElementById('promoPinBox').classList.remove('hidden');
-      document.getElementById('promoAdminPanel').classList.add('hidden');
-      if (typeof anyDrawerOpen !== 'function' || !anyDrawerOpen()) {
-        document.body.classList.remove('rs-modal-open');
-      }
-    };
-
-    window.verifyPromoPin = function() {
-      const login = (document.getElementById('promoLoginInput').value || '').trim();
-      const pass = (document.getElementById('promoPinInput').value || '').trim();
-      if (login !== SUPER_LOGIN || pass !== SUPER_PASS) {
-        alert("Login yoki parol noto'g'ri!");
-        return;
-      }
-      isPromoUnlocked = true;
-      document.getElementById('promoPinBox').classList.add('hidden');
-      document.getElementById('promoAdminPanel').classList.remove('hidden');
-      populatePromoProductsDropdown();
-      loadSuperPromoList();
-    };
-
-    async function populatePromoProductsDropdown() {
-      const sel = document.getElementById('prProductId');
-      sel.innerHTML = '<option value="">— Mahsulot tanlanmagan —</option>';
-      try {
-        const res = await fetch(SB_URL + '/rest/v1/products?select=id,name_uz,name_ru,name,price&order=id.desc', { headers: SB_HEADERS });
-        const list = await res.json();
-        if (Array.isArray(list)) {
-          list.forEach(function(p) {
-            const label = (p.name_uz || p.name_ru || p.name || ('Mahsulot #' + p.id)) + ' — ' + (Number(p.price) || 0).toLocaleString() + ' UZS';
-            const opt = document.createElement('option');
-            opt.value = String(p.id);
-            opt.textContent = label;
-            sel.appendChild(opt);
-          });
-        }
-      } catch (e) {}
-    }
-
-    window.handlePromoFileSelect = function(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const maxW = 720;
-          const scale = img.width > maxW ? (maxW / img.width) : 1;
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-          document.getElementById('prImage').value = dataUrl;
-          const prev = document.getElementById('prImgPreview');
-          prev.src = dataUrl;
-          prev.style.display = 'block';
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.saveSuperPromoBanner = async function() {
-      if (!isPromoUnlocked) { alert("Avval login va parol bilan kiring!"); return; }
-      const title = (document.getElementById('prTitle').value || '').trim();
-      if (!title) { alert("Reklama sarlavhasini kiriting!"); return; }
-
-      let parsedPayload = {};
-      const rawJson = (document.getElementById('prJsonPayload').value || '').trim();
-      if (rawJson) {
-        try { parsedPayload = JSON.parse(rawJson); }
-        catch (e) { alert("JSON formatida xato bor: " + e.message); return; }
-      }
-
-      const prodIdVal = (document.getElementById('prProductId').value || '').trim();
-      if (prodIdVal) parsedPayload.product_id = Number(prodIdVal);
-
-      const itemJson = {
-        badge: (document.getElementById('prBadge').value || 'Reklama').trim(),
-        title: title,
-        subtitle: (document.getElementById('prSubtitle').value || '').trim(),
-        discount_text: (document.getElementById('prDiscount').value || '').trim(),
-        image_url: (document.getElementById('prImage').value || '').trim(),
-        target_category: (document.getElementById('prCategory').value || '').trim(),
-        target_url: (document.getElementById('prUrl').value || '').trim(),
-        priority: Number(document.getElementById('prPriority').value) || 1,
-        is_active: true,
-        payload: parsedPayload
-      };
-
-      const res = await fetch(SB_URL + '/rest/v1/promo_banners', {
-        method: 'POST',
-        headers: Object.assign({}, SB_HEADERS, { 'Prefer': 'return=representation' }),
-        body: JSON.stringify(itemJson)
-      });
-      if (!res.ok) { alert("Saqlashda xato: HTTP " + res.status); return; }
-
-      document.getElementById('prTitle').value = '';
-      document.getElementById('prSubtitle').value = '';
-      document.getElementById('prDiscount').value = '';
-      document.getElementById('prImage').value = '';
-      document.getElementById('prFileInput').value = '';
-      document.getElementById('prImgPreview').style.display = 'none';
-      loadSuperPromoList();
-    };
-
-    window.deleteSuperPromoBanner = async function(id) {
-      if (!isPromoUnlocked) return;
-      await fetch(SB_URL + '/rest/v1/promo_banners?id=eq.' + Number(id), {
-        method: 'DELETE',
-        headers: SB_HEADERS
-      });
-      loadSuperPromoList();
-    };
-
-    window.loadSuperPromoList = async function() {
-      const box = document.getElementById('superPromoList');
-      const res = await fetch(SB_URL + '/rest/v1/promo_banners?select=*&order=priority.desc,id.desc', { headers: SB_HEADERS });
-      const rows = await res.json();
-      if (!Array.isArray(rows) || !rows.length) {
-        box.innerHTML = '<div style="font-size:12px;color:#64748b;">Hozircha reklama qo\'shilmagan.</div>';
-        return;
-      }
-      box.innerHTML = rows.map(function(r) {
-        return '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#f8fafc;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
-            '<strong>#' + r.id + ' • ' + String(r.title || '').replace(/</g, '&lt;') + '</strong>' +
-            '<button type="button" onclick="deleteSuperPromoBanner(' + r.id + ')" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">O\'chirish</button>' +
-          '</div>' +
-          '<pre style="font-size:11px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;overflow-x:auto;margin:0;">' +
-            String(JSON.stringify(r, null, 2)).replace(/</g, '&lt;') +
-          '</pre>' +
-        '</div>';
-      }).join('');
-    };
-  })();
-</script>
-<!-- YANGI TOZA MODUL: TEPKI PANEL + OYNALAR + SUPABASE LEDGER -->
-<style>
-  .rs-topbar {
-    position: fixed;
-    top: 10px;
-    right: 18px;
-    z-index: 960;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 6px 10px;
-    box-shadow: 0 4px 14px rgba(15,23,42,0.08);
-    font-family: system-ui, -apple-system, sans-serif;
-  }
-  .rs-store-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding-right: 8px;
-    border-right: 1px solid #e2e8f0;
-  }
-  .rs-select {
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #0f172a;
-    background: #f8fafc;
-    cursor: pointer;
-  }
-  .rs-plus-store {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 0;
-    background: #0f766e;
-    color: #fff;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .rs-bal-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 8px;
-    border-radius: 9px;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-  }
-  .rs-plus-bal {
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    border: 0;
-    background: #16a34a;
-    color: #fff;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .rs-icon-btn {
-    position: relative;
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #334155;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .rs-dot {
-    position: absolute;
-    top: 4px;
-    right: 5px;
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #ef4444;
-  }
-  .rs-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15,23,42,0.5);
-    z-index: 1020;
-  }
-  .rs-center-modal {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: min(460px, 94vw);
-    max-height: 90vh;
-    overflow-y: auto;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    z-index: 1035;
-    padding: 20px;
-    box-shadow: 0 22px 50px rgba(15,23,42,0.22);
-  }
-  .rs-drawer {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(420px, 95vw);
-    background: #fff;
-    z-index: 1035;
-    padding: 20px;
-    overflow-y: auto;
-    box-shadow: -12px 0 36px rgba(15,23,42,0.16);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .rs-popover {
-    position: fixed;
-    top: 56px;
-    right: 18px;
-    width: min(330px, 92vw);
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    z-index: 1035;
-    padding: 14px;
-    box-shadow: 0 16px 36px rgba(15,23,42,0.16);
-  }
-  .rs-field { margin-bottom: 12px; }
-  .rs-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-  .rs-input, .rs-select-full {
-    width: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    padding: 9px 11px;
-    font-size: 13px;
-    background: #fff;
-  }
-  .rs-radio-row { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
-  .rs-primary-btn {
-    width: 100%;
-    border: 0;
-    border-radius: 10px;
-    padding: 11px 14px;
-    background: #0f5132;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .rs-pay-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 9px 12px;
-    margin-bottom: 8px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .rs-menu-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    text-align: left;
-    border: 0;
-    background: transparent;
-    padding: 9px 10px;
-    border-radius: 9px;
-    font-size: 13px;
-    color: #1e293b;
-    cursor: pointer;
-  }
-  .rs-menu-row:hover { background: #f1f5f9; }
-  body.rs-modal-open .rs-topbar,
-  body.rs-modal-open #superPromoLauncher,
-  body.rs-modal-open [id*="Reklama"],
-  body.rs-modal-open [class*="reklama"] {
-    display: none !important;
-  }
-</style>
-
-<div id="rsTopbar" class="rs-topbar">
-  <div class="rs-store-group">
-    <select id="rsStoreSelect" class="rs-select" onchange="rsSwitchStore(this.value)"></select>
-    <button type="button" class="rs-plus-store" title="Yangi biznes qo'shish" onclick="rsOpenBizModal()">+</button>
-  </div>
-
-  <div class="rs-bal-box">
-    <span style="font-size:15px;">👛</span>
-    <div style="line-height:1.15;">
-      <div style="font-size:10px;color:#15803d;font-weight:600;">Xizmat balansi</div>
-      <div id="rsBalanceText" style="font-size:12px;font-weight:800;color:#0f172a;">0 UZS</div>
-    </div>
-    <button type="button" class="rs-plus-bal" title="Hisobni to'ldirish / Shot" onclick="rsOpenTopupDrawer()">+</button>
-  </div>
-
-  <button type="button" class="rs-icon-btn" title="Qo'llab-quvvatlash" onclick="rsTogglePopover('support')">?</button>
-  <button type="button" class="rs-icon-btn" title="Tranzaksiyalar va xabarlar" onclick="rsTogglePopover('notif')">
-    🔔<span id="rsNotifDot" class="rs-dot"></span>
-  </button>
-  <button type="button" class="rs-icon-btn" title="Profil" onclick="rsTogglePopover('profile')">👤</button>
-</div>
-
-<div id="rsBackdrop" class="rs-backdrop hidden" onclick="rsCloseAll()"></div>
-
-<div id="rsBizModal" class="rs-center-modal hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-    <strong style="font-size:17px;">Biznesingiz tafsilotlari</strong>
-    <button type="button" onclick="rsCloseAll()" style="border:0;background:transparent;font-size:18px;cursor:pointer;">✕</button>
-  </div>
-  <div class="rs-field">
-    <label class="rs-label">Kompaniya nomi</label>
-    <input id="rsBizName" type="text" class="rs-input" placeholder="Kompaniya nomini kiriting" />
-  </div>
-  <div class="rs-field">
-    <label class="rs-label">Biznes turi</label>
-    <div class="rs-radio-row">
-      <label><input type="radio" name="rsBizType" value="Restoran" /> Restoran</label>
-      <label><input type="radio" name="rsBizType" value="Onlayn do'kon" checked /> Onlayn do'kon</label>
-    </div>
-  </div>
-  <div class="rs-field">
-    <label class="rs-label">Platformani tanlang</label>
-    <div class="rs-radio-row">
-      <label><input type="radio" name="rsPlatform" value="Telegram" checked /> Telegram</label>
-      <label><input type="radio" name="rsPlatform" value="Veb-sayt" /> Veb-sayt</label>
-    </div>
-  </div>
-  <div class="rs-field">
-    <label class="rs-label">Mamlakat</label>
-    <select id="rsCountry" class="rs-select-full">
-      <option value="O'zbekiston">O'zbekiston</option>
-      <option value="Qozog'iston">Qozog'iston</option>
-      <option value="Qirg'iziston">Qirg'iziston</option>
-      <option value="Boshqa">Boshqa</option>
-    </select>
-  </div>
-  <div class="rs-field">
-    <label class="rs-label">Biznes Toifasi</label>
-    <select id="rsCategory" class="rs-select-full">
-      <option value="">Biznes toifasini tanlang</option>
-      <option value="Kiyim-kechak">Kiyim-kechak</option>
-      <option value="Elektronika">Elektronika</option>
-      <option value="Go'zallik va kosmetika">Go'zallik va kosmetika</option>
-      <option value="Oziq-ovqat">Oziq-ovqat</option>
-      <option value="Boshqa">Boshqa</option>
-    </select>
-  </div>
-  <button type="button" class="rs-primary-btn" onclick="rsSaveBizDetails()">Oldinga</button>
-</div>
-
-<div id="rsTopupDrawer" class="rs-drawer hidden">
-  <div>
-    <div id="rsTopupMainView">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <strong>Hisobni to'ldirish</strong>
-        <button type="button" onclick="rsCloseAll()" style="border:0;background:transparent;font-size:18px;cursor:pointer;">✕</button>
-      </div>
-      <div id="rsDrawerBalance" style="text-align:center;font-size:13px;color:#475569;margin-bottom:14px;"></div>
-      <div class="rs-field">
-        <label class="rs-label">Xizmat hisobini to'ldirish so'rovi</label>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <input id="rsTopupAmount" type="number" class="rs-input" placeholder="Summani kiriting" />
-          <span style="font-size:12px;font-weight:700;color:#64748b;">UZS</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yorliq (Badge)</label>
+          <input id="prBadge" type="text" value="Reklama" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Chegirma / Matn</label>
+          <input id="prDiscount" type="text" placeholder="-15% yoki YANGI" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Navbat (Priority)</label>
+          <input id="prPriority" type="number" value="1" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
         </div>
       </div>
-      <div style="text-align:right;margin-bottom:14px;">
-        <button type="button" onclick="rsShowCardForm(true)" style="border:0;background:transparent;color:#0f766e;font-size:12px;font-weight:700;cursor:pointer;">+ Yangi karta qo'shing</button>
-      </div>
-      <div class="rs-label" style="margin-bottom:8px;">TO'LOV TIZIMLARI</div>
+
       <div>
-        <label class="rs-pay-item"><span><input type="radio" name="rsPaySys" value="Payme" checked /> Payme</span><strong style="color:#0ea5e9;">Payme</strong></label>
-        <label class="rs-pay-item"><span><input type="radio" name="rsPaySys" value="Click" /> Click</span><strong style="color:#2563eb;">CLICK</strong></label>
-        <label class="rs-pay-item"><span><input type="radio" name="rsPaySys" value="Uzum Bank" /> Uzum Bank</span><strong style="color:#7000ff;">uzum</strong></label>
-        <label class="rs-pay-item"><span><input type="radio" name="rsPaySys" value="TezQR" /> TezQR</span><strong style="color:#ea580c;">TezQR</strong></label>
-        <label class="rs-pay-item"><span><input type="radio" name="rsPaySys" value="Bank orqali" /> Bank orqali</span><strong>🏛</strong></label>
+        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Sarlavha *</label>
+        <input id="prTitle" type="text" placeholder="Masalan: Aksiya — ushbu mahsulotga maxsus narx!" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+      </div>
+
+      <div>
+        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Qisqa tavsif</label>
+        <input id="prSubtitle" type="text" placeholder="Aksiya shartlari..." style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">Kompyuterdan rasm tanlash (yoki havola qo'yish)</label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <input id="prFileInput" type="file" accept="image/*" onchange="handlePromoFileSelect(event)" style="font-size:12px;" />
+          <input id="prImage" type="text" placeholder="Rasm avtomatik joylanadi yoki URL kiriting" style="flex:1;min-width:200px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:12px;background:#fff;" />
+        </div>
+        <img id="prImgPreview" src="" alt="" style="display:none;max-height:110px;border-radius:10px;margin-top:8px;border:1px solid #cbd5e1;" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">1-usul: Mahsulotga olib borish</label>
+          <select id="prProductId" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;">
+            <option value="">— Mahsulot tanlanmagan —</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">2-usul: Bot / Tashqi havola</label>
+          <input id="prUrl" type="text" placeholder="https://t.me/bot_username" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yoki Kategoriya</label>
+          <input id="prCategory" type="text" placeholder="masalan: kasmetika" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+        </div>
+      </div>
+
+      <div>
+        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">JSON payload</label>
+        <textarea id="prJsonPayload" rows="2" style="width:100%;font-family:monospace;font-size:12px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;">{"campaign":"global","version":3}</textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="saveSuperPromoBanner()" style="background:#047857;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;">+ Reklama qo'shish</button>
+        <button type="button" onclick="loadSuperPromoList()" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;">Ro'yxatni yangilash</button>
+      </div>
+
+      <div style="border-top:1px solid #e2e8f0;padding-top:10px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Mavjud reklamalar (JSON)</div>
+        <div id="superPromoList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
 
-    <div id="rsCardFormView" class="hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <button type="button" onclick="rsShowCardForm(false)" style="border:0;background:transparent;font-size:13px;font-weight:700;cursor:pointer;">← Orqaga</button>
-        <button type="button" onclick="rsCloseAll()" style="border:0;background:transparent;font-size:18px;cursor:pointer;">✕</button>
+    <!-- 2. 49 TA KOMFORT DIZAYN STUDIYASI (JSON) -->
+    <div id="comfortStudioPanel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="switchSuperMode('promo')" style="background:#7000ff;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">📢 Reklamalar (JSON) ga o'tish</button>
+        <button type="button" onclick="lockSuperPromoPanel()" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Chiqish (Qulflash)</button>
       </div>
-      <div class="rs-field">
-        <label class="rs-label">Karta raqami</label>
-        <input id="rsCardNumber" type="text" class="rs-input" placeholder="8600 •••• •••• ••••" maxlength="19" />
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Do'konni tanlang</label>
+          <select id="cmpStoreSelect" onchange="loadStoreComfortJsonIntoEditor()" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;font-weight:700;"></select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">1. Yo'nalish (7 ta)</label>
+          <select id="cmpCategorySelect" onchange="renderComfortVariantButtons()" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;font-weight:700;">
+            <option value="food">1. Oziq-ovqat / Restoran</option>
+            <option value="fashion">2. Kiyim-kechak / Moda</option>
+            <option value="tech">3. Elektronika / Texnika</option>
+            <option value="cosmetics">4. Kosmetika / Go'zallik</option>
+            <option value="home">5. Uy-ro'zg'or / Mebel</option>
+            <option value="auto_sport">6. Avto / Sport</option>
+            <option value="universal">7. Universal / Barcha tur</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">2. Holat / Pullik obuna</label>
+          <select id="cmpActiveSelect" onchange="syncComfortJsonFromControls()" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;font-weight:700;">
+            <option value="true">✅ YOQILGAN (Pullik faol)</option>
+            <option value="false">⬜ O'CHIRILGAN (Oddiy bepul)</option>
+          </select>
+        </div>
       </div>
-      <div class="rs-field">
-        <label class="rs-label">Yaroqlilik muddati</label>
-        <input id="rsCardExpiry" type="text" class="rs-input" placeholder="MM / YY" maxlength="7" />
+
+      <div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">3. Variantni tanlang (7 ta uslub × 7 yo'nalish = 49 dizayn):</div>
+        <div id="cmpVariantsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;"></div>
       </div>
-      <div class="rs-field">
-        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#334155;cursor:pointer;">
-          <input id="rsCardAgree" type="checkbox" style="margin-top:2px;" />
-          <span>Ommaviy taklif va maxfiylik siyosatiga rozilik bildiraman</span>
-        </label>
+
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:600;">
+        <label><input id="cmpFloatChk" type="checkbox" checked onchange="syncComfortJsonFromControls()" /> Havoda suzish (Float)</label>
+        <label><input id="cmpGlintChk" type="checkbox" checked onchange="syncComfortJsonFromControls()" /> Yaltirab e'tibor tortish (Glint)</label>
       </div>
-      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;font-size:12px;color:#166534;">
-        <strong>HUMO • UZCARD</strong>
+
+      <div>
+        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yaxlit JSON konfiguratsiya (`comfort_config`)</label>
+        <textarea id="cmpJsonEditor" rows="7" style="width:100%;font-family:monospace;font-size:12px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#0f172a;color:#e2e8f0;"></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="saveComfortConfigToStore()" style="background:#047857;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;">💾 Do'konga JSON saqlash</button>
+        <button type="button" onclick="disableComfortConfigForStore()" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;">O'chirish (Oddiy holatga qaytarish)</button>
       </div>
     </div>
   </div>
 
-  <div id="rsTopupFooterNormal" style="display:flex;gap:8px;padding-top:12px;border-top:1px solid #e2e8f0;">
-    <button type="button" onclick="rsCloseAll()" style="flex:1;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;">Bekor qilish</button>
-    <button type="button" class="rs-primary-btn" style="flex:1;" onclick="rsConfirmTopup()">Hozir to'lang</button>
-  </div>
-
-  <div id="rsTopupFooterCard" class="hidden" style="display:flex;gap:8px;padding-top:12px;border-top:1px solid #e2e8f0;">
-    <button type="button" onclick="rsShowCardForm(false)" style="flex:1;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;">Bekor qilish</button>
-    <button type="button" class="rs-primary-btn" style="flex:1;" onclick="rsSaveCard()">Qo'shish</button>
-  </div>
-</div>
-
-<div id="rsPopSupport" class="rs-popover hidden">
-  <div style="font-size:15px;font-weight:700;margin-bottom:10px;">Qo'llab-quvvatlash</div>
-  <div style="padding:8px 6px;font-size:13px;">🎧 +998(78) 113 82 12</div>
-  <a href="https://t.me" target="_blank" style="display:block;padding:8px 6px;font-size:13px;color:#1e293b;text-decoration:none;">✈️ Telegram orqali bog'lanish</a>
-</div>
-
-<div id="rsPopNotif" class="rs-popover hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <strong style="font-size:15px;">Tranzaksiyalar</strong>
-    <button type="button" onclick="rsMarkAllRead()" style="border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">Yangilash</button>
-  </div>
-  <div id="rsNotifList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
-</div>
-
-<div id="rsPopProfile" class="rs-popover hidden">
-  <div style="padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid #f1f5f9;">
-    <div id="rsAdminHandle" style="font-size:14px;font-weight:700;">admin_user</div>
-    <div style="font-size:11px;color:#64748b;">Super-Admin hisobi</div>
-  </div>
-  <button type="button" class="rs-menu-row" onclick="rsEditProfileName()">👤 Profilni tahrirlash</button>
-  <button type="button" class="rs-menu-row" onclick="rsOpenBizModal()">🤖 Platformalar / Do'konlar</button>
-  <button type="button" class="rs-menu-row" onclick="rsOpenTopupDrawer()">💳 Hisob va Shot</button>
-  <div style="border-top:1px solid #f1f5f9;margin-top:6px;padding-top:6px;">
-    <button type="button" class="rs-menu-row" style="color:#dc2626;font-weight:600;" onclick="rsCloseAll()">↪ Yopish</button>
-  </div>
-</div>
-
-<script>
-(function() {
-  const SB_URL = (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://sieiokeqidzwrxxbaqma.supabase.co';
-  const SB_KEY = (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
-  const HEADERS = {
-    'apikey': SB_KEY,
-    'Authorization': 'Bearer ' + SB_KEY,
-    'Content-Type': 'application/json'
-  };
-  const STORE_KEY = 'omborchi_active_store_id';
-  let state = {
-    activeStoreId: localStorage.getItem(STORE_KEY) || 'bekuz',
-    stores: [],
-    ledger: [],
-    serviceBalance: 0,
-    salesBalance: 0,
-    pendingService: 0
-  };
-
-  function fmt(n) {
-    return (Number(n) || 0).toLocaleString() + ' UZS';
-  }
-
-  async function sbGet(path) {
-    const r = await fetch(SB_URL + '/rest/v1/' + path, { headers: HEADERS });
-    if (!r.ok) throw new Error('GET ' + r.status);
-    return await r.json();
-  }
-
-  async function sbPost(table, body) {
-    const r = await fetch(SB_URL + '/rest/v1/' + table, {
-      method: 'POST',
-      headers: Object.assign({}, HEADERS, { 'Prefer': 'return=representation' }),
-      body: JSON.stringify(body)
-    });
-    if (!r.ok) throw new Error('POST ' + r.status + ': ' + await r.text());
-    return await r.json();
-  }
-
-  function calc(rows, storeId) {
-    let service = 0, sales = 0, pendingService = 0;
-    rows.forEach(function(row) {
-      if (row.store_id !== storeId) return;
-      const amt = Number(row.amount) || 0;
-      if (row.status === 'pending' && row.account_type === 'service' && row.entry_type === 'topup') pendingService += amt;
-      if (row.status !== 'paid') return;
-      if (row.account_type === 'service') {
-        if (row.entry_type === 'topup' || row.entry_type === 'transfer_to_service') service += amt;
-        if (row.entry_type === 'spend') service -= amt;
+  <script>
+    const COMFORT_CATALOG_49 = {
+      food: {
+        label: "Oziq-ovqat / Restoran",
+        metrics: ["Ta'm", "Talab", "Tezkor"],
+        variants: {
+          food_1: { name: "Fresh Morning", bg: "linear-gradient(135deg,#1b2e25,#2d4a3e)", glass: "rgba(255,255,255,0.14)", accent: "#4ade80", amp: "4px", dur: "5.5s", glint: "0.22" },
+          food_2: { name: "Warm Bakery", bg: "linear-gradient(135deg,#2c1e16,#4a3222)", glass: "rgba(255,248,235,0.13)", accent: "#fbbf24", amp: "4px", dur: "5.5s", glint: "0.24" },
+          food_3: { name: "Espresso Lounge", bg: "linear-gradient(135deg,#181210,#36251e)", glass: "rgba(245,230,218,0.12)", accent: "#d97706", amp: "7px", dur: "4.8s", glint: "0.26" },
+          food_4: { name: "Street Grill", bg: "linear-gradient(135deg,#271512,#4c1d18)", glass: "rgba(255,237,213,0.12)", accent: "#fb923c", amp: "7px", dur: "4.8s", glint: "0.35" },
+          food_5: { name: "Emerald Organic", bg: "linear-gradient(135deg,#0d261e,#164e3f)", glass: "rgba(236,253,245,0.14)", accent: "#34d399", amp: "7px", dur: "4.8s", glint: "0.38" },
+          food_6: { name: "Royal Feast", bg: "linear-gradient(135deg,#1f1829,#3b264d)", glass: "rgba(250,245,255,0.14)", accent: "#f59e0b", amp: "10px", dur: "4.2s", glint: "0.42" },
+          food_7: { name: "Chef's Legend", bg: "linear-gradient(135deg,#0f1c1a,#26382b)", glass: "rgba(15,23,42,0.58)", accent: "#eab308", amp: "10px", dur: "4.2s", glint: "0.45" }
+        }
+      },
+      fashion: {
+        label: "Kiyim-kechak / Moda",
+        metrics: ["Sifat", "Reyting", "Trend"],
+        variants: {
+          fashion_1: { name: "Minimal Silk", bg: "linear-gradient(135deg,#1f2024,#33363d)", glass: "rgba(255,255,255,0.12)", accent: "#e5e7eb", amp: "4px", dur: "5.5s", glint: "0.22" },
+          fashion_2: { name: "Urban Street", bg: "linear-gradient(135deg,#181b20,#2b323c)", glass: "rgba(241,245,249,0.12)", accent: "#38bdf8", amp: "4px", dur: "5.5s", glint: "0.25" },
+          fashion_3: { name: "Milano Noir", bg: "linear-gradient(135deg,#0f0f12,#232329)", glass: "rgba(255,255,255,0.10)", accent: "#d4af37", amp: "7px", dur: "4.8s", glint: "0.28" },
+          fashion_4: { name: "Champagne Gold", bg: "linear-gradient(135deg,#241f18,#423728)", glass: "rgba(254,249,195,0.12)", accent: "#facc15", amp: "7px", dur: "4.8s", glint: "0.36" },
+          fashion_5: { name: "Velvet Runway", bg: "linear-gradient(135deg,#24121d,#451a34)", glass: "rgba(253,242,248,0.12)", accent: "#f472b6", amp: "7px", dur: "4.8s", glint: "0.40" },
+          fashion_6: { name: "Haute Couture", bg: "linear-gradient(135deg,#141824,#273047)", glass: "rgba(15,23,42,0.55)", accent: "#eab308", amp: "10px", dur: "4.2s", glint: "0.42" },
+          fashion_7: { name: "Imperial Vogue", bg: "linear-gradient(135deg,#0c0d10,#292216)", glass: "rgba(12,13,16,0.62)", accent: "#fbbf24", amp: "10px", dur: "4.2s", glint: "0.46" }
+        }
+      },
+      tech: {
+        label: "Elektronika / Texnika",
+        metrics: ["Quvvat", "Reyting", "Talab"],
+        variants: {
+          tech_1: { name: "Clean Silicon", bg: "linear-gradient(135deg,#16202a,#263645)", glass: "rgba(224,242,254,0.11)", accent: "#7dd3fc", amp: "4px", dur: "5.5s", glint: "0.22" },
+          tech_2: { name: "Arctic Steel", bg: "linear-gradient(135deg,#1b2631,#34495e)", glass: "rgba(241,245,249,0.13)", accent: "#93c5fd", amp: "4px", dur: "5.5s", glint: "0.26" },
+          tech_3: { name: "Deep Navy HUD", bg: "linear-gradient(135deg,#0b132b,#1c2541)", glass: "rgba(15,23,42,0.58)", accent: "#38bdf8", amp: "7px", dur: "4.8s", glint: "0.35" },
+          tech_4: { name: "Neon Cyber", bg: "linear-gradient(135deg,#090d16,#16213e)", glass: "rgba(10,15,30,0.62)", accent: "#22d3ee", amp: "7px", dur: "4.8s", glint: "0.40" },
+          tech_5: { name: "Quantum Matrix", bg: "linear-gradient(135deg,#071a1e,#0f343d)", glass: "rgba(6,24,30,0.60)", accent: "#2dd4bf", amp: "10px", dur: "4.2s", glint: "0.42" },
+          tech_6: { name: "Titanium Pro", bg: "linear-gradient(135deg,#111827,#1f2937)", glass: "rgba(17,24,39,0.64)", accent: "#60a5fa", amp: "10px", dur: "4.2s", glint: "0.44" },
+          tech_7: { name: "Warship Telemetry", bg: "linear-gradient(135deg,#14212e,#2c3e50)", glass: "rgba(15,23,42,0.64)", accent: "#facc15", amp: "10px", dur: "4.2s", glint: "0.48" }
+        }
+      },
+      cosmetics: {
+        label: "Kosmetika / Go'zallik",
+        metrics: ["Effekt", "Reyting", "Qiziqish"],
+        variants: {
+          cosmetics_1: { name: "Pearl Dew", bg: "linear-gradient(135deg,#2a212b,#433545)", glass: "rgba(255,255,255,0.15)", accent: "#f5d0fe", amp: "4px", dur: "5.5s", glint: "0.22" },
+          cosmetics_2: { name: "Rose Quartz", bg: "linear-gradient(135deg,#2e1a24,#4f2c3d)", glass: "rgba(255,241,242,0.14)", accent: "#fda4af", amp: "4px", dur: "5.5s", glint: "0.25" },
+          cosmetics_3: { name: "Lavender Mist", bg: "linear-gradient(135deg,#211a33,#392d59)", glass: "rgba(245,243,255,0.14)", accent: "#c4b5fd", amp: "7px", dur: "4.8s", glint: "0.28" },
+          cosmetics_4: { name: "Velvet Plum", bg: "linear-gradient(135deg,#261229,#471f4d)", glass: "rgba(30,15,35,0.55)", accent: "#e879f9", amp: "7px", dur: "4.8s", glint: "0.36" },
+          cosmetics_5: { name: "Aura Lumiere", bg: "linear-gradient(135deg,#1d162b,#362852)", glass: "rgba(255,255,255,0.14)", accent: "#fde047", amp: "10px", dur: "4.2s", glint: "0.40" },
+          cosmetics_6: { name: "Diamond Elixir", bg: "linear-gradient(135deg,#161b29,#2b3552)", glass: "rgba(248,250,252,0.15)", accent: "#67e8f9", amp: "10px", dur: "4.2s", glint: "0.44" },
+          cosmetics_7: { name: "Goddess Glow", bg: "linear-gradient(135deg,#241526,#3d2336)", glass: "rgba(20,12,24,0.60)", accent: "#fbbf24", amp: "10px", dur: "4.2s", glint: "0.46" }
+        }
+      },
+      home: {
+        label: "Uy-ro'zg'or / Mebel",
+        metrics: ["Qulay", "Reyting", "Talab"],
+        variants: {
+          home_1: { name: "Nordic Oak", bg: "linear-gradient(135deg,#26221e,#3d362f)", glass: "rgba(255,251,235,0.12)", accent: "#fde68a", amp: "4px", dur: "5.5s", glint: "0.22" },
+          home_2: { name: "Warm Linen", bg: "linear-gradient(135deg,#292524,#44403c)", glass: "rgba(250,250,249,0.13)", accent: "#e7e5e4", amp: "4px", dur: "5.5s", glint: "0.24" },
+          home_3: { name: "Terracotta Sun", bg: "linear-gradient(135deg,#2b1b15,#4d2e22)", glass: "rgba(255,247,237,0.12)", accent: "#fdba74", amp: "7px", dur: "4.8s", glint: "0.28" },
+          home_4: { name: "Smoked Walnut", bg: "linear-gradient(135deg,#1c1714,#332922)", glass: "rgba(24,20,18,0.58)", accent: "#d97706", amp: "7px", dur: "4.8s", glint: "0.35" },
+          home_5: { name: "Bronze Loft", bg: "linear-gradient(135deg,#1e1d1b,#36332e)", glass: "rgba(28,26,23,0.60)", accent: "#f59e0b", amp: "7px", dur: "4.8s", glint: "0.38" },
+          home_6: { name: "Marble Palace", bg: "linear-gradient(135deg,#1b2024,#303940)", glass: "rgba(248,250,252,0.15)", accent: "#38bdf8", amp: "10px", dur: "4.2s", glint: "0.42" },
+          home_7: { name: "Grand Interior", bg: "linear-gradient(135deg,#171614,#2e2a23)", glass: "rgba(20,19,16,0.62)", accent: "#eab308", amp: "10px", dur: "4.2s", glint: "0.45" }
+        }
+      },
+      auto_sport: {
+        label: "Avto / Sport",
+        metrics: ["Kuch", "Reyting", "Talab"],
+        variants: {
+          auto_1: { name: "Track Asphalt", bg: "linear-gradient(135deg,#18181b,#27272a)", glass: "rgba(244,244,245,0.11)", accent: "#a1a1aa", amp: "4px", dur: "5.5s", glint: "0.22" },
+          auto_2: { name: "Cobalt Sprint", bg: "linear-gradient(135deg,#101d36,#1d3566)", glass: "rgba(239,246,255,0.12)", accent: "#60a5fa", amp: "4px", dur: "5.5s", glint: "0.26" },
+          auto_3: { name: "Carbon Fiber", bg: "linear-gradient(135deg,#111214,#22252a)", glass: "rgba(15,17,20,0.62)", accent: "#34d399", amp: "7px", dur: "4.8s", glint: "0.36" },
+          auto_4: { name: "Blaze Orange", bg: "linear-gradient(135deg,#26140b,#4d2511)", glass: "rgba(28,16,10,0.60)", accent: "#fb923c", amp: "7px", dur: "4.8s", glint: "0.38" },
+          auto_5: { name: "Nitro Red", bg: "linear-gradient(135deg,#260d11,#4c141d)", glass: "rgba(30,10,14,0.62)", accent: "#f87171", amp: "10px", dur: "4.2s", glint: "0.42" },
+          auto_6: { name: "Titanium Drift", bg: "linear-gradient(135deg,#141b24,#253345)", glass: "rgba(18,24,33,0.64)", accent: "#22d3ee", amp: "10px", dur: "4.2s", glint: "0.44" },
+          auto_7: { name: "Turbo Apex", bg: "linear-gradient(135deg,#0f1115,#291d12)", glass: "rgba(15,17,21,0.66)", accent: "#facc15", amp: "10px", dur: "4.2s", glint: "0.48" }
+        }
+      },
+      universal: {
+        label: "Universal / Barcha tur",
+        metrics: ["Sifat", "Reyting", "Talab"],
+        variants: {
+          univ_1: { name: "Frost Glass", bg: "linear-gradient(135deg,#1e293b,#334155)", glass: "rgba(255,255,255,0.13)", accent: "#e2e8f0", amp: "4px", dur: "5.5s", glint: "0.22" },
+          univ_2: { name: "Slate Harbor", bg: "linear-gradient(135deg,#1a2634,#2e4053)", glass: "rgba(15,23,42,0.56)", accent: "#7dd3fc", amp: "4px", dur: "5.5s", glint: "0.26" },
+          univ_3: { name: "Emerald Vault", bg: "linear-gradient(135deg,#0c241d,#174739)", glass: "rgba(10,30,24,0.58)", accent: "#34d399", amp: "7px", dur: "4.8s", glint: "0.35" },
+          univ_4: { name: "Sapphire HUD", bg: "linear-gradient(135deg,#0f1b33,#1e3766)", glass: "rgba(12,22,44,0.60)", accent: "#60a5fa", amp: "7px", dur: "4.8s", glint: "0.38" },
+          univ_5: { name: "Amethyst Crown", bg: "linear-gradient(135deg,#1f1333,#3a2261)", glass: "rgba(24,14,40,0.60)", accent: "#c084fc", amp: "10px", dur: "4.2s", glint: "0.42" },
+          univ_6: { name: "Solar Obsidian", bg: "linear-gradient(135deg,#141414,#2b2619)", glass: "rgba(18,18,18,0.64)", accent: "#fbbf24", amp: "10px", dur: "4.2s", glint: "0.45" },
+          univ_7: { name: "Legendary Sovereign", bg: "linear-gradient(135deg,#0d1b22,#1e353d)", glass: "rgba(13,27,34,0.64)", accent: "#eab308", amp: "10px", dur: "4.2s", glint: "0.48" }
+        }
       }
-      if (row.account_type === 'sales') {
-        if (row.entry_type === 'sale') sales += amt;
-        if (row.entry_type === 'withdraw' || row.entry_type === 'transfer_to_service') sales -= amt;
+    };
+
+    (function() {
+      const SUPER_LOGIN = 'admin';
+      const SUPER_PASS = '7777';
+      const SB_URL = (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://sieiokeqidzwrxxbaqma.supabase.co';
+      const SB_KEY = (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
+      const SB_HEADERS = {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json'
+      };
+
+      let isPromoUnlocked = false;
+      let targetSuperMode = 'promo';
+      let selectedVariantId = 'tech_7';
+
+      function openGateFor(mode) {
+        targetSuperMode = mode;
+        isPromoUnlocked = false;
+        document.body.classList.add('rs-modal-open');
+        document.getElementById('superModalTitle').textContent = mode === 'comfort'
+          ? '49 ta Komfort Dizayn Studiyasi (JSON)'
+          : 'Markaziy Reklama Boshqaruvi';
+        document.getElementById('promoLoginInput').value = '';
+        document.getElementById('promoPinInput').value = '';
+        document.getElementById('superPromoBackdrop').classList.remove('hidden');
+        document.getElementById('superPromoModal').classList.remove('hidden');
+        document.getElementById('promoPinBox').classList.remove('hidden');
+        document.getElementById('promoAdminPanel').classList.add('hidden');
+        document.getElementById('comfortStudioPanel').classList.add('hidden');
       }
-    });
-    return { serviceBalance: Math.max(0, service), salesBalance: Math.max(0, sales), pendingService: pendingService };
-  }
 
-  async function syncAll() {
-    try {
-      const [stores, ledger] = await Promise.all([
-        sbGet('stores?select=*&order=created_at.asc'),
-        sbGet('store_ledger?select=*&order=created_at.desc&limit=200')
-      ]);
-      state.stores = Array.isArray(stores) && stores.length ? stores : [{ id: 'bekuz', name: 'Bekuz' }, { id: 'omborchi', name: 'Omborchi' }];
-      if (!state.stores.some(function(s) { return s.id === state.activeStoreId; })) {
-        state.activeStoreId = state.stores[0].id;
-        localStorage.setItem(STORE_KEY, state.activeStoreId);
+      window.openSuperPromoGate = function() { openGateFor('promo'); };
+      window.openSuperComfortGate = function() { openGateFor('comfort'); };
+
+      window.switchSuperMode = function(mode) {
+        if (!isPromoUnlocked) { openGateFor(mode); return; }
+        targetSuperMode = mode;
+        document.getElementById('superModalTitle').textContent = mode === 'comfort'
+          ? '49 ta Komfort Dizayn Studiyasi (JSON)'
+          : 'Markaziy Reklama Boshqaruvi';
+        document.getElementById('promoAdminPanel').classList.toggle('hidden', mode !== 'promo');
+        document.getElementById('comfortStudioPanel').classList.toggle('hidden', mode !== 'comfort');
+        if (mode === 'promo') {
+          populatePromoProductsDropdown();
+          loadSuperPromoList();
+        } else {
+          populateComfortStoresDropdown();
+        }
+      };
+
+      window.lockSuperPromoPanel = function() {
+        isPromoUnlocked = false;
+        document.getElementById('promoLoginInput').value = '';
+        document.getElementById('promoPinInput').value = '';
+        document.getElementById('promoPinBox').classList.remove('hidden');
+        document.getElementById('promoAdminPanel').classList.add('hidden');
+        document.getElementById('comfortStudioPanel').classList.add('hidden');
+      };
+
+      window.closeSuperPromoModal = function() {
+        isPromoUnlocked = false;
+        document.getElementById('superPromoModal').classList.add('hidden');
+        document.getElementById('superPromoBackdrop').classList.add('hidden');
+        document.getElementById('promoPinBox').classList.remove('hidden');
+        document.getElementById('promoAdminPanel').classList.add('hidden');
+        document.getElementById('comfortStudioPanel').classList.add('hidden');
+        if (typeof anyDrawerOpen !== 'function' || !anyDrawerOpen()) {
+          document.body.classList.remove('rs-modal-open');
+        }
+      };
+
+      window.verifyPromoPin = function() {
+        const login = (document.getElementById('promoLoginInput').value || '').trim();
+        const pass = (document.getElementById('promoPinInput').value || '').trim();
+        if (login !== SUPER_LOGIN || pass !== SUPER_PASS) {
+          alert("Login yoki parol noto'g'ri!");
+          return;
+        }
+        isPromoUnlocked = true;
+        document.getElementById('promoPinBox').classList.add('hidden');
+        window.switchSuperMode(targetSuperMode);
+      };
+
+      async function populateComfortStoresDropdown() {
+        const sel = document.getElementById('cmpStoreSelect');
+        const activeId = localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+        try {
+          const res = await fetch(SB_URL + '/rest/v1/stores?select=id,name,comfort_config&order=created_at.asc', { headers: SB_HEADERS });
+          const rows = await res.json();
+          const list = Array.isArray(rows) && rows.length ? rows : [{ id: activeId, name: activeId, comfort_config: null }];
+          sel.innerHTML = list.map(function(s) {
+            return '<option value="' + String(s.id).replace(/"/g, '&quot;') + '"' + (s.id === activeId ? ' selected' : '') + '>' + String(s.name || s.id).replace(/</g, '&lt;') + ' (' + s.id + ')</option>';
+          }).join('');
+        } catch (e) {
+          sel.innerHTML = '<option value="' + activeId + '">' + activeId + '</option>';
+        }
+        await loadStoreComfortJsonIntoEditor();
       }
-      state.ledger = Array.isArray(ledger) ? ledger : [];
-      const b = calc(state.ledger, state.activeStoreId);
-      state.serviceBalance = b.serviceBalance;
-      state.salesBalance = b.salesBalance;
-      state.pendingService = b.pendingService;
-    } catch (e) {
-      console.warn(e.message);
+
+      window.loadStoreComfortJsonIntoEditor = async function() {
+        const storeId = document.getElementById('cmpStoreSelect').value;
+        try {
+          const res = await fetch(SB_URL + '/rest/v1/stores?id=eq.' + encodeURIComponent(storeId) + '&select=id,comfort_config', { headers: SB_HEADERS });
+          const rows = await res.json();
+          const cfg = (Array.isArray(rows) && rows[0] && rows[0].comfort_config) ? rows[0].comfort_config : {
+            is_active: false,
+            category_key: "tech",
+            variant_id: "tech_7",
+            float_enabled: true,
+            glint_enabled: true,
+            expires_at: null
+          };
+          document.getElementById('cmpCategorySelect').value = COMFORT_CATALOG_49[cfg.category_key] ? cfg.category_key : 'tech';
+          document.getElementById('cmpActiveSelect').value = cfg.is_active ? 'true' : 'false';
+          document.getElementById('cmpFloatChk').checked = cfg.float_enabled !== false;
+          document.getElementById('cmpGlintChk').checked = cfg.glint_enabled !== false;
+          const catObj = COMFORT_CATALOG_49[document.getElementById('cmpCategorySelect').value];
+          selectedVariantId = (cfg.variant_id && catObj.variants[cfg.variant_id]) ? cfg.variant_id : Object.keys(catObj.variants)[6];
+          renderComfortVariantButtons();
+          document.getElementById('cmpJsonEditor').value = JSON.stringify(cfg, null, 2);
+        } catch (e) {
+          syncComfortJsonFromControls();
+        }
+      };
+
+      window.renderComfortVariantButtons = function() {
+        const catKey = document.getElementById('cmpCategorySelect').value;
+        const catObj = COMFORT_CATALOG_49[catKey] || COMFORT_CATALOG_49.tech;
+        const keys = Object.keys(catObj.variants);
+        if (!catObj.variants[selectedVariantId]) selectedVariantId = keys[0];
+
+        document.getElementById('cmpVariantsGrid').innerHTML = keys.map(function(k, idx) {
+          const v = catObj.variants[k];
+          const isSel = k === selectedVariantId;
+          return '<button type="button" onclick="selectComfortVariant(\'' + k + '\')" style="text-align:left;padding:8px 10px;border-radius:10px;border:2px solid ' + (isSel ? '#047857' : '#e2e8f0') + ';background:' + (isSel ? '#ecfdf5' : '#fff') + ';cursor:pointer;font-size:12px;">' +
+            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;"><span style="width:10px;height:10px;border-radius:50%;background:' + v.accent + ';display:inline-block;border:1px solid #0f172a;"></span><strong>' + (idx + 1) + '. ' + v.name + '</strong></div>' +
+            '<span style="font-size:10px;color:#64748b;">' + k + '</span>' +
+          '</button>';
+        }).join('');
+        syncComfortJsonFromControls();
+      };
+
+      window.selectComfortVariant = function(vId) {
+        selectedVariantId = vId;
+        renderComfortVariantButtons();
+      };
+
+      window.syncComfortJsonFromControls = function() {
+        const catKey = document.getElementById('cmpCategorySelect').value;
+        const isActive = document.getElementById('cmpActiveSelect').value === 'true';
+        const floatEnabled = document.getElementById('cmpFloatChk').checked;
+        const glintEnabled = document.getElementById('cmpGlintChk').checked;
+        const cfgObj = {
+          is_active: isActive,
+          category_key: catKey,
+          variant_id: selectedVariantId,
+          float_enabled: floatEnabled,
+          glint_enabled: glintEnabled,
+          expires_at: null
+        };
+        document.getElementById('cmpJsonEditor').value = JSON.stringify(cfgObj, null, 2);
+      };
+
+      window.saveComfortConfigToStore = async function() {
+        if (!isPromoUnlocked) { alert("Avval login va parol bilan kiring!"); return; }
+        const storeId = document.getElementById('cmpStoreSelect').value;
+        let parsedCfg;
+        try {
+          parsedCfg = JSON.parse(document.getElementById('cmpJsonEditor').value);
+        } catch (e) {
+          alert("JSON formatida xato bor: " + e.message);
+          return;
+        }
+        const res = await fetch(SB_URL + '/rest/v1/stores?id=eq.' + encodeURIComponent(storeId), {
+          method: 'PATCH',
+          headers: Object.assign({}, SB_HEADERS, { 'Prefer': 'return=representation' }),
+          body: JSON.stringify({ comfort_config: parsedCfg })
+        });
+        if (!res.ok) {
+          alert("Saqlashda xato (stores jadvalida comfort_config JSONB ustuni bo'lishi kerak): HTTP " + res.status);
+          return;
+        }
+        alert("Do'kon (" + storeId + ") uchun 49-dizayn JSON saqlandi!");
+      };
+
+      window.disableComfortConfigForStore = async function() {
+        document.getElementById('cmpActiveSelect').value = 'false';
+        syncComfortJsonFromControls();
+        await window.saveComfortConfigToStore();
+      };
+
+      async function populatePromoProductsDropdown() {
+        const sel = document.getElementById('prProductId');
+        sel.innerHTML = '<option value="">— Mahsulot tanlanmagan —</option>';
+        try {
+          const res = await fetch(SB_URL + '/rest/v1/products?select=id,name_uz,name_ru,name,price&order=id.desc', { headers: SB_HEADERS });
+          const list = await res.json();
+          if (Array.isArray(list)) {
+            list.forEach(function(p) {
+              const label = (p.name_uz || p.name_ru || p.name || ('Mahsulot #' + p.id)) + ' — ' + (Number(p.price) || 0).toLocaleString() + ' UZS';
+              const opt = document.createElement('option');
+              opt.value = String(p.id);
+              opt.textContent = label;
+              sel.appendChild(opt);
+            });
+          }
+        } catch (e) {}
+      }
+
+      window.handlePromoFileSelect = function(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const maxW = 720;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            document.getElementById('prImage').value = dataUrl;
+            const prev = document.getElementById('prImgPreview');
+            prev.src = dataUrl;
+            prev.style.display = 'block';
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      window.saveSuperPromoBanner = async function() {
+        if (!isPromoUnlocked) { alert("Avval login va parol bilan kiring!"); return; }
+        const title = (document.getElementById('prTitle').value || '').trim();
+        if (!title) { alert("Reklama sarlavhasini kiriting!"); return; }
+
+        let parsedPayload = {};
+        const rawJson = (document.getElementById('prJsonPayload').value || '').trim();
+        if (rawJson) {
+          try { parsedPayload = JSON.parse(rawJson); }
+          catch (e) { alert("JSON formatida xato bor: " + e.message); return; }
+        }
+
+        const prodIdVal = (document.getElementById('prProductId').value || '').trim();
+        if (prodIdVal) parsedPayload.product_id = Number(prodIdVal);
+
+        const itemJson = {
+          badge: (document.getElementById('prBadge').value || 'Reklama').trim(),
+          title: title,
+          subtitle: (document.getElementById('prSubtitle').value || '').trim(),
+          discount_text: (document.getElementById('prDiscount').value || '').trim(),
+          image_url: (document.getElementById('prImage').value || '').trim(),
+          target_category: (document.getElementById('prCategory').value || '').trim(),
+          target_url: (document.getElementById('prUrl').value || '').trim(),
+          priority: Number(document.getElementById('prPriority').value) || 1,
+          is_active: true,
+          payload: parsedPayload
+        };
+
+        const res = await fetch(SB_URL + '/rest/v1/promo_banners', {
+          method: 'POST',
+          headers: Object.assign({}, SB_HEADERS, { 'Prefer': 'return=representation' }),
+          body: JSON.stringify(itemJson)
+        });
+        if (!res.ok) { alert("Saqlashda xato: HTTP " + res.status); return; }
+
+        document.getElementById('prTitle').value = '';
+        document.getElementById('prSubtitle').value = '';
+        document.getElementById('prDiscount').value = '';
+        document.getElementById('prImage').value = '';
+        document.getElementById('prFileInput').value = '';
+        document.getElementById('prImgPreview').style.display = 'none';
+        loadSuperPromoList();
+      };
+
+      window.deleteSuperPromoBanner = async function(id) {
+        if (!isPromoUnlocked) return;
+        await fetch(SB_URL + '/rest/v1/promo_banners?id=eq.' + Number(id), {
+          method: 'DELETE',
+          headers: SB_HEADERS
+        });
+        loadSuperPromoList();
+      };
+
+      window.loadSuperPromoList = async function() {
+        const box = document.getElementById('superPromoList');
+        const res = await fetch(SB_URL + '/rest/v1/promo_banners?select=*&order=priority.desc,id.desc', { headers: SB_HEADERS });
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length) {
+          box.innerHTML = '<div style="font-size:12px;color:#64748b;">Hozircha reklama qo\'shilmagan.</div>';
+          return;
+        }
+        box.innerHTML = rows.map(function(r) {
+          return '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#f8fafc;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+              '<strong>#' + r.id + ' • ' + String(r.title || '').replace(/</g, '&lt;') + '</strong>' +
+              '<button type="button" onclick="deleteSuperPromoBanner(' + r.id + ')" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">O\'chirish</button>' +
+            '</div>' +
+            '<pre style="font-size:11px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;overflow-x:auto;margin:0;">' +
+              String(JSON.stringify(r, null, 2)).replace(/</g, '&lt;') +
+            '</pre>' +
+          '</div>';
+        }).join('');
+      };
+    })();
+  </script>
+
+  <!-- YANGI TOZA MODUL: TEPKI PANEL + OYNALAR + SUPABASE LEDGER -->
+  <style>
+    .rs-topbar {
+      position: fixed;
+      top: 10px;
+      right: 18px;
+      z-index: 960;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px 10px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.08);
+      font-family: system-ui, -apple-system, sans-serif;
     }
-    render();
-  }
-
-  function render() {
-    const sel = document.getElementById('rsStoreSelect');
-    if (sel) {
-      sel.innerHTML = state.stores.map(function(s) {
-        return '<option value="' + String(s.id).replace(/"/g, '&quot;') + '"' + (s.id === state.activeStoreId ? ' selected' : '') + '>' + String(s.name).replace(/</g, '&lt;') + '</option>';
-      }).join('');
+    .rs-store-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 8px;
+      border-right: 1px solid #e2e8f0;
     }
-    const bal = document.getElementById('rsBalanceText');
-    if (bal) bal.textContent = fmt(state.serviceBalance);
-
-    const db = document.getElementById('rsDrawerBalance');
-    if (db) {
-      db.innerHTML =
-        'Xizmat hisobi: <strong>' + fmt(state.serviceBalance) + '</strong> • ' +
-        'Do\'kon shoti: <strong style="color:#0f766e;">' + fmt(state.salesBalance) + '</strong>' +
-        (state.pendingService > 0 ? '<div style="font-size:11px;color:#b45309;margin-top:4px;">Kutilayotgan to\'lov: ' + fmt(state.pendingService) + '</div>' : '') +
-        '<div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">' +
-          '<button type="button" onclick="rsMoveSalesToService()" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Shotdan xizmatga</button>' +
-          '<button type="button" onclick="rsWithdrawSalesToCard()" style="border:0;background:#0f766e;color:#fff;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;">Kartaga yechish</button>' +
-        '</div>';
+    .rs-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f8fafc;
+      cursor: pointer;
     }
-
-    const nl = document.getElementById('rsNotifList');
-    if (nl) {
-      const rows = state.ledger.filter(function(r) { return r.store_id === state.activeStoreId; }).slice(0, 12);
-      nl.innerHTML = rows.length ? rows.map(function(r) {
-        const stLabel = r.status === 'paid' ? '✅ Tasdiqlangan' : (r.status === 'pending' ? '⏳ Kutilmoqda' : '❌ Rad');
-        return '<div style="padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">' +
-          '<div style="font-size:12px;font-weight:700;">' + String(r.entry_type).toUpperCase() + ' • ' + fmt(r.amount) + '</div>' +
-          '<div style="font-size:11px;color:#475569;">' + stLabel + (r.provider ? ' • ' + r.provider : '') + '</div>' +
-        '</div>';
-      }).join('') : '<div style="font-size:12px;color:#64748b;">Tranzaksiyalar yo\'q.</div>';
+    .rs-plus-store {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 0;
+      background: #0f766e;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
     }
-  }
-
-  window.rsSwitchStore = async function(id) {
-    state.activeStoreId = id;
-    localStorage.setItem(STORE_KEY, id);
-    await syncAll();
-  };
-
-  window.rsOpenBizModal = function() {
-    rsCloseAll();
-    document.body.classList.add('rs-modal-open');
-    document.getElementById('rsBackdrop').classList.remove('hidden');
-    document.getElementById('rsBizModal').classList.remove('hidden');
-  };
-
-  window.rsSaveBizDetails = async function() {
-    const name = (document.getElementById('rsBizName').value || '').trim();
-    if (!name) { alert('Kompaniya nomini kiriting!'); return; }
-    const bizType = (document.querySelector('input[name="rsBizType"]:checked') || {}).value || "Onlayn do'kon";
-    const platform = (document.querySelector('input[name="rsPlatform"]:checked') || {}).value || 'Telegram';
-    const country = document.getElementById('rsCountry').value;
-    const category = document.getElementById('rsCategory').value || 'Umumiy';
-    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
-    try {
-      await sbPost('stores', { id: id, name: name, business_type: bizType, platform: platform, country: country, category: category });
-      state.activeStoreId = id;
-      localStorage.setItem(STORE_KEY, id);
-      document.getElementById('rsBizName').value = '';
-      await syncAll();
-      rsCloseAll();
-    } catch (e) {
-      alert("Xato: " + e.message);
+    .rs-bal-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
     }
-  };
-
-  window.rsOpenTopupDrawer = function() {
-    rsCloseAll();
-    rsShowCardForm(false);
-    document.body.classList.add('rs-modal-open');
-    document.getElementById('rsBackdrop').classList.remove('hidden');
-    document.getElementById('rsTopupDrawer').classList.remove('hidden');
-  };
-
-  window.rsShowCardForm = function(show) {
-    document.getElementById('rsTopupMainView').classList.toggle('hidden', show);
-    document.getElementById('rsTopupFooterNormal').classList.toggle('hidden', show);
-    document.getElementById('rsCardFormView').classList.toggle('hidden', !show);
-    document.getElementById('rsTopupFooterCard').classList.toggle('hidden', !show);
-  };
-
-  window.rsSaveCard = function() {
-    alert("Karta ma'lumotlari xavfsizlik uchun brauzerda ochiq saqlanmaydi. To'lov tasdiqlangan to'lov tizimi/webhook orqali o'tadi.");
-    rsShowCardForm(false);
-  };
-
-  window.rsConfirmTopup = async function() {
-    const amt = Number(document.getElementById('rsTopupAmount').value || 0);
-    if (!amt || amt < 1000) { alert("Kamida 1 000 UZS kiriting!"); return; }
-    const method = (document.querySelector('input[name="rsPaySys"]:checked') || {}).value || 'Click';
-    const refId = 'SRV-' + state.activeStoreId + '-' + Date.now();
-    try {
-      await sbPost('store_ledger', {
-        store_id: state.activeStoreId,
-        account_type: 'service',
-        entry_type: 'topup',
-        amount: amt,
-        status: 'pending',
-        provider: method,
-        reference_id: refId,
-        note: "Xizmat balansini to'ldirish so'rovi"
-      });
-      document.getElementById('rsTopupAmount').value = '';
-      await syncAll();
-      alert("So'rov yaratildi (" + refId + "). To'lov tasdiqlangach (paid) hisobga tushadi.");
-      rsCloseAll();
-    } catch (e) {
-      alert("Xato: " + e.message);
+    .rs-plus-bal {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 0;
+      background: #16a34a;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
     }
-  };
-
-  window.rsMoveSalesToService = async function() {
-    const maxAmt = Number(state.salesBalance) || 0;
-    if (maxAmt <= 0) { alert("Do'kon shotida mablag' yo'q!"); return; }
-    const amt = Number(prompt("Xizmat balansiga o'tkaziladigan summa:", String(maxAmt)) || 0);
-    if (!amt || amt <= 0 || amt > maxAmt) { alert("Noto'g'ri summa!"); return; }
-    const refId = 'TRF-' + state.activeStoreId + '-' + Date.now();
-    try {
-      await sbPost('store_ledger', [
-        { store_id: state.activeStoreId, account_type: 'sales', entry_type: 'transfer_to_service', amount: amt, status: 'paid', provider: 'internal', reference_id: refId + '-OUT' },
-        { store_id: state.activeStoreId, account_type: 'service', entry_type: 'transfer_to_service', amount: amt, status: 'paid', provider: 'internal', reference_id: refId + '-IN' }
-      ]);
-      await syncAll();
-    } catch (e) {
-      alert("Xato: " + e.message);
+    .rs-icon-btn {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
-  };
-
-  window.rsWithdrawSalesToCard = async function() {
-    const maxAmt = Number(state.salesBalance) || 0;
-    if (maxAmt <= 0) { alert("Do'kon shotida mablag' yo'q!"); return; }
-    const cardMasked = (prompt("Karta raqami:", "") || '').trim();
-    if (cardMasked.length < 4) { alert("Karta raqamini kiriting!"); return; }
-    const amt = Number(prompt("Yechib olinadigan summa:", String(maxAmt)) || 0);
-    if (!amt || amt <= 0 || amt > maxAmt) { alert("Noto'g'ri summa!"); return; }
-    const refId = 'WDR-' + state.activeStoreId + '-' + Date.now();
-    try {
-      await sbPost('payout_requests', { store_id: state.activeStoreId, amount: amt, card_masked: cardMasked, status: 'pending' });
-      await sbPost('store_ledger', { store_id: state.activeStoreId, account_type: 'sales', entry_type: 'withdraw', amount: amt, status: 'paid', provider: 'card_payout', reference_id: refId });
-      await syncAll();
-      alert("Ariza ro'yxatga olindi.");
-    } catch (e) {
-      alert("Xato: " + e.message);
+    .rs-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ef4444;
     }
-  };
-
-  window.rsTogglePopover = function(which) {
-    const map = { support: 'rsPopSupport', notif: 'rsPopNotif', profile: 'rsPopProfile' };
-    const id = map[which];
-    const wasOpen = !document.getElementById(id).classList.contains('hidden');
-    rsCloseAll();
-    if (!wasOpen) {
-      document.body.classList.add('rs-modal-open');
-      document.getElementById('rsBackdrop').classList.remove('hidden');
-      document.getElementById(id).classList.remove('hidden');
+    .rs-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.5);
+      z-index: 1020;
     }
-  };
-
-  window.rsMarkAllRead = async function() { await syncAll(); };
-
-  window.rsEditProfileName = function() {
-    const el = document.getElementById('rsAdminHandle');
-    const n = prompt("Admin nomini kiriting:", el ? el.textContent : 'admin_user');
-    if (n && n.trim() && el) el.textContent = n.trim();
-  };
-
-  window.rsCloseAll = function() {
-    ['rsBizModal', 'rsTopupDrawer', 'rsPopSupport', 'rsPopNotif', 'rsPopProfile'].forEach(function(id) {
-      document.getElementById(id).classList.add('hidden');
-    });
-    document.getElementById('rsBackdrop').classList.add('hidden');
-    if (typeof anyDrawerOpen !== 'function' || !anyDrawerOpen()) {
-      document.body.classList.remove('rs-modal-open');
+    .rs-center-modal {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(460px, 94vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      z-index: 1035;
+      padding: 20px;
+      box-shadow: 0 22px 50px rgba(15,23,42,0.22);
     }
-  };
+    .rs-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 95vw);
+      background: #fff;
+      z-index: 1035;
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: -12px 0 36px rgba(15,23,42,0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rs-popover {
+      position: fixed;
+      top: 56px;
+      right: 18px;
+      width: min(330px, 92vw);
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      z-index: 1035;
+      padding: 14px;
+      box-shadow: 0 16px 36px rgba(15,23,42,0.16);
+    }
+    .rs-field { margin-bottom: 12px; }
+    .rs-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .rs-input, .rs-select-full {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .rs-radio-row { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+    .rs-primary-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      background: #0f5132;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rs-pay-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .rs-menu-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .rs-menu-row:hover { background: #f1f5f9; }
+    body.rs-modal-open .rs-topbar,
+    body.rs-modal-open #superPromoLauncher,
+    body.rs-modal-open [id*="Reklama"],
+    body.rs-modal-open [class*="reklama"] {
+      display: none !important;
+    }
+  </style>
 
-  syncAll();
-})();
-</script>
+  <div id="rsTopbar" class="rs-topbar">
+    <div class="rs-store-group">
+      <select id="rsStoreSelect" class="rs-select" onchange="rsSwitchStore(this.value)"></select>
+      <button type="button" class="rs-plus-store" title="Yangi biznes qo'shish" onclick="rsOpenBizModal()">+</button>
+    </div>
+
+    <div class="rs-bal-box">
+      <span style="font-size:15px;">👛</span>
+      <div style="line-height:1.15;">
+        <div style="font-size:10px;color:#15803d;font-weight:600;">Xizmat balansi</div>
+        <div id="rsBalanceText" style="font-size:12px;font-weight:800;color:#0f172a;">0 UZS</div>
+      </div>
+      <button type="button" class="rs-plus-bal" title="Hisobni to'ldirish / Shot" onclick="rsOpenTopupDrawer()">+</button>
+    </div>
+
+    <button type="button" class="rs-icon-btn" title="Qo'llab-quvvatlash" onclick="rsTogglePopover('support')">?</button>
+    <button type="button" class="rs-icon-btn" title="Tranzaksiyalar va xabarlar" onclick="rsTogglePopover('notif')">
+      🔔<span id="rsNotifDot" class="rs-dot"></span>
+    </button>
+    <button type="button" class="rs-icon-btn" title="Profil" onclick="rsTogglePopover('profile')">👤</button>
+  </div>
+
+  <div id="rsBackdrop" class="rs-backdrop hidden" onclick="rsCloseAll()"></div>
+
+  <div id="rsBizModal" class="rs-center-modal hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <strong style="font-size:17px;">Biznesingiz tafsilotlari</strong>
+      <button type="button" onclick="rsCloseAll()" style="border:0;background:transparent;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div class="rs-field">
+      <label class="rs-label">Kompaniya nomi</label>
+      <input id="rsBizName" type="text" class="rs-input" placeholder="Kompaniya nomini kiriting" />
+    </div>
+    <div class="rs-field">
+      <label class="rs-label">Biznes turi</label>
+      <div class="rs-radio-row">
+        <label><input type="radio" name="rsBizType" value="Restoran" /> Restoran</label>
+        <label><input type="radio" name="rsBizType" value="Onlayn do'kon" checked /> Onlayn do'kon</label>
+      </div>
+    </div>
+    <div class="rs-field">
+      <label class="rs-label">Platformani tanlang</label>
+      <div class="rs-radio-row">
+        <label><input type="radio" name="rsPlatform" value="Telegram" checked /> Telegram</label>
+        <label><input type="radio" name="rsPlatform" value="Veb-sayt" /> Veb-sayt</label>
+      </div>
+    </div>
+    <div class="rs-field">
+      <label class="rs-label">Mamlakat</label>
+      <select id="rsCountry" class="rs-select-full">
+        <option value="O'zbekiston">O'zbekiston</option>
+        <option value="Qozog'iston">Qozog'iston</option>
+        <option value="Qirg'iziston">Qirg'iziston</option>
+        <option value="Boshqa">Boshqa</option>
+      </select>
+    </div>
+    <div class="rs-field">
+      <label class="rs-label">Biznes Toifasi</label>
+      <select id="rsCategory" class="rs-select-full">
+        <option value="">Biznes toifasini tanlang</option>
+        <option value="Kiyim-kechak">Kiyim-kechak</option>
+        <option value="Elektronika">Elektronika</option>
+        <option value="Go'zallik va kosmetika">Go'zallik va kosmetika</option>
+        <option value="Oziq-ovqat">Oziq-ovqat</option>
+        <option value="Boshqa">Boshqa</option>
+      </select>
+    </div>
+    <button type="button" class="rs-primary-btn" onclick="rsSaveBizDetails()">Oldinga</button>
+  </div>
+
+  <div id="rsTopupDrawer" class="rs-drawer hidden">
+    <div>
+      <div id="rsTopupMainView">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <strong>Hisobni to'ldirish</strong>
+          <button type="button" onclick="rsCloseAll()" style="border:0;background:transparent;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div id="rsDrawerBalance" style="text-align:center;font-size:13px;color:#475569;margin-bottom:14px;"></div>
+        <div class="rs-field">
+          <label class="rs-label">Xizmat hisobini to'ldirish so'rovi</label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input id="rsTopupAmount" type="number" class="rs-input" placeholder="Summani kiriting" />
+            <span style="font-size:12px;font-weight:700;color:#64748b;">UZS</span>
+          </div>
+        </div>
+        <div style="text-align:right;margin-bottom:14px;">
+          <button type="button" onclick="rsShowCardForm(true)" style="border:0;background:transparent;color:#0f766e;font-size:12px;font-weight:700;cursor:pointer;">+ Yangi karta qo'shish</button>
+        </div>
+        <div class="rs-label" style="margin-bottom:8px;">To'lov usulini tanlang</div>
+        <label class="rs-pay-item"><span><input type="radio" name="rsPayMethod" value="Payme" checked /> Payme</span><strong style="color:#0284c7;">Payme</strong></label>
+        <label class="rs-pay-item"><span><input type="radio" name="rsPayMethod" value="Click" /> Click</span><strong style="color:#2563eb;">CLICK</strong></label>
+        <label class="rs-pay-item"><span><input type="radio" name="rsPayMethod" value="Uzum" /> Uzum</span><strong style="color:#7c3aed;">Uzum</strong></label>
+        <label class="rs-pay-item"><span><input type="radio" name="rsPayMethod" value="Hisob-faktura (Shot)" /> Hisob-faktura (Shot)</span><span>🧾</span></label>
+      </div>
+
+      <div id="rsCardFormView" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <strong>Yangi karta qo'shish</strong>
+          <button type="button" onclick="rsShowCardForm(false)" style="border:0;background:transparent;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div class="rs-field">
+          <label class="rs-label">Karta raqami</label>
+          <input id="rsCardNumber" type="text" class="rs-input" placeholder="0000 0000 0000 0000" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="rs-field">
+          <div>
+            <label class="rs-label">Amal qilish muddati</label>
+            <input id="rsCardExpiry" type="text" class="rs-input" placeholder="OO/YY" />
+          </div>
+          <div>
+            <label class="rs-label">Telefon raqami</label>
+            <input id="rsCardPhone" type="text" class="rs-input" placeholder="+998 (90) 123-45-67" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rsTopupFooterMain">
+      <button type="button" class="rs-primary-btn" onclick="rsSubmitTopup()">To'ldirish</button>
+    </div>
+    <div id="rsTopupFooterCard" class="hidden" style="display:flex;gap:10px;">
+      <button type="button" onclick="rsShowCardForm(false)" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#fff;cursor:pointer;">Bekor qilish</button>
+      <button type="button" onclick="rsSaveCard()" style="flex:1;border:0;border-radius:10px;padding:10px;background:#0f5132;color:#fff;font-weight:700;cursor:pointer;">Saqlash</button>
+    </div>
+  </div>
+
+  <div id="rsPopover" class="rs-popover hidden"></div>
+
+  <script>
+    (function() {
+      const SB_URL = (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://sieiokeqidzwrxxbaqma.supabase.co';
+      const SB_KEY = (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
+      const HEADERS = {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json'
+      };
+
+      const STORE_KEY = 'omborchi_active_store_id';
+      const CARD_KEY = 'omborchi_saved_cards_v1';
+
+      let stores = [];
+      let activeStoreId = localStorage.getItem(STORE_KEY) || 'bekuz';
+      let ledger = [];
+      let activePopover = null;
+
+      function fmtUzs(n) {
+        return Number(n || 0).toLocaleString('uz-UZ').replace(/,/g, ' ') + ' UZS';
+      }
+
+      function slugify(name) {
+        const s = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        return (s || 'biznes') + '_' + Math.floor(100 + Math.random() * 900);
+      }
+
+      async function sbGet(path) {
+        const res = await fetch(SB_URL + '/rest/v1/' + path, { headers: HEADERS });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }
+
+      async function sbPost(table, body) {
+        const res = await fetch(SB_URL + '/rest/v1/' + table, {
+          method: 'POST',
+          headers: Object.assign({}, HEADERS, { 'Prefer': 'return=representation' }),
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }
+
+      async function sbPatch(table, filter, body) {
+        const res = await fetch(SB_URL + '/rest/v1/' + table + '?' + filter, {
+          method: 'PATCH',
+          headers: Object.assign({}, HEADERS, { 'Prefer': 'return=representation' }),
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }
+
+      function getCurrentStore() {
+        return stores.find(function(s) { return s.id === activeStoreId; }) || stores[0] || { id: activeStoreId, name: activeStoreId, balance: 0 };
+      }
+
+      function renderTopbar() {
+        const sel = document.getElementById('rsStoreSelect');
+        if (sel) {
+          sel.innerHTML = stores.map(function(s) {
+            return '<option value="' + String(s.id).replace(/"/g, '&quot;') + '"' + (s.id === activeStoreId ? ' selected' : '') + '>' + String(s.name || s.id).replace(/</g, '&lt;') + '</option>';
+          }).join('');
+        }
+        const st = getCurrentStore();
+        const balText = fmtUzs(st.balance || 0);
+        const elBal = document.getElementById('rsBalanceText');
+        if (elBal) elBal.textContent = balText;
+        const elDrawerBal = document.getElementById('rsDrawerBalance');
+        if (elDrawerBal) elDrawerBal.textContent = 'Joriy balans: ' + balText;
+        const dot = document.getElementById('rsNotifDot');
+        if (dot) dot.style.display = ledger.length ? 'block' : 'none';
+      }
+
+      async function loadStoresAndLedger() {
+        try {
+          const rows = await sbGet('stores?select=*&order=created_at.asc');
+          stores = Array.isArray(rows) ? rows : [];
+        } catch (e) {
+          stores = [];
+        }
+
+        if (!stores.length) {
+          try {
+            const created = await sbPost('stores', {
+              id: 'bekuz',
+              name: 'bek.uz',
+              business_type: "Onlayn do'kon",
+              platform: 'Telegram',
+              country: "O'zbekiston",
+              category: 'Umumiy',
+              balance: 0
+            });
+            stores = Array.isArray(created) ? created : [{ id: 'bekuz', name: 'bek.uz', balance: 0 }];
+          } catch (e2) {
+            stores = [{ id: activeStoreId, name: activeStoreId, balance: 0 }];
+          }
+        }
+
+        if (!stores.some(function(s) { return s.id === activeStoreId; })) {
+          activeStoreId = stores[0].id;
+          localStorage.setItem(STORE_KEY, activeStoreId);
+        }
+
+        try {
+          const tx = await sbGet('balance_ledger?store_id=eq.' + encodeURIComponent(activeStoreId) + '&select=*&order=created_at.desc&limit=25');
+          ledger = Array.isArray(tx) ? tx : [];
+        } catch (e3) {
+          ledger = [];
+        }
+
+        renderTopbar();
+      }
+
+      window.rsSwitchStore = async function(storeId) {
+        activeStoreId = storeId;
+        localStorage.setItem(STORE_KEY, activeStoreId);
+        await loadStoresAndLedger();
+      };
+
+      window.rsCloseAll = function() {
+        activePopover = null;
+        document.body.classList.remove('rs-modal-open');
+        ['rsBackdrop', 'rsBizModal', 'rsTopupDrawer', 'rsPopover'].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      };
+
+      function openBackdrop() {
+        document.body.classList.add('rs-modal-open');
+        const bd = document.getElementById('rsBackdrop');
+        if (bd) bd.classList.remove('hidden');
+      }
+
+      window.rsOpenBizModal = function() {
+        rsCloseAll();
+        openBackdrop();
+        document.getElementById('rsBizName').value = '';
+        document.getElementById('rsBizModal').classList.remove('hidden');
+      };
+
+      window.rsSaveBizDetails = async function() {
+        const name = (document.getElementById('rsBizName').value || '').trim();
+        if (!name) {
+          alert('Kompaniya nomini kiriting');
+          return;
+        }
+        const bizType = (document.querySelector('input[name="rsBizType"]:checked') || {}).value || "Onlayn do'kon";
+        const platform = (document.querySelector('input[name="rsPlatform"]:checked') || {}).value || 'Telegram';
+        const country = document.getElementById('rsCountry').value;
+        const category = document.getElementById('rsCategory').value;
+        const id = slugify(name);
+
+        try {
+          await sbPost('stores', {
+            id: id,
+            name: name,
+            business_type: bizType,
+            platform: platform,
+            country: country,
+            category: category,
+            balance: 0
+          });
+          activeStoreId = id;
+          localStorage.setItem(STORE_KEY, activeStoreId);
+          rsCloseAll();
+          await loadStoresAndLedger();
+        } catch (err) {
+          alert('Saqlashda xatolik: ' + err.message);
+        }
+      };
+
+      window.rsOpenTopupDrawer = function() {
+        rsCloseAll();
+        openBackdrop();
+        renderTopbar();
+        document.getElementById('rsTopupAmount').value = '';
+        window.rsShowCardForm(false);
+        document.getElementById('rsTopupDrawer').classList.remove('hidden');
+      };
+
+      window.rsShowCardForm = function(show) {
+        document.getElementById('rsTopupMainView').classList.toggle('hidden', show);
+        document.getElementById('rsTopupFooterMain').classList.toggle('hidden', show);
+        document.getElementById('rsCardFormView').classList.toggle('hidden', !show);
+        document.getElementById('rsTopupFooterCard').classList.toggle('hidden', !show);
+      };
+
+      window.rsSaveCard = function() {
+        const num = (document.getElementById('rsCardNumber').value || '').trim();
+        const exp = (document.getElementById('rsCardExpiry').value || '').trim();
+        const ph = (document.getElementById('rsCardPhone').value || '').trim();
+        if (!num || !exp) {
+          alert('Karta raqami va muddatini kiriting');
+          return;
+        }
+        const cards = JSON.parse(localStorage.getItem(CARD_KEY) || '[]');
+        cards.push({ number: num, expiry: exp, phone: ph });
+        localStorage.setItem(CARD_KEY, JSON.stringify(cards));
+        window.rsShowCardForm(false);
+      };
+
+      window.rsSubmitTopup = async function() {
+        const amount = Number(document.getElementById('rsTopupAmount').value || 0);
+        if (!amount || amount <= 0) {
+          alert("To'g'ri summa kiriting");
+          return;
+        }
+        const method = (document.querySelector('input[name="rsPayMethod"]:checked') || {}).value || 'Payme';
+        const st = getCurrentStore();
+        const nextBalance = Number(st.balance || 0) + amount;
+
+        try {
+          await sbPatch('stores', 'id=eq.' + encodeURIComponent(activeStoreId), { balance: nextBalance });
+          await sbPost('balance_ledger', {
+            store_id: activeStoreId,
+            kind: 'topup',
+            amount: amount,
+            method: method,
+            note: method + " orqali hisob to'ldirildi"
+          });
+          rsCloseAll();
+          await loadStoresAndLedger();
+        } catch (err) {
+          alert("Balansni yangilashda xatolik: " + err.message);
+        }
+      };
+
+      window.rsTogglePopover = function(kind) {
+        const pop = document.getElementById('rsPopover');
+        const bd = document.getElementById('rsBackdrop');
+        if (activePopover === kind) {
+          rsCloseAll();
+          return;
+        }
+        rsCloseAll();
+        activePopover = kind;
+        openBackdrop();
+        bd.style.background = 'transparent';
+
+        if (kind === 'support') {
+          pop.innerHTML =
+            '<div style="font-weight:700;margin-bottom:8px;">Qo\'llab-quvvatlash</div>' +
+            '<div style="font-size:12px;color:#475569;margin-bottom:10px;">Savollar bo\'yicha yordam markazi va aloqa.</div>' +
+            '<a href="https://t.me" target="_blank" rel="noopener" style="display:block;text-align:center;padding:8px;border-radius:8px;background:#f1f5f9;color:#0f172a;text-decoration:none;font-size:12px;font-weight:700;">Telegram yordam</a>';
+        } else if (kind === 'notif') {
+          const itemsHtml = ledger.length
+            ? ledger.map(function(x) {
+                const sign = Number(x.amount) >= 0 ? '+' : '';
+                return '<div style="padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">' +
+                  '<div style="font-weight:700;">' + sign + fmtUzs(x.amount) + ' • ' + String(x.method || x.kind || '').replace(/</g, '&lt;') + '</div>' +
+                  '<div style="color:#64748b;font-size:11px;">' + String(x.note || '').replace(/</g, '&lt;') + '</div>' +
+                '</div>';
+              }).join('')
+            : '<div style="font-size:12px;color:#64748b;">Tranzaksiyalar hali yo\'q</div>';
+          pop.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              '<strong style="font-size:13px;">Bildirishnomalar & Balans tarixi</strong>' +
+              '<button type="button" onclick="rsOpenTopupDrawer()" style="border:0;background:transparent;color:#0f766e;font-size:11px;font-weight:700;cursor:pointer;">+ To\'ldirish</button>' +
+            '</div>' +
+            '<div style="max-height:260px;overflow-y:auto;">' + itemsHtml + '</div>';
+        } else {
+          const st = getCurrentStore();
+          pop.innerHTML =
+            '<div style="padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #f1f5f9;">' +
+              '<div style="font-weight:700;font-size:13px;">' + String(st.name || 'Admin').replace(/</g, '&lt;') + '</div>' +
+              '<div style="font-size:11px;color:#64748b;">Do\'kon ID: ' + String(st.id || '').replace(/</g, '&lt;') + '</div>' +
+            '</div>' +
+            '<button type="button" class="rs-menu-row" onclick="rsOpenBizModal()">🏬 Biznes tafsilotlari</button>' +
+            '<button type="button" class="rs-menu-row" onclick="rsOpenTopupDrawer()">👛 Hisob balansi (' + fmtUzs(st.balance || 0) + ')</button>' +
+            '<button type="button" class="rs-menu-row" onclick="rsCloseAll()">✕ Yopish</button>';
+        }
+
+        pop.classList.remove('hidden');
+      };
+
+      loadStoresAndLedger();
+    })();
+  </script>
 </body>
 </html>
