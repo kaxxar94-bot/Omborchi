@@ -342,6 +342,48 @@
       setTimeout(function() { el.classList.add('hidden'); }, 2500);
     }
 
+    async function recordShopSaleToLedger(options) {
+      const SB_URL = (typeof SUPABASE_URL !== 'undefined')
+        ? SUPABASE_URL
+        : 'https://sieiokeqidzwrxxbaqma.supabase.co';
+      const SB_KEY = (typeof SUPABASE_KEY !== 'undefined')
+        ? SUPABASE_KEY
+        : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
+
+      const storeId = (options && options.storeId) || localStorage.getItem('omborchi_active_store_id') || 'bekuz';
+      const amount = Number(options && options.amount) || 0;
+      const provider = (options && options.provider) || 'online_shop';
+      const orderId = (options && options.orderId) || String(Date.now());
+      const note = (options && options.note) || ("Do'kon sotuv tushumi #" + orderId);
+
+      if (!amount || amount <= 0) return;
+
+      const res = await fetch(SB_URL + '/rest/v1/store_ledger', {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify({
+          store_id: storeId,
+          account_type: 'sales',
+          entry_type: 'sale',
+          amount: amount,
+          status: 'paid',
+          provider: provider,
+          reference_id: 'SALE-' + storeId + '-' + orderId,
+          note: note
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error('Ledger sale POST xato (' + res.status + '): ' + await res.text());
+      }
+      return await res.json();
+    }
+
     function normalizeBanner(raw) {
       const extra = (raw && typeof raw.payload === 'object' && raw.payload !== null) ? raw.payload : {};
       return {
@@ -892,15 +934,19 @@
       btn.textContent = 'Yuborilmoqda...';
 
       try {
+        const orderNumber = String(Math.floor(100000 + Math.random() * 900000));
+        const paymentMethod = document.getElementById('cPayment').value;
+        const totalAmount = Number(s.totalPrice) || 0;
+
         const payload = {
-          order_number: String(Math.floor(100000 + Math.random() * 900000)),
+          order_number: orderNumber,
           customer_name: name,
           customer_phone: phone,
           items: s.items,
-          subtotal: s.totalPrice,
-          total: s.totalPrice,
-          total_price: s.totalPrice,
-          payment_method: document.getElementById('cPayment').value,
+          subtotal: totalAmount,
+          total: totalAmount,
+          total_price: totalAmount,
+          payment_method: paymentMethod,
           delivery_type: document.getElementById('cDelivery').value,
           branch: 'Asosiy ombor',
           platform: 'Telegram',
@@ -920,6 +966,23 @@
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
 
+        const createdOrders = await res.json();
+        const createdOrderId = (Array.isArray(createdOrders) && createdOrders[0] && createdOrders[0].id)
+          ? createdOrders[0].id
+          : orderNumber;
+
+        try {
+          await recordShopSaleToLedger({
+            storeId: localStorage.getItem('omborchi_active_store_id') || 'bekuz',
+            amount: totalAmount,
+            provider: paymentMethod,
+            orderId: createdOrderId,
+            note: "Buyurtma #" + orderNumber + " (" + name + ")"
+          });
+        } catch (ledgerErr) {
+          console.warn("Ledger yozishda ogohlantirish:", ledgerErr.message);
+        }
+
         cart = {};
         saveLocal();
         refreshAllViews();
@@ -930,7 +993,7 @@
         alert("Buyurtma yuborishda xato: " + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Buyurtmani tasdiqlash';
+        btn.textContent = 'Buyurtmani rasmiylashtirish';
       }
     }
 
