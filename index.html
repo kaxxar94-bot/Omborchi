@@ -2864,7 +2864,7 @@
 
     refreshAll();
   </script>
- <!-- SUPER-ADMIN REKLAMA MARKAZI (JSON POYDEVOR + KOMPYUTERDAN RASM + MAHSULOTGA O'TISH) -->
+<!-- SUPER-ADMIN REKLAMA MARKAZI (LOGIN + PAROL + HAR SAFAR KIRISH + JSON) -->
 <div id="superPromoLauncher" style="position:fixed;right:18px;bottom:18px;z-index:990;">
   <button type="button" onclick="openSuperPromoGate()" style="background:#7000ff;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(112,0,255,0.28);">
     📢 Reklamalar (JSON)
@@ -2877,18 +2877,30 @@
   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;">
     <div>
       <strong style="font-size:16px;">Markaziy Reklama Boshqaruvi</strong>
-      <div style="font-size:12px;color:#64748b;">Kompyuterdan rasm yuklash • Mahsulotga to'g'ridan-to'g'ri o'tish • JSON poydevor</div>
+      <div style="font-size:12px;color:#64748b;">Har safar Login + Parol • Kompyuterdan rasm • Mahsulot yoki Bot havolasi</div>
     </div>
     <button type="button" onclick="closeSuperPromoModal()" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
   </div>
 
+  <!-- LOGIN + PAROL OYNA (HAR SAFAR SO'RAYDI) -->
   <div id="promoPinBox" style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:12px auto;">
-    <label style="font-size:12px;font-weight:700;color:#334155;">Super-Admin PIN kodini kiriting</label>
-    <input id="promoPinInput" type="password" placeholder="PIN kod" style="border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:14px;" />
+    <div>
+      <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Super-Admin Login</label>
+      <input id="promoLoginInput" type="text" placeholder="Login" autocomplete="off" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:14px;" />
+    </div>
+    <div>
+      <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Parol</label>
+      <input id="promoPinInput" type="password" placeholder="Parol" autocomplete="new-password" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:14px;" />
+    </div>
     <button type="button" onclick="verifyPromoPin()" style="background:#7000ff;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;">Kirish</button>
   </div>
 
+  <!-- ASOSIY BOSHQARUV PANELI -->
   <div id="promoAdminPanel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div style="display:flex;justify-content:flex-end;">
+      <button type="button" onclick="lockSuperPromoPanel()" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Chiqish (Qulflash)</button>
+    </div>
+
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
       <div>
         <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yorliq (Badge)</label>
@@ -2925,24 +2937,24 @@
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
       <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Reklama bosilganda qaysi mahsulot ochilsin?</label>
+        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">1-usul: Mahsulotga olib borish</label>
         <select id="prProductId" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;">
           <option value="">— Mahsulot tanlanmagan —</option>
         </select>
       </div>
       <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yoki Kategoriya</label>
-        <input id="prCategory" type="text" placeholder="masalan: kasmetika" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">2-usul: Bot / Tashqi havola</label>
+        <input id="prUrl" type="text" placeholder="https://t.me/bot_username" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
       </div>
       <div>
-        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yoki Bot / Tashqi havola (t.me/...)</label>
-        <input id="prUrl" type="text" placeholder="https://t.me/bot_username" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+        <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Yoki Kategoriya</label>
+        <input id="prCategory" type="text" placeholder="masalan: kasmetika" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
       </div>
     </div>
 
     <div>
       <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">JSON payload</label>
-      <textarea id="prJsonPayload" rows="2" style="width:100%;font-family:monospace;font-size:12px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;">{"campaign":"global","version":2}</textarea>
+      <textarea id="prJsonPayload" rows="2" style="width:100%;font-family:monospace;font-size:12px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;">{"campaign":"global","version":3}</textarea>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2959,7 +2971,8 @@
 
 <script>
   (function() {
-    const SUPER_PIN = '7777';
+    const SUPER_LOGIN = 'admin';
+    const SUPER_PASS = '7777';
     const SB_URL = (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://sieiokeqidzwrxxbaqma.supabase.co';
     const SB_KEY = (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpZWlva2VxaWR6d3J4eGJhcW1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTUxNTEsImV4cCI6MjExMTI5MTE1MX0.-6Ja6ABGnQsgqIh4IJqJlE85UuiQidFUxwQIq3Dtgt0';
     const SB_HEADERS = {
@@ -2968,29 +2981,42 @@
       'Content-Type': 'application/json'
     };
 
+    let isPromoUnlocked = false;
+
     window.openSuperPromoGate = function() {
+      isPromoUnlocked = false;
+      document.getElementById('promoLoginInput').value = '';
+      document.getElementById('promoPinInput').value = '';
       document.getElementById('superPromoBackdrop').classList.remove('hidden');
       document.getElementById('superPromoModal').classList.remove('hidden');
-      if (sessionStorage.getItem('omborchi_super_auth') === '1') {
-        document.getElementById('promoPinBox').classList.add('hidden');
-        document.getElementById('promoAdminPanel').classList.remove('hidden');
-        populatePromoProductsDropdown();
-        loadSuperPromoList();
-      } else {
-        document.getElementById('promoPinBox').classList.remove('hidden');
-        document.getElementById('promoAdminPanel').classList.add('hidden');
-      }
+      document.getElementById('promoPinBox').classList.remove('hidden');
+      document.getElementById('promoAdminPanel').classList.add('hidden');
+    };
+
+    window.lockSuperPromoPanel = function() {
+      isPromoUnlocked = false;
+      document.getElementById('promoLoginInput').value = '';
+      document.getElementById('promoPinInput').value = '';
+      document.getElementById('promoPinBox').classList.remove('hidden');
+      document.getElementById('promoAdminPanel').classList.add('hidden');
     };
 
     window.closeSuperPromoModal = function() {
+      isPromoUnlocked = false;
       document.getElementById('superPromoModal').classList.add('hidden');
       document.getElementById('superPromoBackdrop').classList.add('hidden');
+      document.getElementById('promoPinBox').classList.remove('hidden');
+      document.getElementById('promoAdminPanel').classList.add('hidden');
     };
 
     window.verifyPromoPin = function() {
-      const pin = (document.getElementById('promoPinInput').value || '').trim();
-      if (pin !== SUPER_PIN) { alert("PIN kod noto'g'ri!"); return; }
-      sessionStorage.setItem('omborchi_super_auth', '1');
+      const login = (document.getElementById('promoLoginInput').value || '').trim();
+      const pass = (document.getElementById('promoPinInput').value || '').trim();
+      if (login !== SUPER_LOGIN || pass !== SUPER_PASS) {
+        alert("Login yoki parol noto'g'ri!");
+        return;
+      }
+      isPromoUnlocked = true;
       document.getElementById('promoPinBox').classList.add('hidden');
       document.getElementById('promoAdminPanel').classList.remove('hidden');
       populatePromoProductsDropdown();
@@ -3041,7 +3067,7 @@
     };
 
     window.saveSuperPromoBanner = async function() {
-      if (sessionStorage.getItem('omborchi_super_auth') !== '1') return;
+      if (!isPromoUnlocked) { alert("Avval login va parol bilan kiring!"); return; }
       const title = (document.getElementById('prTitle').value || '').trim();
       if (!title) { alert("Reklama sarlavhasini kiriting!"); return; }
 
@@ -3085,7 +3111,7 @@
     };
 
     window.deleteSuperPromoBanner = async function(id) {
-      if (sessionStorage.getItem('omborchi_super_auth') !== '1') return;
+      if (!isPromoUnlocked) return;
       await fetch(SB_URL + '/rest/v1/promo_banners?id=eq.' + Number(id), {
         method: 'DELETE',
         headers: SB_HEADERS
@@ -3114,6 +3140,7 @@
       }).join('');
     };
   })();
+</script>
 </script>
 </body>
 </html>
