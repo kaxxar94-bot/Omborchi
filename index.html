@@ -3141,6 +3141,170 @@
     };
   })();
 </script>
+<!-- ROBOSELL USLUBIDAGI TEPKI PANEL: DO'KON ALMASHTIRISH (+) VA BALANS / PROFIL -->
+<div id="topStoreBalanceBar" style="position:fixed;top:10px;right:18px;z-index:960;display:flex;align-items:center;gap:8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:6px 10px;box-shadow:0 4px 14px rgba(15,23,42,0.08);font-family:system-ui,-apple-system,sans-serif;">
+  <!-- Do'kon tanlash + Yangi do'kon (+) -->
+  <div style="display:flex;align-items:center;gap:6px;padding-right:8px;border-right:1px solid #e2e8f0;">
+    <select id="activeStoreSelect" onchange="switchActiveStore(this.value)" style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#0f172a;background:#f8fafc;cursor:pointer;">
+    </select>
+    <button type="button" onclick="openAddStoreModal()" title="Yangi do'kon qo'shish" style="width:28px;height:28px;border-radius:8px;border:0;background:#0f766e;color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+  </div>
+
+  <!-- Balans + (+) to'ldirish -->
+  <div style="display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:9px;background:#f0fdf4;border:1px solid #bbf7d0;">
+    <span style="font-size:15px;">👛</span>
+    <div style="line-height:1.15;">
+      <div style="font-size:10px;color:#15803d;font-weight:600;">Sizning balansingiz</div>
+      <div id="topBalanceAmount" style="font-size:12px;font-weight:800;color:#0f172a;">0 UZS</div>
+    </div>
+    <button type="button" onclick="openTopupModal()" title="Balansni to'ldirish" style="width:24px;height:24px;border-radius:999px;border:0;background:#16a34a;color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+  </div>
+
+  <!-- Yordam (?), Bildirishnoma, Profil -->
+  <button type="button" onclick="alert('Super-Admin yordam markazi: Reklamalar va do\'konlar JSON orqali boshqariladi.')" title="Yordam" style="width:30px;height:30px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer;">?</button>
+  <button type="button" onclick="openSuperPromoGate()" title="Reklama va aksiyalar" style="width:30px;height:30px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:14px;cursor:pointer;">🔔</button>
+  <button type="button" onclick="openStoreProfileModal()" title="Profil" style="width:30px;height:30px;border-radius:999px;border:1px solid #e2e8f0;background:#f1f5f9;color:#0f172a;font-size:14px;cursor:pointer;">👤</button>
+</div>
+
+<!-- YANGI DO'KON QO'SHISH MODALI -->
+<div id="storeUtilityBackdrop" class="hidden" onclick="closeStoreUtilityModals()" style="position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1020;"></div>
+
+<div id="addStoreModal" class="hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92vw);background:#fff;border:1px solid #e2e8f0;border-radius:14px;z-index:1030;padding:16px;box-shadow:0 18px 40px rgba(15,23,42,0.2);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <strong style="font-size:15px;">Yangi do'kon / bot qo'shish</strong>
+    <button type="button" onclick="closeStoreUtilityModals()" style="border:0;background:transparent;font-size:16px;cursor:pointer;">✕</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <div>
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Do'kon nomi *</label>
+      <input id="newStoreName" type="text" placeholder="Masalan: Bekuz yoki Telefon Market" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+    </div>
+    <div>
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Yo'nalishi</label>
+      <input id="newStoreNiche" type="text" placeholder="Oziq-ovqat, Kiyim, Telefon..." style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+    </div>
+    <button type="button" onclick="saveNewStoreToJson()" style="background:#0f766e;color:#fff;border:0;border-radius:9px;padding:10px;font-weight:700;cursor:pointer;">Saqlash</button>
+  </div>
+</div>
+
+<!-- BALANS TO'LDIRISH MODALI -->
+<div id="topupBalanceModal" class="hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,92vw);background:#fff;border:1px solid #e2e8f0;border-radius:14px;z-index:1030;padding:16px;box-shadow:0 18px 40px rgba(15,23,42,0.2);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <strong style="font-size:15px;">Balansni to'ldirish</strong>
+    <button type="button" onclick="closeStoreUtilityModals()" style="border:0;background:transparent;font-size:16px;cursor:pointer;">✕</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <div>
+      <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Summa (UZS)</label>
+      <input id="topupAmountInput" type="number" placeholder="100000" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;" />
+    </div>
+    <button type="button" onclick="applyBalanceTopup()" style="background:#16a34a;color:#fff;border:0;border-radius:9px;padding:10px;font-weight:700;cursor:pointer;">Hisobga qo'shish</button>
+  </div>
+</div>
+
+<!-- PROFIL MODALI -->
+<div id="storeProfileModal" class="hidden" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,92vw);background:#fff;border:1px solid #e2e8f0;border-radius:14px;z-index:1030;padding:16px;box-shadow:0 18px 40px rgba(15,23,42,0.2);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <strong style="font-size:15px;">Akkaunt ma'lumotlari (JSON)</strong>
+    <button type="button" onclick="closeStoreUtilityModals()" style="border:0;background:transparent;font-size:16px;cursor:pointer;">✕</button>
+  </div>
+  <pre id="storeStateJsonPreview" style="font-size:11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;max-height:220px;overflow:auto;"></pre>
+</div>
+
+<script>
+  (function() {
+    const STORAGE_KEY = 'omborchi_workspace_json_v1';
+
+    const defaultWorkspace = {
+      activeStoreId: 'omborchi',
+      balance: 0,
+      currency: 'UZS',
+      stores: [
+        { id: 'omborchi', name: 'Omborchi', niche: 'Umumiy ombor' },
+        { id: 'bekuz', name: 'Bekuz', niche: 'Asosiy do\'kon' }
+      ]
+    };
+
+    function readWorkspace() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (parsed && Array.isArray(parsed.stores) && parsed.stores.length) return parsed;
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultWorkspace));
+    }
+
+    function writeWorkspace(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      renderWorkspaceBar();
+    }
+
+    function renderWorkspaceBar() {
+      const ws = readWorkspace();
+      const sel = document.getElementById('activeStoreSelect');
+      sel.innerHTML = ws.stores.map(function(st) {
+        const selected = st.id === ws.activeStoreId ? ' selected' : '';
+        return '<option value="' + String(st.id).replace(/"/g, '&quot;') + '"' + selected + '>' +
+          String(st.name).replace(/</g, '&lt;') +
+        '</option>';
+      }).join('');
+      document.getElementById('topBalanceAmount').textContent = (Number(ws.balance) || 0).toLocaleString() + ' ' + (ws.currency || 'UZS');
+    }
+
+    window.switchActiveStore = function(storeId) {
+      const ws = readWorkspace();
+      ws.activeStoreId = storeId;
+      writeWorkspace(ws);
+    };
+
+    window.openAddStoreModal = function() {
+      document.getElementById('storeUtilityBackdrop').classList.remove('hidden');
+      document.getElementById('addStoreModal').classList.remove('hidden');
+    };
+
+    window.openTopupModal = function() {
+      document.getElementById('storeUtilityBackdrop').classList.remove('hidden');
+      document.getElementById('topupBalanceModal').classList.remove('hidden');
+    };
+
+    window.openStoreProfileModal = function() {
+      document.getElementById('storeUtilityBackdrop').classList.remove('hidden');
+      document.getElementById('storeProfileModal').classList.remove('hidden');
+      document.getElementById('storeStateJsonPreview').textContent = JSON.stringify(readWorkspace(), null, 2);
+    };
+
+    window.closeStoreUtilityModals = function() {
+      ['addStoreModal', 'topupBalanceModal', 'storeProfileModal'].forEach(function(id) {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('storeUtilityBackdrop').classList.add('hidden');
+    };
+
+    window.saveNewStoreToJson = function() {
+      const name = (document.getElementById('newStoreName').value || '').trim();
+      const niche = (document.getElementById('newStoreNiche').value || 'Do\'kon').trim();
+      if (!name) { alert("Do'kon nomini kiriting!"); return; }
+      const ws = readWorkspace();
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
+      ws.stores.push({ id: id, name: name, niche: niche });
+      ws.activeStoreId = id;
+      writeWorkspace(ws);
+      document.getElementById('newStoreName').value = '';
+      document.getElementById('newStoreNiche').value = '';
+      closeStoreUtilityModals();
+    };
+
+    window.applyBalanceTopup = function() {
+      const addVal = Number(document.getElementById('topupAmountInput').value || 0);
+      if (!addVal || addVal <= 0) { alert("To'g'ri summa kiriting!"); return; }
+      const ws = readWorkspace();
+      ws.balance = (Number(ws.balance) || 0) + addVal;
+      writeWorkspace(ws);
+      document.getElementById('topupAmountInput').value = '';
+      closeStoreUtilityModals();
+    };
+
+    renderWorkspaceBar();
+  })();
 </script>
 </body>
 </html>
