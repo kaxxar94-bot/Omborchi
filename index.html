@@ -151,6 +151,9 @@
         <button type="button" id="navBranches" class="nav-btn" onclick="switchView('branches')">
           <span class="nav-left">📍 Filiallar</span>
         </button>
+        <button type="button" id="navPlatform" class="nav-btn" onclick="switchView('platform')">
+          <span class="nav-left">🤖 Platformalar (Bot & QR)</span>
+        </button>
       </nav>
     </div>
     <div class="self-hosted">SELF-HOSTED • BEPUL</div>
@@ -593,6 +596,137 @@
             <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">Yuklanmoqda...</td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+    <!-- PLATFORM (BOT & QR) VIEW -->
+    <section id="platformView" class="hidden">
+      <div class="header-row">
+        <div>
+          <h1 class="title">Platformalar — Telegram bot & QR kod</h1>
+          <p class="subtitle">Bot sozlamalari, boshqaruv amallari va do'kon/ombor uchun QR banner</p>
+        </div>
+        <button type="button" class="btn-primary" onclick="savePlatformConfig()">💾 Barchasini saqlash</button>
+      </div>
+
+      <div class="card toolbar" style="gap:8px;">
+        <button type="button" class="tab-btn active" data-ptab="settings" onclick="switchPlatformTab('settings')">Bot sozlamalari</button>
+        <button type="button" class="tab-btn" data-ptab="actions" onclick="switchPlatformTab('actions')">Amallar</button>
+        <button type="button" class="tab-btn" data-ptab="qr" onclick="switchPlatformTab('qr')">QR kod</button>
+      </div>
+
+      <!-- TAB 1: BOT SOZLAMALARI -->
+      <div id="ptabSettings" class="card">
+        <div class="box-soft" style="background:#f8fafc;margin-bottom:16px;">
+          <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Buyurtmalarni Telegram guruhiga yo'naltirish</div>
+          <div style="font-size:13px;color:#475569;line-height:1.55;">
+            1. Botingizni va kerakli guruhga qo'shing hamda administrator huquqlarini bering.<br/>
+            2. Guruh tokenidan nusxa oling: <strong id="groupBindTokenLabel" style="color:#047857;cursor:pointer;" onclick="copyGroupBindToken()">gex89C0xRzMMSspojq7ILX56AtgqoTiNgSVHZYeG</strong> (bosish orqali nusxalash).<br/>
+            3. Bot bildirishnomalarni o'rnatmoqchi ekanligini tushunadi va javob beradi.
+          </div>
+        </div>
+
+        <h2 style="font-size:16px;font-weight:700;margin-bottom:12px;">Qo'shimcha sozlamalar</h2>
+
+        <div style="margin-bottom:14px;">
+          <label class="field-label">Boshlang'ich matn (<code>{user}</code> va <code>{bot}</code> ishlaydi)</label>
+          <textarea id="cfgWelcomeText" rows="3" class="textarea" style="width:100%;" oninput="updatePlatformPreviews()">Здравствуйте, {user}, добро пожаловать в бот {bot}!</textarea>
+          <div style="font-size:12px;color:#64748b;margin-top:4px;">Ushbu matn /start tugmasini birinchi marotaba bosganingizda paydo bo'ladi.</div>
+        </div>
+
+        <div class="row-2" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label">Tugma nomi</label>
+            <input id="cfgMenuBtnText" type="text" class="input" style="width:100%;" value="Магазин" oninput="updatePlatformPreviews()" />
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">Asosiy menyu / katalog tugmasi matni</div>
+          </div>
+          <div>
+            <label class="field-label">Do'kon / WebApp havolasi (QR uchun)</label>
+            <input id="cfgShopUrl" type="text" class="input" style="width:100%;" value="https://kaxxar94-bot.github.io/Omborchi/shop.html" oninput="renderQrBannerPreview()" />
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">QR kod skanerlanganda ochiladigan manzil</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn-secondary" onclick="resetPlatformDefaults()">Standart qiymat</button>
+          <button type="button" class="btn-primary" onclick="savePlatformConfig()">O'zgarishlarni saqlash</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: AMALLAR -->
+      <div id="ptabActions" class="card hidden">
+        <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">Telegram Bot Token va ulanish</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <input id="cfgBotToken" type="text" class="input" style="flex:1;min-width:260px;" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz" oninput="updatePlatformPreviews()" />
+          <button type="button" class="btn-primary" onclick="savePlatformConfig()">Saqlash</button>
+          <button type="button" class="btn-secondary" onclick="checkBotConnection()">🔍 Botni tekshirish</button>
+        </div>
+        <div id="botCheckResult" class="status-msg" style="margin-bottom:16px;"></div>
+
+        <div class="box-soft" style="background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;">Botni qayta ishga tushirish / Webhookni yangilash</div>
+            <div style="font-size:12px;color:#64748b;">Bot tokeni va sozlamalarini qayta faollashtirish.</div>
+          </div>
+          <button type="button" class="btn-secondary" style="background:#ecfdf5;border-color:#a7f3d0;color:#047857;font-weight:700;" onclick="restartBotAction()">↻ Qayta yuklash</button>
+        </div>
+
+        <div class="box-soft" style="background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;">Botni to'xtatish</div>
+            <div style="font-size:12px;color:#64748b;">Sozlamalarga ta'sir qilmasdan bot ulanishini vaqtincha to'xtatish.</div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="toggleStopBotAction()">⏸ To'xtatish</button>
+        </div>
+
+        <div class="box-soft" style="background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;color:#dc2626;">Botni o'chirib yuborish</div>
+            <div style="font-size:12px;color:#64748b;">Saqlangan bot tokeni va lokal sozlamalarni tozalash.</div>
+          </div>
+          <button type="button" class="btn-danger" onclick="clearBotConfigAction()">🗑 O'chirish</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: QR KOD BANNER -->
+      <div id="ptabQr" class="hidden">
+        <div class="grid-2-eq">
+          <div class="card">
+            <h2 style="font-size:16px;font-weight:700;margin-bottom:12px;">Banner hajmi</h2>
+            <div style="display:flex;gap:10px;margin-bottom:16px;">
+              <button type="button" id="qrSizeA5" class="choice-card active" style="flex:1;" onclick="setQrPaperSize('A5')">📄 A5 qog'oz</button>
+              <button type="button" id="qrSizeA6" class="choice-card" style="flex:1;" onclick="setQrPaperSize('A6')">📄 A6 qog'oz</button>
+            </div>
+
+            <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">Fon rangi</h2>
+            <div id="qrColorSwatches" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px;"></div>
+
+            <label class="check-row" style="margin-bottom:14px;">
+              <input type="checkbox" id="qrCustomColorChk" onchange="toggleQrCustomColor()" />
+              <span>Maxsus rang</span>
+              <input type="color" id="qrCustomColorPicker" value="#047857" onchange="renderQrBannerPreview()" style="margin-left:auto;border:0;background:none;cursor:pointer;" />
+            </label>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn-secondary" onclick="printQrBanner()">🖨️ Chop etish</button>
+              <button type="button" class="btn-primary" onclick="savePlatformConfig()">Saqlash</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;align-items:center;">
+            <h2 style="font-size:16px;font-weight:700;margin-bottom:12px;align-self:flex-start;">Jonli ko'rish</h2>
+            <div id="qrBannerPreviewCard" style="width:270px;min-height:360px;border-radius:16px;padding:20px;color:#fff;background:#5b6ef5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:0 12px 28px rgba(15,23,42,0.14);transition:all .2s;">
+              <div style="font-size:13px;font-weight:700;opacity:0.92;">Omborchi Admin</div>
+              <div style="text-align:center;">
+                <div style="font-size:18px;font-weight:800;margin-bottom:6px;">Online buyurtma</div>
+                <div style="font-size:12px;opacity:0.9;">Menyuni ochish uchun QR kodni skanerlang</div>
+              </div>
+              <div style="background:#fff;padding:12px;border-radius:14px;display:flex;flex-direction:column;align-items:center;">
+                <img id="qrBannerImg" alt="QR kod" style="width:150px;height:150px;display:block;" />
+                <span id="qrBannerSizeLabel" style="font-size:11px;font-weight:700;color:#334155;margin-top:6px;">A5</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -1233,6 +1367,226 @@ const SUPABASE_URL = "https://sieiokeqidzwrxxbaqma.supabase.co";
       "paymentsView",
       "deliveryView",
       "branchesView"
+      const PLATFORM_CFG_KEY = "omborchi_platform_cfg_v1";
+    let platformTab = "settings";
+    let qrPaperSize = "A5";
+    let qrBgColor = "#5b6ef5";
+    let botStopped = false;
+
+    const QR_COLORS = [
+      "#0f172a", "#94a3b8", "#ef4444", "#ec4899", "#f9a8d4", "#5b6ef5",
+      "#7c3aed", "#1e3a8a", "#0284c7", "#06b6d4", "#059669", "#f97316"
+    ];
+
+    ALL_VIEWS.push("platformView");
+    NAV_MAP.platform = "navPlatform";
+
+    function switchPlatformTab(tab) {
+      platformTab = tab;
+      document.querySelectorAll("[data-ptab]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-ptab") === tab);
+      });
+      document.getElementById("ptabSettings")?.classList.toggle("hidden", tab !== "settings");
+      document.getElementById("ptabActions")?.classList.toggle("hidden", tab !== "actions");
+      document.getElementById("ptabQr")?.classList.toggle("hidden", tab !== "qr");
+      if (tab === "qr") renderQrBannerPreview();
+    }
+
+    function loadPlatformConfigToUI() {
+      const saved = JSON.parse(localStorage.getItem(PLATFORM_CFG_KEY) || "{}");
+      if (document.getElementById("cfgWelcomeText") && saved.welcomeText) {
+        document.getElementById("cfgWelcomeText").value = saved.welcomeText;
+      }
+      if (document.getElementById("cfgMenuBtnText") && saved.menuBtnText) {
+        document.getElementById("cfgMenuBtnText").value = saved.menuBtnText;
+      }
+      if (document.getElementById("cfgShopUrl") && saved.shopUrl) {
+        document.getElementById("cfgShopUrl").value = saved.shopUrl;
+      }
+      if (document.getElementById("cfgBotToken") && saved.botToken) {
+        document.getElementById("cfgBotToken").value = saved.botToken;
+      }
+      if (saved.qrPaperSize) qrPaperSize = saved.qrPaperSize;
+      if (saved.qrBgColor) qrBgColor = saved.qrBgColor;
+      botStopped = Boolean(saved.botStopped);
+
+      setQrPaperSize(qrPaperSize, false);
+      renderQrColorSwatches();
+      updatePlatformPreviews();
+    }
+
+    function savePlatformConfig() {
+      const cfg = {
+        welcomeText: document.getElementById("cfgWelcomeText")?.value || "",
+        menuBtnText: document.getElementById("cfgMenuBtnText")?.value || "Магазин",
+        shopUrl: document.getElementById("cfgShopUrl")?.value.trim() || "https://kaxxar94-bot.github.io/Omborchi/shop.html",
+        botToken: document.getElementById("cfgBotToken")?.value.trim() || "",
+        qrPaperSize,
+        qrBgColor,
+        botStopped
+      };
+      localStorage.setItem(PLATFORM_CFG_KEY, JSON.stringify(cfg));
+      showToast("Platforma sozlamalari saqlandi");
+      updatePlatformPreviews();
+    }
+
+    function resetPlatformDefaults() {
+      if (document.getElementById("cfgWelcomeText")) {
+        document.getElementById("cfgWelcomeText").value = "Здравствуйте, {user}, добро пожаловать в бот {bot}!";
+      }
+      if (document.getElementById("cfgMenuBtnText")) {
+        document.getElementById("cfgMenuBtnText").value = "Магазин";
+      }
+      updatePlatformPreviews();
+      showToast("Standart matn tiklandi");
+    }
+
+    function copyGroupBindToken() {
+      const tok = document.getElementById("groupBindTokenLabel")?.textContent?.trim() || "";
+      if (!tok) return;
+      navigator.clipboard?.writeText(tok);
+      showToast("Guruh tokeni nusxalandi");
+    }
+
+    function updatePlatformPreviews() {
+      const welcome = document.getElementById("cfgWelcomeText")?.value || "";
+      const btnTxt = document.getElementById("cfgMenuBtnText")?.value || "Магазин";
+      const previewText = welcome.replace(/\{user\}/g, "Qobiljon").replace(/\{bot\}/g, "Omborchi");
+      const resEl = document.getElementById("botCheckResult");
+      if (resEl && resEl.dataset.showPreview === "1") {
+        resEl.textContent = `Namuna (/start): "${previewText}" | Tugma: [${btnTxt}]`;
+      }
+    }
+
+    async function checkBotConnection() {
+      const token = document.getElementById("cfgBotToken")?.value.trim() || "";
+      const resEl = document.getElementById("botCheckResult");
+      if (!token) {
+        if (resEl) resEl.textContent = "Avval Telegram Bot Token kiriting.";
+        return;
+      }
+      if (resEl) resEl.textContent = "Telegram API orqali tekshirilmoqda...";
+      try {
+        const r = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+        const data = await r.json();
+        if (data.ok && data.result) {
+          savePlatformConfig();
+          if (resEl) {
+            resEl.dataset.showPreview = "1";
+            resEl.textContent = `Ulandi: @${data.result.username} (${data.result.first_name})`;
+          }
+          showToast(`Bot ulandi: @${data.result.username}`);
+        } else {
+          if (resEl) resEl.textContent = "Token xato yoki Telegram javob bermadi.";
+        }
+      } catch (e) {
+        if (resEl) resEl.textContent = "Tekshirishda xatolik: " + e.message;
+      }
+    }
+
+    function restartBotAction() {
+      botStopped = false;
+      savePlatformConfig();
+      checkBotConnection();
+    }
+
+    function toggleStopBotAction() {
+      botStopped = !botStopped;
+      savePlatformConfig();
+      showToast(botStopped ? "Bot vaqtincha to'xtatildi" : "Bot qayta faollashtirildi");
+    }
+
+    function clearBotConfigAction() {
+      if (!confirm("Bot tokeni va platforma sozlamalarini tozalamoqchimisiz?")) return;
+      localStorage.removeItem(PLATFORM_CFG_KEY);
+      if (document.getElementById("cfgBotToken")) document.getElementById("cfgBotToken").value = "";
+      botStopped = false;
+      showToast("Platforma sozlamalari tozalandi");
+    }
+
+    function renderQrColorSwatches() {
+      const box = document.getElementById("qrColorSwatches");
+      if (!box) return;
+      box.innerHTML = QR_COLORS.map(hex => {
+        const active = !document.getElementById("qrCustomColorChk")?.checked && qrBgColor.toLowerCase() === hex.toLowerCase();
+        return `<button type="button" onclick="selectQrSwatch('${hex}')" style="height:30px;border-radius:8px;background:${hex};border:${active ? "3px solid #0f172a" : "1px solid #cbd5e1"};cursor:pointer;"></button>`;
+      }).join("");
+    }
+
+    function selectQrSwatch(hex) {
+      const chk = document.getElementById("qrCustomColorChk");
+      if (chk) chk.checked = false;
+      qrBgColor = hex;
+      renderQrColorSwatches();
+      renderQrBannerPreview();
+    }
+
+    function toggleQrCustomColor() {
+      renderQrColorSwatches();
+      renderQrBannerPreview();
+    }
+
+    function setQrPaperSize(size, shouldRender = true) {
+      qrPaperSize = size;
+      document.getElementById("qrSizeA5")?.classList.toggle("active", size === "A5");
+      document.getElementById("qrSizeA6")?.classList.toggle("active", size === "A6");
+      if (shouldRender) renderQrBannerPreview();
+    }
+
+    function renderQrBannerPreview() {
+      const card = document.getElementById("qrBannerPreviewCard");
+      const img = document.getElementById("qrBannerImg");
+      const lbl = document.getElementById("qrBannerSizeLabel");
+      if (!card || !img) return;
+
+      const useCustom = document.getElementById("qrCustomColorChk")?.checked;
+      const color = useCustom
+        ? (document.getElementById("qrCustomColorPicker")?.value || qrBgColor)
+        : qrBgColor;
+      qrBgColor = color;
+
+      card.style.background = color;
+      if (qrPaperSize === "A6") {
+        card.style.width = "220px";
+        card.style.minHeight = "310px";
+        img.style.width = "120px";
+        img.style.height = "120px";
+      } else {
+        card.style.width = "270px";
+        card.style.minHeight = "360px";
+        img.style.width = "150px";
+        img.style.height = "150px";
+      }
+      if (lbl) lbl.textContent = qrPaperSize;
+
+      const url = document.getElementById("cfgShopUrl")?.value.trim() || "https://kaxxar94-bot.github.io/Omborchi/shop.html";
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+    }
+
+    function printQrBanner() {
+      const card = document.getElementById("qrBannerPreviewCard");
+      if (!card) return;
+      const w = window.open("", "_blank", "width=420,height=600");
+      w.document.write(`<html><body style="display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;font-family:sans-serif;">${card.outerHTML}</body></html>`);
+      w.print();
+    }
+
+    const __origSwitchView = switchView;
+    switchView = function(view) {
+      __origSwitchView(view);
+      document.getElementById("platformView")?.classList.toggle("hidden", view !== "platform");
+      document.getElementById("navPlatform")?.classList.toggle("active", view === "platform");
+      if (view === "platform") {
+        loadPlatformConfigToUI();
+        if (platformTab === "qr") renderQrBannerPreview();
+      }
+    };
+
+    const __origRefreshAll = refreshAll;
+    refreshAll = async function() {
+      await __origRefreshAll();
+      loadPlatformConfigToUI();
+    };
     ];
 
     const NAV_MAP = {
