@@ -1600,7 +1600,8 @@ const SUPABASE_URL = "https://sieiokeqidzwrxxbaqma.supabase.co";
       delivery: "navDelivery",
       branches: "navBranches"
     };
-
+ALL_VIEWS.push("platformView");
+    NAV_MAP.platform = "navPlatform";
     function switchView(view) {
       ALL_VIEWS.forEach(id => {
         const el = document.getElementById(id);
