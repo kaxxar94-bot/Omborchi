@@ -276,6 +276,62 @@
     .extra-tag { font-size: 11px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; font-weight: 600; }
     .video-link-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #7000ff; background: #f3e8ff; padding: 6px 10px; border-radius: 8px; text-decoration: none; width: fit-content; }
 
+    /* Robosell (Bekuz) uslubidagi Qo'llab-quvvatlash xizmati / Onlayn chat oynasi */
+    .support-fab {
+      position: fixed; right: 16px; bottom: 72px; z-index: 36;
+      background: #047857; color: #fff; border: 0; border-radius: 999px;
+      padding: 10px 15px; font-size: 12px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(4, 120, 87, 0.35);
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .support-modal {
+      position: fixed; inset: 0; z-index: 65; background: #f1f5f9;
+      max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+    }
+    .support-head {
+      background: #fff; border-bottom: 1px solid #e2e8f0; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .support-online { font-size: 11px; color: #16a34a; font-weight: 700; }
+    .support-feed {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      background: #eef2f6;
+    }
+    .order-card-msg {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 12px 14px; max-width: 88%; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      font-size: 13px; line-height: 1.45; color: #0f172a;
+    }
+    .order-go-btn {
+      margin-top: 10px; width: 100%; border: 0; border-radius: 10px;
+      background: #22c55e; color: #fff; font-weight: 700; font-size: 13px;
+      padding: 9px 12px; cursor: pointer;
+    }
+    .chat-bubble {
+      max-width: 78%; padding: 9px 13px; border-radius: 14px; font-size: 13px; line-height: 1.4;
+      word-break: break-word; position: relative;
+    }
+    .chat-bubble.me {
+      align-self: flex-end; background: #6366f1; color: #fff; border-bottom-right-radius: 4px;
+    }
+    .chat-bubble.admin {
+      align-self: flex-start; background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px;
+    }
+    .chat-time { font-size: 10px; opacity: 0.72; margin-top: 3px; text-align: right; }
+    .support-input-bar {
+      background: #fff; border-top: 1px solid #e2e8f0; padding: 10px 12px;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .support-input {
+      flex: 1; border: 1px solid #cbd5e1; border-radius: 999px;
+      padding: 9px 14px; font-size: 13px; outline: none; background: #f8fafc;
+    }
+    .support-send-btn {
+      width: 38px; height: 38px; border-radius: 999px; border: 0;
+      background: #6366f1; color: #fff; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+
     body.comfort-active .hero-carousel { border-color: rgba(255, 255, 255, 0.16); }
     body.comfort-active .hero-slide {
       background: rgba(15, 23, 42, 0.62) !important;
@@ -329,9 +385,14 @@
       <span class="brand-badge">O</span>
       <span id="headerTitle">Omborchi Do'kon</span>
     </div>
-    <button type="button" onclick="openTab('cart')" style="border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
-      🛍 Savat (<span id="topCartCount">0</span>)
-    </button>
+    <div style="display:flex;gap:6px;">
+      <button type="button" onclick="openSupportChat()" style="border:1px solid #bbf7d0;background:#f0fdf4;color:#047857;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
+        💬 Chat
+      </button>
+      <button type="button" onclick="openTab('cart')" style="border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;">
+        🛒 Savat (<span id="topCartCount">0</span>)
+      </button>
+    </div>
   </header>
 
   <main class="container">
@@ -515,22 +576,50 @@
     </div>
   </div>
 
+  <!-- Qo'llab-quvvatlash xizmati / Onlayn oynasi (Robosell Bekuz uslubida) -->
+  <button type="button" class="support-fab" onclick="openSupportChat()">
+    <span>💬</span>
+    <span>Qo'llab-quvvatlash</span>
+  </button>
+
+  <div id="supportChatModal" class="support-modal hidden">
+    <div class="support-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" onclick="closeSupportChat()" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:#0f172a;">←</button>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#0f172a;">Qo'llab-quvvatlash xizmati</div>
+          <div class="support-online">Onlayn</div>
+        </div>
+      </div>
+      <button type="button" onclick="closeSupportChat()" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+    </div>
+
+    <div id="supportMessagesFeed" class="support-feed">
+      <div style="text-align:center;color:#64748b;font-size:12px;">Xabarlar yuklanmoqda...</div>
+    </div>
+
+    <div class="support-input-bar">
+      <input id="supportMessageInput" type="text" placeholder="Xabar yozing..." class="support-input" onkeydown="if(event.key==='Enter') sendSupportMessage()" />
+      <button type="button" id="supportSendBtn" class="support-send-btn" onclick="sendSupportMessage()">➤</button>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
     <button type="button" id="navHome" class="nav-item active" onclick="openTab('home')">
       <span class="nav-icon">🏠</span>
       <span>Asosiy</span>
     </button>
     <button type="button" id="navCatalog" class="nav-item" onclick="openTab('catalog')">
-      <span class="nav-icon">⊞</span>
+      <span class="nav-icon">🗂</span>
       <span>Katalog</span>
     </button>
     <button type="button" id="navCart" class="nav-item" onclick="openTab('cart')">
       <span class="badge-dot hidden" id="navCartBadge">0</span>
-      <span class="nav-icon">🛍</span>
+      <span class="nav-icon">🛒</span>
       <span>Savat</span>
     </button>
     <button type="button" id="navFavorites" class="nav-item" onclick="openTab('favorites')">
-      <span class="nav-icon">♡</span>
+      <span class="nav-icon">❤️</span>
       <span>Sevimlilar</span>
     </button>
     <button type="button" id="navProfile" class="nav-item" onclick="openTab('profile')">
@@ -666,6 +755,7 @@
     let wallet = { available_balance: 5000, held_balance: 0 };
     let pendingCardOrder = null;
     let activeComfortMetrics = ["Sifat", "Reyting", "Talab"];
+    let supportPollTimer = null;
 
     function getActiveStoreId() {
       const params = new URLSearchParams(window.location.search);
@@ -1499,302 +1589,4 @@
           '<div class="hud-meters">' +
             '<div class="hud-m-row"><span class="hud-m-lbl">' + esc(activeComfortMetrics[0]) + '</span><div class="hud-m-bar"><div class="hud-m-fill" style="width:90%;"></div></div><span class="hud-m-val">PRO</span></div>' +
             '<div class="hud-m-row"><span class="hud-m-lbl">' + esc(activeComfortMetrics[1]) + '</span><div class="hud-m-bar"><div class="hud-m-fill" style="width:' + ratePct + '%;"></div></div><span class="hud-m-val">' + rat.avg + '</span></div>' +
-            '<div class="hud-m-row"><span class="hud-m-lbl">' + esc(activeComfortMetrics[2]) + '</span><div class="hud-m-bar"><div class="hud-m-fill" style="width:' + interestPct + '%;"></div></div><span class="hud-m-val">' + interestPct + '%</span></div>' +
-          '</div>' +
-          '<div class="p-desc">' + esc(desc) + '</div>' +
-          stockHtml +
-          '<div class="p-price-row"><span class="p-price">' + price.toLocaleString() + ' UZS</span>' + oldPriceHtml + '</div>' +
-          actionHtml +
-        '</div>' +
-      '</div>';
-    }
-
-    function renderHome() {
-      const q = (document.getElementById('homeSearch').value || '').trim().toLowerCase();
-      const list = products.filter(function(p) {
-        const title = String(p.name_uz || p.name_ru || p.name || '').toLowerCase();
-        const shortN = String(p.short_note || '').toLowerCase();
-        return !q || title.indexOf(q) !== -1 || shortN.indexOf(q) !== -1;
-      });
-      document.getElementById('homeGrid').innerHTML = list.length
-        ? list.map(productCardHtml).join('')
-        : '<div style="color:#64748b;font-size:13px;">Mahsulot topilmadi</div>';
-    }
-
-    function renderCategories() {
-      const cats = ['Barchasi'];
-      products.forEach(function(p) {
-        const c = String(p.category || '').trim();
-        if (c && cats.indexOf(c) === -1) cats.push(c);
-      });
-      document.getElementById('categoryBar').innerHTML = cats.map(function(c) {
-        return '<button type="button" class="cat-btn' + (c === selectedCategory ? ' active' : '') + '" onclick="selectedCategory=\'' + esc(c) + '\'; renderCategories(); renderCatalog();">' + esc(c) + '</button>';
-      }).join('');
-    }
-
-    function renderCatalog() {
-      const q = (document.getElementById('catalogSearch').value || '').trim().toLowerCase();
-      const list = products.filter(function(p) {
-        const title = String(p.name_uz || p.name_ru || p.name || '').toLowerCase();
-        const shortN = String(p.short_note || '').toLowerCase();
-        const cat = String(p.category || '').trim();
-        return (selectedCategory === 'Barchasi' || cat === selectedCategory) && (!q || title.indexOf(q) !== -1 || shortN.indexOf(q) !== -1);
-      });
-      document.getElementById('catalogGrid').innerHTML = list.length
-        ? list.map(productCardHtml).join('')
-        : '<div style="color:#64748b;font-size:13px;">Mahsulot topilmadi</div>';
-    }
-
-    function renderFavoritesTab() {
-      const list = products.filter(function(p) { return myLikedIds.indexOf(Number(p.id)) !== -1; });
-      document.getElementById('favoritesGrid').innerHTML = list.length
-        ? list.map(productCardHtml).join('')
-        : '<div style="color:#64748b;font-size:13px;">Yoqtirilgan mahsulotlar hali yo\'q</div>';
-    }
-
-    function getCartSummary() {
-      const items = [];
-      let totalCount = 0;
-      let totalPrice = 0;
-
-      products.forEach(function(p) {
-        const pid = Number(p.id);
-        const qty = cart[pid] || 0;
-        if (qty > 0) {
-          const title = p.name_uz || p.name_ru || p.name || 'Mahsulot';
-          const unitPrice = Number(p.price) || 0;
-          const lineTotal = unitPrice * qty;
-          totalCount += qty;
-          totalPrice += lineTotal;
-          items.push({ product_id: pid, name: title, unit: p.unit || 'dona', qty: qty, price: lineTotal });
-        }
-      });
-      return { items: items, totalCount: totalCount, totalPrice: totalPrice };
-    }
-
-    function updateCartBadges() {
-      const s = getCartSummary();
-      document.getElementById('topCartCount').textContent = s.totalCount;
-      const badge = document.getElementById('navCartBadge');
-      badge.textContent = s.totalCount;
-      badge.classList.toggle('hidden', s.totalCount === 0);
-      document.getElementById('cartTotalLabel').textContent = s.totalPrice.toLocaleString() + ' UZS';
-      renderPaymentRuleHint();
-    }
-
-    function renderCartTab() {
-      updateCartBadges();
-      const s = getCartSummary();
-      const box = document.getElementById('cartItemsList');
-      if (!s.items.length) {
-        box.innerHTML = '<div style="color:#64748b;font-size:13px;">Savat bo\'sh</div>';
-        return;
-      }
-      box.innerHTML = s.items.map(function(it) {
-        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;">' +
-          '<div><strong>' + esc(it.name) + '</strong> <span style="opacity:0.7;">(x' + it.qty + ')</span></div>' +
-          '<div style="display:flex;align-items:center;gap:8px;">' +
-            '<strong>' + Number(it.price).toLocaleString() + ' UZS</strong>' +
-            '<button type="button" class="qty-btn" onclick="changeCartQty(' + it.product_id + ', -1)">-</button>' +
-            '<button type="button" class="qty-btn" onclick="changeCartQty(' + it.product_id + ', 1)">+</button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-    }
-
-    async function loadMyOrders() {
-      const box = document.getElementById('myOrdersList');
-      try {
-        const [ordRes, holdRes] = await Promise.all([
-          fetch(SUPABASE_URL + '/rest/v1/orders?select=*&order=id.desc&limit=15', { headers: HEADERS }),
-          fetch(SUPABASE_URL + '/rest/v1/order_holds?select=*', { headers: HEADERS })
-        ]);
-        const data = await ordRes.json();
-        const holds = await holdRes.json();
-        const holdByOrder = {};
-        if (Array.isArray(holds)) {
-          holds.forEach(function(h) { holdByOrder[String(h.order_number)] = h; });
-        }
-
-        const mine = (Array.isArray(data) ? data : []).filter(function(o) {
-          if (!tgUser || !o.meta || !o.meta.tg_user_id) return true;
-          return Number(o.meta.tg_user_id) === Number(tgUser.id);
-        });
-        if (!mine.length) {
-          box.innerHTML = 'Hozircha buyurtmalar yo\'q.';
-          return;
-        }
-        box.innerHTML = mine.map(function(o) {
-          const ordNum = String(o.order_number || o.id);
-          const h = holdByOrder[ordNum];
-          const holdActions = (h && h.status === 'held')
-            ? '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">' +
-                '<span style="font-size:11px;color:#f59e0b;">Garovda: <strong>' + Number(h.hold_amount).toLocaleString() + '</strong> birlik</span>' +
-                '<button type="button" onclick="settleCashHoldOrder(\'' + esc(ordNum) + '\')" class="mini-btn" style="background:#047857;color:#fff;">Naqt to\'landi</button>' +
-                '<button type="button" onclick="releaseCashHoldOrder(\'' + esc(ordNum) + '\')" class="mini-btn" style="background:#fee2e2;color:#b91c1c;">Mahsulot olinmadi</button>' +
-              '</div>'
-            : '';
-
-          return '<div style="padding:8px 0;border-bottom:1px solid rgba(148,163,184,0.2);">' +
-            '<div style="display:flex;justify-content:space-between;">' +
-              '<div><strong>#' + esc(ordNum) + '</strong> • ' + esc(o.payment_method || '') + ' • ' + esc(o.status || 'Yangi') + '</div>' +
-              '<strong>' + Number(o.total_price || o.total || 0).toLocaleString() + ' UZS</strong>' +
-            '</div>' +
-            holdActions +
-          '</div>';
-        }).join('');
-      } catch (e) {
-        box.innerHTML = 'Buyurtmalarni yuklab bo\'lmadi.';
-      }
-    }
-
-    async function confirmPendingCardOrder() {
-      if (!pendingCardOrder) return;
-      const btn = document.getElementById('confirmCardPaidBtn');
-      btn.disabled = true;
-      try {
-        await fetch(SUPABASE_URL + '/rest/v1/orders?order_number=eq.' + encodeURIComponent(pendingCardOrder.orderNumber), {
-          method: 'PATCH',
-          headers: HEADERS,
-          body: JSON.stringify({ status: 'Yopilgan' })
-        });
-
-        await recordShopSaleToLedger({
-          storeId: getActiveStoreId(),
-          amount: pendingCardOrder.totalAmount,
-          provider: pendingCardOrder.paymentMethod,
-          orderId: pendingCardOrder.createdOrderId,
-          note: "Buyurtma #" + pendingCardOrder.orderNumber + " (" + pendingCardOrder.name + ")"
-        });
-
-        pendingCardOrder = null;
-        document.getElementById('pendingCardPaymentBox').classList.add('hidden');
-        cart = {};
-        saveLocal();
-        refreshAllViews();
-        renderCartTab();
-        showToast("To'lov tasdiqlandi va zakaz yopildi!");
-        openTab('profile');
-      } catch (e) {
-        alert("To'lovni tasdiqlashda xato: " + e.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function cancelPendingCardOrder() {
-      if (!pendingCardOrder) return;
-      try {
-        await fetch(SUPABASE_URL + '/rest/v1/orders?order_number=eq.' + encodeURIComponent(pendingCardOrder.orderNumber), {
-          method: 'PATCH',
-          headers: HEADERS,
-          body: JSON.stringify({ status: 'Bekor qilingan' })
-        });
-      } catch (e) {}
-      pendingCardOrder = null;
-      document.getElementById('pendingCardPaymentBox').classList.add('hidden');
-      showToast("To'lov kutilayotgan buyurtma bekor qilindi");
-    }
-
-    async function submitCustomerOrder() {
-      const s = getCartSummary();
-      if (!s.items.length) { alert("Avval savatga mahsulot qo'shing!"); return; }
-      const name = document.getElementById('cName').value.trim();
-      const phone = document.getElementById('cPhone').value.trim();
-      if (!name || !phone) { alert("Ism va telefon raqamingizni kiriting!"); return; }
-
-      const paymentMethod = document.getElementById('cPayment').value;
-      const totalAmount = Number(s.totalPrice) || 0;
-      const holdAmount = calcHoldAmount(totalAmount);
-
-      if (paymentMethod === 'Naqd') {
-        await loadCustomerWallet();
-        if ((Number(wallet.available_balance) || 0) < holdAmount) {
-          alert(
-            "Naqd buyurtma uchun bot shotingizda kamida " + holdAmount.toLocaleString() +
-            " birlik garov mablag'i bo'lishi kerak! Hozir mavjud: " +
-            Number(wallet.available_balance || 0).toLocaleString() + " birlik."
-          );
-          return;
-        }
-      }
-
-      const btn = document.getElementById('submitOrderBtn');
-      btn.disabled = true;
-      btn.textContent = 'Yuborilmoqda...';
-
-      try {
-        const orderNumber = String(Math.floor(100000 + Math.random() * 900000));
-        const isCard = isCardOrOnlinePayment(paymentMethod);
-        const initialStatus = isCard ? 'To\'lov kutilmoqda' : 'Garovda (Naqd kutilmoqda)';
-
-        const payload = {
-          order_number: orderNumber,
-          customer_name: name,
-          customer_phone: phone,
-          items: s.items,
-          subtotal: totalAmount,
-          total: totalAmount,
-          total_price: totalAmount,
-          payment_method: paymentMethod,
-          delivery_type: document.getElementById('cDelivery').value,
-          branch: 'Asosiy ombor',
-          platform: 'Telegram',
-          status: initialStatus,
-          note: document.getElementById('cNote').value.trim(),
-          meta: {
-            source: 'telegram_mini_app',
-            tg_user_id: tgUser ? tgUser.id : getCustomerUid(),
-            tg_username: tgUser && tgUser.username ? tgUser.username : null,
-            hold_amount: paymentMethod === 'Naqd' ? holdAmount : 0
-          }
-        };
-
-        const res = await fetch(SUPABASE_URL + '/rest/v1/orders', {
-          method: 'POST',
-          headers: Object.assign({}, HEADERS, { 'Prefer': 'return=representation' }),
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-
-        const createdOrders = await res.json();
-        const createdOrderId = (Array.isArray(createdOrders) && createdOrders[0] && createdOrders[0].id)
-          ? createdOrders[0].id
-          : orderNumber;
-
-        if (isCard) {
-          pendingCardOrder = {
-            orderNumber: orderNumber,
-            createdOrderId: createdOrderId,
-            totalAmount: totalAmount,
-            paymentMethod: paymentMethod,
-            name: name
-          };
-          document.getElementById('pendingCardText').innerHTML =
-            'Buyurtma <strong>#' + esc(orderNumber) + '</strong> uchun <strong>' + totalAmount.toLocaleString() + ' UZS</strong> ' +
-            '(' + esc(paymentMethod) + ') to\'lovini o\'tkazing va quyidagi tugmani bosing.';
-          document.getElementById('pendingCardPaymentBox').classList.remove('hidden');
-          showToast("Summani to'lang, shundan keyin zakaz yopiladi");
-          return;
-        }
-
-        await createOrderHold(orderNumber, totalAmount, paymentMethod, holdAmount);
-
-        cart = {};
-        saveLocal();
-        refreshAllViews();
-        renderCartTab();
-        showToast("Garovga " + holdAmount.toLocaleString() + " birlik olindi. Zakaz rasmiylashtirildi!");
-        openTab('profile');
-      } catch (e) {
-        alert("Buyurtma yuborishda xato: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Buyurtmani rasmiylashtirish';
-      }
-    }
-
-    loadShopProducts();
-  </script>
-</body>
-</html>
+            '<div class="hud-m-row"><span class="hud-m-lbl">' + esc(activeComfortMetrics[2]) + '</span><div class="hud-m-bar"><div class="hud-m-fill" style="width:' + interestPct + '%;"></div>
