@@ -2899,19 +2899,104 @@ ALL_VIEWS.push("platformView");
       renderChatSection();
     }
 
-    function sendChatMessage() {
-      const inp = document.getElementById("chatMessageInput");
-      const txt = inp.value.trim();
-      if (!txt) return;
-      const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
-      if (!allMsgs[selectedChatCustomer]) allMsgs[selectedChatCustomer] = [];
-      allMsgs[selectedChatCustomer].push({ text: txt, time: fmtDateTime(new Date().toISOString()) });
-      localStorage.setItem(CHAT_MSGS_KEY, JSON.stringify(allMsgs));
-      inp.value = "";
-      renderChatSection();
-      showToast("Xabar saqlandi");
+    function resolveChatTelegramId(customerNameOrId) {
+      if (!customerNameOrId) return "";
+      const raw = String(customerNameOrId).trim();
+      if (/^-?\d{6,15}$/.test(raw)) return raw;
+
+      const pools = [
+        window.customers,
+        window.allCustomers,
+        window.chatCustomers,
+        window.orders,
+        window.allOrders
+      ];
+      const needle = raw.toLowerCase();
+
+      for (const list of pools) {
+        if (!Array.isArray(list)) continue;
+        for (const item of list) {
+          if (!item || typeof item !== "object") continue;
+          const names = [
+            item.name,
+            item.full_name,
+            item.customer_name,
+            item.customerName,
+            item.phone,
+            item.customer_phone
+          ]
+            .filter(Boolean)
+            .map(v => String(v).trim().toLowerCase());
+
+          if (names.includes(needle) || names.some(n => n.includes(needle))) {
+            const tgId = extractCustomerTgChatId(item);
+            if (tgId) return tgId;
+          }
+        }
+      }
+      return "";
     }
 
+    async function sendChatMessage() {
+      const inp = document.getElementById("chatMessageInput");
+      const txt = inp ? inp.value.trim() : "";
+      if (!txt) return;
+
+      const targetKey = selectedChatCustomer || "Umumiy";
+      const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
+      if (!allMsgs[targetKey]) allMsgs[targetKey] = [];
+      allMsgs[targetKey].push({
+        text: txt,
+        time: fmtDateTime(new Date().toISOString())
+      });
+      localStorage.setItem(CHAT_MSGS_KEY, JSON.stringify(allMsgs));
+
+      if (inp) inp.value = "";
+      renderChatSection();
+
+      const chatId = resolveChatTelegramId(targetKey);
+      const token = getSavedBotToken();
+
+      if (!token) {
+        showToast("Xabar saqlandi (bot tokeni kiritilmagan)");
+        return;
+      }
+      if (!chatId) {
+        showToast("Xabar saqlandi (mijozning Telegram ID topilmadi)");
+        return;
+      }
+
+      try {
+        const shopUrl =
+          document.getElementById("cfgShopUrl")?.value?.trim() ||
+          "https://kaxxar94-bot.github.io/Omborchi/shop.html";
+        const replyMarkup = shopUrl.startsWith("https://")
+          ? {
+              inline_keyboard: [
+                [{ text: "Ko'rish", web_app: { url: shopUrl } }]
+              ]
+            }
+          : undefined;
+
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: txt,
+            ...(replyMarkup ? { reply_markup: replyMarkup } : {})
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast("Xabar Telegram'ga yuborildi");
+        } else {
+          showToast("Chat saqlandi, TG: " + (data.description || "xato"));
+        }
+      } catch (err) {
+        showToast("Chat saqlandi, TG ulanish xatosi");
+      }
+    }
     function renderMarketingSection() {
       const tbody = document.getElementById("marketingTableBody");
       if (!tbody) return;
