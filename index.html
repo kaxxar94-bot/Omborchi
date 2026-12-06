@@ -2893,7 +2893,32 @@ ALL_VIEWS.push("platformView");
         ? msgs.map(m => `<div style="margin-bottom:8px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><div>${escapeHtml(m.text)}</div><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${escapeHtml(m.time)}</div></div>`).join("")
         : `<div style="color:#94a3b8;">Hozircha xabar yo'q.</div>`;
     }
+let adminChatPollTimer = null;
 
+async function syncChatMessagesFromSupabase() {
+  try {
+    const targetId = resolveChatTelegramId(selectedChatCustomer || 'Qobiljon 1101') || '690191741';
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/chat_messages?telegram_id=eq.' + encodeURIComponent(targetId) + '&order=id.asc',
+      { headers: headers }
+    );
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !selectedChatCustomer) return;
+
+    const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
+    allMsgs[selectedChatCustomer] = rows.map(r => ({
+      text: (r.sender === 'customer' ? '👤 Mijoz: ' : '🛡️ Admin: ') + r.text,
+      time: r.created_at ? fmtDateTime(r.created_at) : ''
+    }));
+    localStorage.setItem(CHAT_MSGS_KEY, JSON.stringify(allMsgs));
+    renderChatSection();
+  } catch (e) {}
+}
+
+if (!adminChatPollTimer) {
+  adminChatPollTimer = setInterval(syncChatMessagesFromSupabase, 3000);
+}
     function selectChatCustomer(name) {
       selectedChatCustomer = name;
       renderChatSection();
@@ -2955,6 +2980,7 @@ if (raw.toLowerCase().includes("qobiljon")) return "690191741";
       renderChatSection();
 
       const chatId = resolveChatTelegramId(targetKey);
+      fetch(SUPABASE_URL + '/rest/v1/chat_messages', { method: 'POST', headers: { ...headers, 'Prefer': 'return=minimal' }, body: JSON.stringify({ customer_name: targetKey, telegram_id: String(chatId || '690191741'), sender: 'admin', text: txt }) }).then(() => syncChatMessagesFromSupabase()).catch(() => {});
       const token = getSavedBotToken();
 
       if (!token) {
