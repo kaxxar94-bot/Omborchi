@@ -3453,5 +3453,120 @@ let chatCustomerIdMap = {};
       }
     };
     </script>
+  <style id="avatar-3d-theme">
+  body, .app-shell, .main-content, main {
+    background: radial-gradient(circle at 20% 15%, #072936 0%, #03121a 55%, #02090e 100%) !important;
+    color: #e6fffb !important;
+  }
+  .sidebar, aside, nav {
+    background: rgba(5, 25, 34, 0.78) !important;
+    backdrop-filter: blur(18px) !important;
+    border-right: 1px solid rgba(56, 248, 214, 0.28) !important;
+    box-shadow: 0 0 30px rgba(6, 182, 212, 0.16) !important;
+  }
+  .sidebar *, aside * { color: #ccfbf1 !important; }
+  .sidebar .active, aside .active {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(6, 182, 212, 0.25)) !important;
+    border: 1px solid rgba(56, 248, 214, 0.75) !important;
+    box-shadow: 0 0 18px rgba(45, 212, 191, 0.35) !important;
+  }
+  .card, .panel, .stat-card, .box, table, .table-wrap, [class*="card"] {
+    background: rgba(7, 29, 39, 0.68) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(56, 248, 214, 0.26) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(56, 248, 214, 0.08) !important;
+    color: #e6fffb !important;
+    border-radius: 16px !important;
+  }
+  h1, h2, h3, h4, th, td, label, span, p, div { color: #e6fffb; }
+  input, select, textarea {
+    background: rgba(4, 20, 28, 0.85) !important;
+    border: 1px solid rgba(56, 248, 214, 0.35) !important;
+    color: #f0fdfa !important;
+    border-radius: 12px !important;
+  }
+  .btn-primary, button[style*="#047857"], button[style*="#059669"] {
+    background: linear-gradient(135deg, #0d9488, #06b6d4) !important;
+    border: 1px solid rgba(94, 234, 212, 0.7) !important;
+    box-shadow: 0 0 16px rgba(20, 184, 166, 0.45) !important;
+    color: #fff !important;
+  }
+  .btn-secondary {
+    background: rgba(9, 36, 48, 0.75) !important;
+    border: 1px solid rgba(56, 248, 214, 0.3) !important;
+    color: #99f6e4 !important;
+  }
+</style>
+
+<script>
+(function mountAvatarChatWorkspace() {
+  const chatView = document.getElementById("chatView");
+  if (!chatView || document.getElementById("avatarChatWorkspace")) return;
+
+  const cfg = typeof getAvatarChatSettings === "function" ? getAvatarChatSettings() : {
+    autoReply: true, soundAlert: true, telegramActive: true, instagramActive: false,
+    quickReplies: ["Buyurtma holati", "Narxi", "Manzil", "Rahmat!"]
+  };
+
+  chatView.innerHTML = `
+    <div id="avatarChatWorkspace" style="display:grid;grid-template-columns:280px 1fr 270px;gap:16px;min-height:78vh;align-items:stretch;">
+      <!-- 1-ustun: Suhbatlar -->
+      <div class="card" style="padding:14px;display:flex;flex-direction:column;">
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px;color:#5eead4;">Suhbatlar</div>
+        <input type="text" placeholder="Qidiruv..." oninput="avatarChatSearch=this.value;renderAvatarChatUI();" style="width:100%;padding:9px 12px;margin-bottom:10px;" />
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <button type="button" class="btn-secondary" style="flex:1;padding:6px;font-size:11px;" onclick="avatarChatFilter='all';renderAvatarChatUI();">Barchasi</button>
+          <button type="button" class="btn-secondary" style="flex:1;padding:6px;font-size:11px;" onclick="avatarChatFilter='telegram';renderAvatarChatUI();">Telegram</button>
+          <button type="button" class="btn-secondary" style="flex:1;padding:6px;font-size:11px;" onclick="avatarChatFilter='instagram';renderAvatarChatUI();">Instagram</button>
+        </div>
+        <div id="chatCustomersList" style="flex:1;overflow-y:auto;"></div>
+      </div>
+
+      <!-- 2-ustun: Markaziy 3D Chat -->
+      <div class="card" style="padding:14px;display:flex;flex-direction:column;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(56,248,214,0.22);margin-bottom:10px;">
+          <div id="chatSelectedTitle" style="font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;">Chat</div>
+          <span style="font-size:11px;color:#5eead4;">Telegram & Instagram</span>
+        </div>
+        <div id="chatMessagesBox" style="flex:1;min-height:360px;max-height:54vh;overflow-y:auto;padding:8px;"></div>
+        <div id="avatarQuickRepliesBar" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;"></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label style="cursor:pointer;padding:9px 11px;border-radius:12px;border:1px solid rgba(56,248,214,0.35);background:rgba(9,36,48,0.8);" title="Rasm yuborish">
+            📎<input type="file" accept="image/*" style="display:none;" onchange="handleChatImageFileSelected(this)" />
+          </label>
+          <button type="button" id="avatarVoiceBtn" onclick="toggleVoiceRecording()" style="padding:9px 11px;border-radius:12px;border:1px solid rgba(56,248,214,0.35);background:rgba(9,36,48,0.8);color:#99f6e4;cursor:pointer;" title="Ovozli xabar">🎙️</button>
+          <input id="chatMessageInput" type="text" placeholder="Xabar yozing..." onkeydown="if(event.key==='Enter')sendChatMessage();" style="flex:1;padding:10px 12px;" />
+          <button type="button" class="btn-primary" onclick="sendChatMessage()" style="padding:10px 16px;border-radius:12px;cursor:pointer;">➤</button>
+        </div>
+      </div>
+
+      <!-- 3-ustun: Chat sozlamalari -->
+      <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:15px;font-weight:700;color:#5eead4;">Chat sozlamalari</div>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <span>Avto-javob</span>
+          <input id="cfgAutoReply" type="checkbox" ${cfg.autoReply ? "checked" : ""} onchange="saveAvatarChatSettingsFromUI()" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <span>Yangi xabar ovozi</span>
+          <input id="cfgSoundAlert" type="checkbox" ${cfg.soundAlert ? "checked" : ""} onchange="saveAvatarChatSettingsFromUI()" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <span>Telegram ulanishi</span>
+          <input id="cfgTelegram" type="checkbox" ${cfg.telegramActive ? "checked" : ""} onchange="saveAvatarChatSettingsFromUI()" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <span>Instagram Direct (n8n)</span>
+          <input id="cfgInstagram" type="checkbox" ${cfg.instagramActive ? "checked" : ""} onchange="saveAvatarChatSettingsFromUI()" />
+        </label>
+        <div style="font-size:12px;color:#99f6e4;margin-top:4px;">Tezkor javob shablonlari:</div>
+        <textarea id="cfgQuickReplies" rows="4" style="width:100%;padding:8px;font-size:12px;">${(cfg.quickReplies || []).join("\n")}</textarea>
+        <button type="button" class="btn-primary" onclick="saveAvatarChatSettingsFromUI()" style="padding:9px;border-radius:12px;cursor:pointer;">Saqlash</button>
+      </div>
+    </div>
+  `;
+  if (typeof renderAvatarChatUI === "function") renderAvatarChatUI();
+})();
+</script>
 </body>
 </html>
