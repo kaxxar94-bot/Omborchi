@@ -3503,57 +3503,64 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     50% { transform: translateY(-4px); }
   }
 
-  @keyframes starTwinkle {
-    0%, 100% { opacity: 0.72; }
-    50% { opacity: 1; }
+  @keyframes subtleBgDrift {
+    0% {
+      transform: translate3d(0px, 0px, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(-16px, -12px, 0) scale(1.03);
+    }
+    100% {
+      transform: translate3d(0px, 0px, 0) scale(1);
+    }
   }
 
-  /* 1-QAVAT: Galaktika tumanligi va chuqur koinot foni */
+  @keyframes starSoftPulse {
+    0%, 100% { opacity: 0.58; }
+    50% { opacity: 0.88; }
+  }
+
+  /* 1-QAVAT: Oldingi xovorang-firuzaviy chuqur fon */
   html, body {
     min-height: 100vh;
     background:
-      radial-gradient(ellipse 55% 42% at 62% 48%, rgba(56, 189, 248, 0.26), rgba(37, 99, 235, 0.14) 52%, transparent 78%),
-      radial-gradient(ellipse 46% 36% at 38% 34%, rgba(139, 92, 246, 0.22), rgba(79, 70, 229, 0.10) 55%, transparent 80%),
-      radial-gradient(ellipse 52% 40% at 72% 72%, rgba(20, 184, 166, 0.18), rgba(6, 182, 212, 0.08) 58%, transparent 82%),
-      radial-gradient(circle at 22% 78%, rgba(99, 102, 241, 0.16), transparent 55%),
-      linear-gradient(145deg, #040d21 0%, #051633 48%, #020814 100%) !important;
+      radial-gradient(circle at 18% 20%, rgba(34, 211, 238, 0.24), transparent 38%),
+      radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.20), transparent 42%),
+      radial-gradient(circle at 52% 82%, rgba(6, 182, 212, 0.16), transparent 48%),
+      linear-gradient(155deg, #041b26 0%, #020e16 58%, #01070c 100%) !important;
     background-attachment: fixed !important;
     color: #f0fdfa !important;
   }
 
-  /* Notekis tarqalgan mayda va yorqin koinot yulduzlari */
+  /* Sekin qimirlaydigan mayda yulduzlar va yengil nur qatlami */
   body::before {
     content: "";
     position: fixed;
-    inset: 0;
+    inset: -24px;
     pointer-events: none;
     z-index: 0;
     background-image:
-      radial-gradient(1.5px 1.5px at 8% 14%, #ffffff, transparent),
-      radial-gradient(1px 1px at 17% 63%, #e0f2fe, transparent),
-      radial-gradient(2px 2px at 24% 29%, #bae6fd, transparent),
-      radial-gradient(1px 1px at 31% 84%, #ffffff, transparent),
-      radial-gradient(1.6px 1.6px at 42% 19%, #f5d0fe, transparent),
-      radial-gradient(1px 1px at 47% 52%, #ffffff, transparent),
-      radial-gradient(2.2px 2.2px at 56% 37%, #ffffff, transparent),
-      radial-gradient(1px 1px at 63% 76%, #a5f3fc, transparent),
-      radial-gradient(1.8px 1.8px at 71% 15%, #ffffff, transparent),
-      radial-gradient(1px 1px at 78% 58%, #e9d5ff, transparent),
-      radial-gradient(2px 2px at 86% 33%, #ffffff, transparent),
-      radial-gradient(1.2px 1.2px at 92% 79%, #cffafe, transparent),
-      radial-gradient(1px 1px at 13% 91%, #ffffff, transparent),
-      radial-gradient(1.5px 1.5px at 36% 44%, #e0e7ff, transparent),
-      radial-gradient(1px 1px at 53% 88%, #ffffff, transparent),
-      radial-gradient(1.7px 1.7px at 67% 24%, #f0f9ff, transparent),
-      radial-gradient(1px 1px at 83% 66%, #ffffff, transparent),
-      radial-gradient(1.4px 1.4px at 95% 12%, #ddd6fe, transparent),
-      radial-gradient(1px 1px at 28% 71%, #ffffff, transparent),
-      radial-gradient(1.5px 1.5px at 49% 68%, #99f6e4, transparent),
-      radial-gradient(1px 1px at 75% 47%, #ffffff, transparent),
-      radial-gradient(1.8px 1.8px at 89% 92%, #e0f2fe, transparent);
-    background-size: 420px 360px;
+      radial-gradient(1.5px 1.5px at 9% 16%, rgba(255, 255, 255, 0.9), transparent),
+      radial-gradient(1px 1px at 19% 64%, rgba(153, 246, 228, 0.8), transparent),
+      radial-gradient(2px 2px at 27% 31%, rgba(165, 243, 252, 0.85), transparent),
+      radial-gradient(1px 1px at 34% 83%, rgba(255, 255, 255, 0.8), transparent),
+      radial-gradient(1.5px 1.5px at 44% 21%, rgba(94, 234, 212, 0.8), transparent),
+      radial-gradient(1px 1px at 49% 54%, rgba(255, 255, 255, 0.75), transparent),
+      radial-gradient(2px 2px at 58% 36%, rgba(255, 255, 255, 0.92), transparent),
+      radial-gradient(1px 1px at 65% 74%, rgba(103, 232, 249, 0.8), transparent),
+      radial-gradient(1.6px 1.6px at 73% 17%, rgba(255, 255, 255, 0.85), transparent),
+      radial-gradient(1px 1px at 80% 59%, rgba(153, 246, 228, 0.75), transparent),
+      radial-gradient(1.8px 1.8px at 87% 34%, rgba(255, 255, 255, 0.88), transparent),
+      radial-gradient(1.2px 1.2px at 93% 78%, rgba(165, 243, 252, 0.8), transparent),
+      radial-gradient(1px 1px at 14% 89%, rgba(255, 255, 255, 0.75), transparent),
+      radial-gradient(1.4px 1.4px at 39% 46%, rgba(204, 251, 241, 0.8), transparent),
+      radial-gradient(1px 1px at 55% 87%, rgba(255, 255, 255, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 69% 26%, rgba(240, 253, 250, 0.85), transparent),
+      radial-gradient(1px 1px at 84% 68%, rgba(255, 255, 255, 0.75), transparent),
+      radial-gradient(1.3px 1.3px at 94% 14%, rgba(153, 246, 228, 0.8), transparent);
+    background-size: 460px 380px;
     background-repeat: repeat;
-    animation: starTwinkle 4.5s ease-in-out infinite;
+    animation: subtleBgDrift 28s ease-in-out infinite, starSoftPulse 7s ease-in-out infinite;
   }
 
   /* ORTIQCHA 3-QAVAT RAMKALARNI YO'QOTISH */
@@ -3570,17 +3577,17 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     z-index: 1;
   }
 
-  /* Chap menyu - shaffof matoviy oyna */
+  /* Chap menyu - shaffof xovorang oyna */
   .sidebar, aside, nav {
-    background: linear-gradient(180deg, rgba(8, 34, 54, 0.34), rgba(4, 18, 32, 0.28)) !important;
-    backdrop-filter: blur(12px) saturate(150%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-    border: 1px solid rgba(125, 249, 226, 0.34) !important;
+    background: linear-gradient(180deg, rgba(6, 33, 45, 0.42), rgba(3, 18, 26, 0.34)) !important;
+    backdrop-filter: blur(14px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.34) !important;
     border-radius: 18px !important;
     margin: 10px 0 10px 10px !important;
     box-shadow:
       0 20px 40px rgba(0, 0, 0, 0.5),
-      inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+      inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
   }
 
   .sidebar *, aside * { color: #ecfeff !important; }
@@ -3592,30 +3599,30 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
   }
 
   .sidebar .active, aside .active {
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(6, 182, 212, 0.22)) !important;
-    border: 1px solid rgba(125, 249, 226, 0.85) !important;
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.36), rgba(6, 182, 212, 0.24)) !important;
+    border: 1px solid rgba(94, 234, 212, 0.85) !important;
     border-radius: 12px !important;
     box-shadow: 0 0 18px rgba(45, 212, 191, 0.35) !important;
   }
 
-  /* 2-QAVAT: Matoviy shisha kartochkalar */
+  /* 2-QAVAT: Shaffof xovorang kartochkalar */
   .card, .stat-card, .kpi-card, table, #avatarChatWorkspace > div {
-    background: linear-gradient(155deg, rgba(12, 46, 66, 0.26) 0%, rgba(5, 22, 36, 0.20) 100%) !important;
-    backdrop-filter: blur(10px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
-    border: 1px solid rgba(125, 249, 226, 0.38) !important;
-    border-top-color: rgba(186, 230, 253, 0.68) !important;
+    background: linear-gradient(155deg, rgba(9, 41, 56, 0.34) 0%, rgba(4, 22, 32, 0.26) 100%) !important;
+    backdrop-filter: blur(12px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(155%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.36) !important;
+    border-top-color: rgba(165, 243, 252, 0.6) !important;
     border-radius: 18px !important;
     color: #f0fdfa !important;
     box-shadow:
       0 18px 38px rgba(0, 0, 0, 0.48),
-      inset 0 1px 1px rgba(255, 255, 255, 0.24),
-      inset 0 0 20px rgba(94, 234, 212, 0.08) !important;
+      inset 0 1px 1px rgba(255, 255, 255, 0.2),
+      inset 0 0 20px rgba(45, 212, 191, 0.08) !important;
     animation: floatHolo 7s ease-in-out infinite;
   }
 
   .card .card, .card [class*="box"], .card [class*="inner"] {
-    background: rgba(6, 26, 40, 0.22) !important;
+    background: rgba(5, 24, 34, 0.24) !important;
     box-shadow: none !important;
     animation: none !important;
   }
@@ -3625,42 +3632,41 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
 
   #chatMessagesBox > div > div {
     backdrop-filter: blur(8px) !important;
-    background: rgba(10, 42, 60, 0.36) !important;
-    border-color: rgba(125, 249, 226, 0.42) !important;
+    background: rgba(8, 36, 49, 0.42) !important;
+    border-color: rgba(94, 234, 212, 0.38) !important;
   }
 
   h1, h2, h3, h4, th, td, label, span, p, div {
     color: #f0fdfa !important;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
   }
 
   input, select, textarea {
-    background: rgba(4, 22, 36, 0.38) !important;
+    background: rgba(3, 20, 29, 0.46) !important;
     backdrop-filter: blur(8px) !important;
-    border: 1px solid rgba(125, 249, 226, 0.42) !important;
+    border: 1px solid rgba(94, 234, 212, 0.4) !important;
     color: #ffffff !important;
     border-radius: 12px !important;
   }
 
   input::placeholder, textarea::placeholder {
     color: #ccfbf1 !important;
-    opacity: 0.78 !important;
+    opacity: 0.75 !important;
   }
 
   .btn-primary, button[style*="#047857"], button[style*="#059669"] {
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.75), rgba(8, 145, 178, 0.75)) !important;
-    border: 1px solid rgba(165, 243, 252, 0.85) !important;
-    box-shadow: 0 0 18px rgba(45, 212, 191, 0.42) !important;
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.78), rgba(8, 145, 178, 0.78)) !important;
+    border: 1px solid rgba(153, 246, 228, 0.8) !important;
+    box-shadow: 0 0 18px rgba(20, 184, 166, 0.45) !important;
     color: #ffffff !important;
   }
 
   .btn-secondary {
-    background: rgba(8, 36, 52, 0.36) !important;
-    border: 1px solid rgba(125, 249, 226, 0.38) !important;
+    background: rgba(7, 34, 46, 0.42) !important;
+    border: 1px solid rgba(94, 234, 212, 0.36) !important;
     color: #ccfbf1 !important;
   }
 </style>
-
 <script>
 (function mountAvatarChatWorkspace() {
   const chatView = document.getElementById("chatView");
