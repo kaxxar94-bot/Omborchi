@@ -3666,6 +3666,52 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     border: 1px solid rgba(94, 234, 212, 0.36) !important;
     color: #ccfbf1 !important;
   }
+  /* JADVALLAR VA FILTR TUGMALARI UCHUN SHAFFOF XOVORANG DIZAYN */
+  table, thead, tbody, tr, th, td {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: rgba(94, 234, 212, 0.22) !important;
+  }
+
+  thead, thead tr, thead th {
+    background: rgba(13, 148, 136, 0.24) !important;
+    color: #5eead4 !important;
+    font-weight: 700 !important;
+    border-bottom: 1px solid rgba(94, 234, 212, 0.42) !important;
+  }
+
+  tbody tr {
+    background: rgba(6, 28, 39, 0.28) !important;
+    transition: background 0.2s ease;
+  }
+
+  tbody tr:hover {
+    background: rgba(20, 184, 166, 0.16) !important;
+  }
+
+  tbody td {
+    color: #f0fdfa !important;
+  }
+
+  /* Buyurtmalar filtr tugmalari (Yangi, Jarayonda, Tayyor...) va oq nishonlar */
+  button:not(.btn-primary), .tab, .filter-btn, [class*="tab"], [class*="pill"], [class*="badge"] {
+    background: rgba(8, 38, 52, 0.48) !important;
+    border: 1px solid rgba(94, 234, 212, 0.36) !important;
+    color: #ccfbf1 !important;
+  }
+
+  button.active, .tab.active, .filter-btn.active, [class*="tab"].active {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.78), rgba(8, 145, 178, 0.78)) !important;
+    border-color: rgba(153, 246, 228, 0.85) !important;
+    color: #ffffff !important;
+  }
+
+  /* Jadval ichidagi "O'chirish" tugmasi */
+  button[style*="dc2626"], button[style*="ef4444"], .btn-danger {
+    background: rgba(225, 29, 72, 0.28) !important;
+    border: 1px solid rgba(251, 113, 133, 0.65) !important;
+    color: #fecdd3 !important;
+  }
 </style>
 <script>
 (function mountAvatarChatWorkspace() {
