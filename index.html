@@ -3500,33 +3500,27 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
 <style id="avatar-3d-theme">
   @keyframes floatHolo {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-5px); }
+    50% { transform: translateY(-4px); }
   }
 
   @keyframes starTwinkle {
-    0%, 100% { opacity: 0.55; filter: brightness(0.95); }
-    50% { opacity: 1; filter: brightness(1.35); }
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 1; }
   }
 
-  @keyframes auroraDrift {
-    0% { background-position: 0% 0%, 100% 0%, 50% 100%; }
-    50% { background-position: 100% 30%, 0% 70%, 30% 10%; }
-    100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
-  }
-
-  body, .app-shell, .main-content, main {
-    position: relative;
+  /* 1-QAVAT: Ochiq koinot va qutb yulduzidek nurlanuvchi fon */
+  html, body {
+    min-height: 100vh;
     background:
-      radial-gradient(circle at 18% 22%, rgba(34, 211, 238, 0.28), transparent 36%),
-      radial-gradient(circle at 82% 20%, rgba(16, 185, 129, 0.25), transparent 40%),
-      radial-gradient(circle at 55% 85%, rgba(56, 189, 248, 0.20), transparent 48%),
-      linear-gradient(155deg, #031924 0%, #020c14 58%, #01060b 100%) !important;
-    background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100% !important;
-    animation: auroraDrift 18s ease-in-out infinite !important;
+      radial-gradient(circle at 22% 18%, rgba(34, 211, 238, 0.28), transparent 36%),
+      radial-gradient(circle at 78% 24%, rgba(16, 185, 129, 0.24), transparent 40%),
+      radial-gradient(circle at 52% 80%, rgba(56, 189, 248, 0.22), transparent 46%),
+      linear-gradient(155deg, #031a25 0%, #020c14 58%, #010509 100%) !important;
+    background-attachment: fixed !important;
     color: #f0fdfa !important;
   }
 
-  /* Koinot yulduzlari va qutb yulduzidek jilolanadigan nuqtalar */
+  /* Koinotdagi mayda yulduzlar va shulalar */
   body::before {
     content: "";
     position: fixed;
@@ -3534,12 +3528,22 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     pointer-events: none;
     z-index: 0;
     background-image:
-      radial-gradient(circle, rgba(255, 255, 255, 0.95) 0px, rgba(165, 243, 252, 0.7) 1.4px, transparent 2.6px),
-      radial-gradient(circle, rgba(110, 231, 183, 0.9) 0px, rgba(45, 212, 191, 0.5) 1.6px, transparent 3.2px),
-      radial-gradient(circle, rgba(186, 230, 253, 0.85) 0px, transparent 2px);
-    background-size: 110px 110px, 175px 175px, 72px 72px;
-    background-position: 12px 18px, 64px 42px, 28px 54px;
-    animation: starTwinkle 4.5s ease-in-out infinite;
+      radial-gradient(circle, rgba(255, 255, 255, 0.98) 0px, rgba(165, 243, 252, 0.75) 1.3px, transparent 2.8px),
+      radial-gradient(circle, rgba(110, 231, 183, 0.95) 0px, rgba(45, 212, 191, 0.55) 1.6px, transparent 3.4px),
+      radial-gradient(circle, rgba(224, 242, 254, 0.9) 0px, transparent 1.8px),
+      radial-gradient(circle, rgba(94, 234, 212, 0.85) 0px, transparent 1.5px);
+    background-size: 95px 95px, 150px 150px, 60px 60px, 130px 130px;
+    background-position: 10px 15px, 55px 38px, 24px 48px, 82px 70px;
+    animation: starTwinkle 4s ease-in-out infinite;
+  }
+
+  /* ORTIQCHA 3-QAVAT RAMKALARNI YO'QOTISH (Sariq doiralar o'rnini ochish) */
+  .app-shell, .main-content, main, .content, .container, .view, .section,
+  [id$="View"], [class*="wrapper"], [class*="layout"], [class*="container"], [class*="content"] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
   }
 
   .app-shell, .main-content, main, .sidebar, aside, nav {
@@ -3547,70 +3551,76 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     z-index: 1;
   }
 
-  /* Shaffof matoviy xovorang oyna - tagidagi yulduzlarni o'tkazadi */
+  /* Chap menyu - to'g'ridan-to'g'ri koinot ustida suzuvchi matoviy oyna */
   .sidebar, aside, nav {
-    background: rgba(5, 28, 39, 0.44) !important;
-    backdrop-filter: blur(14px) saturate(155%) !important;
-    border-right: 1px solid rgba(125, 249, 226, 0.36) !important;
+    background: linear-gradient(180deg, rgba(8, 38, 50, 0.34), rgba(4, 20, 29, 0.28)) !important;
+    backdrop-filter: blur(12px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+    border: 1px solid rgba(125, 249, 226, 0.34) !important;
+    border-radius: 18px !important;
+    margin: 10px 0 10px 10px !important;
     box-shadow:
-      12px 0 36px rgba(0, 0, 0, 0.55),
-      0 0 28px rgba(34, 211, 238, 0.16),
-      inset -1px 0 14px rgba(125, 249, 226, 0.16) !important;
+      0 20px 40px rgba(0, 0, 0, 0.5),
+      inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
   }
 
   .sidebar *, aside * { color: #ecfeff !important; }
 
-  .sidebar .active, aside .active {
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.34), rgba(6, 182, 212, 0.22)) !important;
-    border: 1px solid rgba(125, 249, 226, 0.85) !important;
-    box-shadow:
-      0 10px 24px rgba(0, 0, 0, 0.45),
-      0 0 22px rgba(45, 212, 191, 0.36) !important;
-    transform: translateX(3px);
+  /* Menyudagi sariq nuqtani olib tashlash va aktiv tugmani tozalash */
+  .sidebar .badge, aside .badge, .sidebar [style*="border-radius: 50%"], .sidebar [style*="border-radius:50%"] {
+    background: rgba(20, 184, 166, 0.35) !important;
+    color: #99f6e4 !important;
+    border: 1px solid rgba(94, 234, 212, 0.6) !important;
   }
 
-  .card, .panel, .stat-card, .box, table, .table-wrap, [class*="card"] {
-    background: linear-gradient(155deg, rgba(9, 42, 56, 0.36) 0%, rgba(4, 21, 31, 0.28) 100%) !important;
-    backdrop-filter: blur(11px) saturate(155%) !important;
-    border: 1px solid rgba(125, 249, 226, 0.36) !important;
-    border-top-color: rgba(186, 230, 253, 0.65) !important;
+  .sidebar .active, aside .active {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(6, 182, 212, 0.22)) !important;
+    border: 1px solid rgba(125, 249, 226, 0.85) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 0 18px rgba(45, 212, 191, 0.35) !important;
+  }
+
+  /* 2-QAVAT: Matoviy shisha kartochkalar (ortidagi koinot ko'rinib turadi) */
+  .card, .stat-card, .kpi-card, table, #avatarChatWorkspace > div {
+    background: linear-gradient(155deg, rgba(12, 48, 64, 0.26) 0%, rgba(5, 24, 35, 0.20) 100%) !important;
+    backdrop-filter: blur(10px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
+    border: 1px solid rgba(125, 249, 226, 0.38) !important;
+    border-top-color: rgba(186, 230, 253, 0.68) !important;
     border-radius: 18px !important;
     color: #f0fdfa !important;
     box-shadow:
-      0 22px 45px rgba(0, 0, 0, 0.55),
-      0 8px 22px rgba(34, 211, 238, 0.14),
-      inset 0 1px 1px rgba(255, 255, 255, 0.22),
-      inset 0 0 24px rgba(94, 234, 212, 0.08) !important;
+      0 18px 38px rgba(0, 0, 0, 0.48),
+      inset 0 1px 1px rgba(255, 255, 255, 0.24),
+      inset 0 0 20px rgba(94, 234, 212, 0.08) !important;
     animation: floatHolo 7s ease-in-out infinite;
+  }
+
+  /* Kartochka ichidagi ichki qutilar ortiqcha ramka bo'lib qolmasligi uchun */
+  .card .card, .card [class*="box"], .card [class*="inner"] {
+    background: rgba(6, 28, 38, 0.22) !important;
+    box-shadow: none !important;
+    animation: none !important;
   }
 
   #avatarChatWorkspace > div:nth-child(2) { animation-delay: 1.4s; }
   #avatarChatWorkspace > div:nth-child(3) { animation-delay: 2.8s; }
 
   #chatMessagesBox > div > div {
-    backdrop-filter: blur(10px) !important;
-    background: rgba(8, 36, 49, 0.48) !important;
-    border-color: rgba(125, 249, 226, 0.38) !important;
+    backdrop-filter: blur(8px) !important;
+    background: rgba(10, 44, 58, 0.36) !important;
+    border-color: rgba(125, 249, 226, 0.42) !important;
   }
 
   h1, h2, h3, h4, th, td, label, span, p, div {
     color: #f0fdfa !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
-  }
-
-  [style*="color:#64748b"], [style*="color: #64748b"],
-  [style*="color:#94a3b8"], [style*="color: #94a3b8"],
-  [style*="color:#475569"], [style*="color: #475569"],
-  .muted, .subtitle, small {
-    color: #bae6fd !important;
-    opacity: 0.95 !important;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
   }
 
   input, select, textarea {
-    background: rgba(3, 20, 29, 0.52) !important;
+    background: rgba(4, 24, 34, 0.38) !important;
     backdrop-filter: blur(8px) !important;
     border: 1px solid rgba(125, 249, 226, 0.42) !important;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 12px rgba(34, 211, 238, 0.12) !important;
     color: #ffffff !important;
     border-radius: 12px !important;
   }
@@ -3621,18 +3631,15 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
   }
 
   .btn-primary, button[style*="#047857"], button[style*="#059669"] {
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.78), rgba(8, 145, 178, 0.78)) !important;
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.75), rgba(8, 145, 178, 0.75)) !important;
     border: 1px solid rgba(165, 243, 252, 0.85) !important;
-    box-shadow:
-      0 10px 22px rgba(0, 0, 0, 0.45),
-      0 0 18px rgba(45, 212, 191, 0.45) !important;
+    box-shadow: 0 0 18px rgba(45, 212, 191, 0.42) !important;
     color: #ffffff !important;
   }
 
   .btn-secondary {
-    background: rgba(7, 34, 46, 0.48) !important;
+    background: rgba(8, 38, 50, 0.36) !important;
     border: 1px solid rgba(125, 249, 226, 0.38) !important;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35) !important;
     color: #ccfbf1 !important;
   }
 </style>
