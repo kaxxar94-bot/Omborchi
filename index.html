@@ -3500,24 +3500,33 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
 <style id="avatar-3d-theme">
   @keyframes floatHolo {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-4px); }
+    50% { transform: translateY(-5px); }
   }
 
-  @keyframes pulseGlow {
-    0%, 100% { opacity: 0.72; }
-    50% { opacity: 1; }
+  @keyframes starTwinkle {
+    0%, 100% { opacity: 0.55; filter: brightness(0.95); }
+    50% { opacity: 1; filter: brightness(1.35); }
+  }
+
+  @keyframes auroraDrift {
+    0% { background-position: 0% 0%, 100% 0%, 50% 100%; }
+    50% { background-position: 100% 30%, 0% 70%, 30% 10%; }
+    100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
   }
 
   body, .app-shell, .main-content, main {
     position: relative;
     background:
-      radial-gradient(circle at 15% 18%, rgba(34, 211, 238, 0.24), transparent 38%),
-      radial-gradient(circle at 82% 22%, rgba(16, 185, 129, 0.22), transparent 42%),
-      radial-gradient(circle at 55% 82%, rgba(14, 165, 233, 0.18), transparent 48%),
-      linear-gradient(155deg, #041b26 0%, #020e16 58%, #01070c 100%) !important;
+      radial-gradient(circle at 18% 22%, rgba(34, 211, 238, 0.28), transparent 36%),
+      radial-gradient(circle at 82% 20%, rgba(16, 185, 129, 0.25), transparent 40%),
+      radial-gradient(circle at 55% 85%, rgba(56, 189, 248, 0.20), transparent 48%),
+      linear-gradient(155deg, #031924 0%, #020c14 58%, #01060b 100%) !important;
+    background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100% !important;
+    animation: auroraDrift 18s ease-in-out infinite !important;
     color: #f0fdfa !important;
   }
 
+  /* Koinot yulduzlari va qutb yulduzidek jilolanadigan nuqtalar */
   body::before {
     content: "";
     position: fixed;
@@ -3525,11 +3534,12 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     pointer-events: none;
     z-index: 0;
     background-image:
-      radial-gradient(rgba(153, 246, 228, 0.22) 1px, transparent 1px),
-      radial-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px);
-    background-size: 38px 38px, 64px 64px;
-    background-position: 0 0, 19px 24px;
-    animation: pulseGlow 6s ease-in-out infinite;
+      radial-gradient(circle, rgba(255, 255, 255, 0.95) 0px, rgba(165, 243, 252, 0.7) 1.4px, transparent 2.6px),
+      radial-gradient(circle, rgba(110, 231, 183, 0.9) 0px, rgba(45, 212, 191, 0.5) 1.6px, transparent 3.2px),
+      radial-gradient(circle, rgba(186, 230, 253, 0.85) 0px, transparent 2px);
+    background-size: 110px 110px, 175px 175px, 72px 72px;
+    background-position: 12px 18px, 64px 42px, 28px 54px;
+    animation: starTwinkle 4.5s ease-in-out infinite;
   }
 
   .app-shell, .main-content, main, .sidebar, aside, nav {
@@ -3537,47 +3547,55 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     z-index: 1;
   }
 
+  /* Shaffof matoviy xovorang oyna - tagidagi yulduzlarni o'tkazadi */
   .sidebar, aside, nav {
-    background: rgba(5, 29, 40, 0.78) !important;
-    backdrop-filter: blur(22px) saturate(150%) !important;
-    border-right: 1px solid rgba(94, 234, 212, 0.36) !important;
+    background: rgba(5, 28, 39, 0.44) !important;
+    backdrop-filter: blur(14px) saturate(155%) !important;
+    border-right: 1px solid rgba(125, 249, 226, 0.36) !important;
     box-shadow:
-      12px 0 36px rgba(0, 0, 0, 0.65),
+      12px 0 36px rgba(0, 0, 0, 0.55),
       0 0 28px rgba(34, 211, 238, 0.16),
-      inset -1px 0 12px rgba(94, 234, 212, 0.14) !important;
+      inset -1px 0 14px rgba(125, 249, 226, 0.16) !important;
   }
 
-  .sidebar *, aside * { color: #e6fffb !important; }
+  .sidebar *, aside * { color: #ecfeff !important; }
 
   .sidebar .active, aside .active {
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.4), rgba(6, 182, 212, 0.28)) !important;
-    border: 1px solid rgba(94, 234, 212, 0.85) !important;
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.34), rgba(6, 182, 212, 0.22)) !important;
+    border: 1px solid rgba(125, 249, 226, 0.85) !important;
     box-shadow:
-      0 10px 24px rgba(0, 0, 0, 0.5),
-      0 0 22px rgba(45, 212, 191, 0.38) !important;
+      0 10px 24px rgba(0, 0, 0, 0.45),
+      0 0 22px rgba(45, 212, 191, 0.36) !important;
     transform: translateX(3px);
   }
 
   .card, .panel, .stat-card, .box, table, .table-wrap, [class*="card"] {
-    background: linear-gradient(155deg, rgba(9, 41, 56, 0.72) 0%, rgba(4, 22, 32, 0.62) 100%) !important;
-    backdrop-filter: blur(20px) saturate(150%) !important;
-    border: 1px solid rgba(94, 234, 212, 0.36) !important;
-    border-top-color: rgba(165, 243, 252, 0.6) !important;
+    background: linear-gradient(155deg, rgba(9, 42, 56, 0.36) 0%, rgba(4, 21, 31, 0.28) 100%) !important;
+    backdrop-filter: blur(11px) saturate(155%) !important;
+    border: 1px solid rgba(125, 249, 226, 0.36) !important;
+    border-top-color: rgba(186, 230, 253, 0.65) !important;
     border-radius: 18px !important;
     color: #f0fdfa !important;
     box-shadow:
-      0 22px 45px rgba(0, 0, 0, 0.65),
-      0 8px 20px rgba(6, 182, 212, 0.15),
-      inset 0 1px 1px rgba(255, 255, 255, 0.16),
-      inset 0 0 22px rgba(45, 212, 191, 0.09) !important;
+      0 22px 45px rgba(0, 0, 0, 0.55),
+      0 8px 22px rgba(34, 211, 238, 0.14),
+      inset 0 1px 1px rgba(255, 255, 255, 0.22),
+      inset 0 0 24px rgba(94, 234, 212, 0.08) !important;
     animation: floatHolo 7s ease-in-out infinite;
   }
 
   #avatarChatWorkspace > div:nth-child(2) { animation-delay: 1.4s; }
   #avatarChatWorkspace > div:nth-child(3) { animation-delay: 2.8s; }
 
+  #chatMessagesBox > div > div {
+    backdrop-filter: blur(10px) !important;
+    background: rgba(8, 36, 49, 0.48) !important;
+    border-color: rgba(125, 249, 226, 0.38) !important;
+  }
+
   h1, h2, h3, h4, th, td, label, span, p, div {
     color: #f0fdfa !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
   }
 
   [style*="color:#64748b"], [style*="color: #64748b"],
@@ -3585,35 +3603,36 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
   [style*="color:#475569"], [style*="color: #475569"],
   .muted, .subtitle, small {
     color: #bae6fd !important;
-    opacity: 0.92 !important;
+    opacity: 0.95 !important;
   }
 
   input, select, textarea {
-    background: rgba(3, 20, 29, 0.86) !important;
-    border: 1px solid rgba(94, 234, 212, 0.4) !important;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 12px rgba(34, 211, 238, 0.1) !important;
+    background: rgba(3, 20, 29, 0.52) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(125, 249, 226, 0.42) !important;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 12px rgba(34, 211, 238, 0.12) !important;
     color: #ffffff !important;
     border-radius: 12px !important;
   }
 
   input::placeholder, textarea::placeholder {
-    color: #99f6e4 !important;
-    opacity: 0.72 !important;
+    color: #ccfbf1 !important;
+    opacity: 0.78 !important;
   }
 
   .btn-primary, button[style*="#047857"], button[style*="#059669"] {
-    background: linear-gradient(135deg, #0d9488, #0891b2) !important;
-    border: 1px solid rgba(153, 246, 228, 0.8) !important;
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.78), rgba(8, 145, 178, 0.78)) !important;
+    border: 1px solid rgba(165, 243, 252, 0.85) !important;
     box-shadow:
-      0 10px 22px rgba(0, 0, 0, 0.5),
-      0 0 18px rgba(20, 184, 166, 0.48) !important;
+      0 10px 22px rgba(0, 0, 0, 0.45),
+      0 0 18px rgba(45, 212, 191, 0.45) !important;
     color: #ffffff !important;
   }
 
   .btn-secondary {
-    background: rgba(7, 34, 46, 0.82) !important;
-    border: 1px solid rgba(94, 234, 212, 0.36) !important;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4) !important;
+    background: rgba(7, 34, 46, 0.48) !important;
+    border: 1px solid rgba(125, 249, 226, 0.38) !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35) !important;
     color: #ccfbf1 !important;
   }
 </style>
