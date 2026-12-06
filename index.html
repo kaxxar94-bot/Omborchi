@@ -3217,9 +3217,10 @@ let chatCustomerIdMap = {};
     }
     refreshAll();
   </script>
-  // === AVATAR 3D CHAT & MEDIA ENGINE ===
+<script>
+    // === AVATAR 3D CHAT & MEDIA ENGINE ===
     const AVATAR_CHAT_SETTINGS_KEY = "omborchi_avatar_chat_settings_v1";
-    let avatarChatFilter = "all"; // 'all' | 'telegram' | 'instagram'
+    let avatarChatFilter = "all";
     let avatarChatSearch = "";
     let avatarSettingsOpen = true;
     let mediaRecorderRef = null;
@@ -3451,5 +3452,6 @@ let chatCustomerIdMap = {};
         _origRenderChatSection();
       }
     };
+    </script>
 </body>
 </html>
