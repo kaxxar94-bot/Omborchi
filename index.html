@@ -2872,12 +2872,15 @@ ALL_VIEWS.push("platformView");
       `).join("");
     }
 
-    function renderChatSection() {
+   function renderChatSection() {
       const listEl = document.getElementById("chatCustomersList");
       if (!listEl) return;
-      const names = Array.from(new Set(allOrders.map(o => o.customer_name).filter(Boolean)));
+      const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
+      const orderNames = allOrders.map(o => o.customer_name).filter(Boolean);
+      const chatNames = Object.keys(allMsgs).filter(Boolean);
+      const names = Array.from(new Set([...chatNames, ...orderNames]));
       if (!names.length) names.push("Umumiy eslatma");
-      if (!selectedChatCustomer) selectedChatCustomer = names[0];
+      if (!selectedChatCustomer || !names.includes(selectedChatCustomer)) selectedChatCustomer = names[0];
 
       listEl.innerHTML = names.map(n => `
         <button type="button" class="btn-secondary" style="justify-content:flex-start;${n === selectedChatCustomer ? "border-color:#047857;background:#ecfdf5;color:#047857;font-weight:700;" : ""}" onclick="selectChatCustomer(&quot;${escapeHtml(n)}&quot;)">
@@ -2886,52 +2889,51 @@ ALL_VIEWS.push("platformView");
       `).join("");
 
       document.getElementById("chatSelectedTitle").textContent = `Chat / Eslatma — ${selectedChatCustomer}`;
-      const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
       const msgs = allMsgs[selectedChatCustomer] || [];
       const box = document.getElementById("chatMessagesBox");
       box.innerHTML = msgs.length
         ? msgs.map(m => `<div style="margin-bottom:8px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"><div>${escapeHtml(m.text)}</div><div style="font-size:10px;color:#94a3b8;margin-top:2px;">${escapeHtml(m.time)}</div></div>`).join("")
         : `<div style="color:#94a3b8;">Hozircha xabar yo'q.</div>`;
     }
-let adminChatPollTimer = null;
+    let adminChatPollTimer = null;
 
-async function syncChatMessagesFromSupabase() {
-  try {
-    if (!selectedChatCustomer) return;
-    const rawId = resolveChatTelegramId(selectedChatCustomer) || "690191741";
-    const cleanId = String(rawId).replace(/\D/g, "") || "690191741";
+    async function syncChatMessagesFromSupabase() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?select=*`, { headers: headers });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data) || !data.length) return;
 
-    let res = await fetch(
-      `${SUPABASE_URL}/rest/v1/chat_messages?select=*&telegram_id=eq.${cleanId}`,
-      { headers: headers }
-    );
-    if (!res.ok) {
-      res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?select=*`, { headers: headers });
+        const sorted = [...data].sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+        const grouped = {};
+        sorted.forEach(r => {
+          const rawName = String(r.customer_name || "").trim();
+          const tgId = String(r.telegram_id || "").replace(/\D/g, "");
+          const key = rawName || (tgId === "690191741" ? "Qobiljon 1101" : tgId ? `Mijoz (${tgId})` : "Umumiy");
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push({
+            text: (r.sender === "customer" ? "👤 Mijoz: " : "🛡️ Admin: ") + String(r.text || ""),
+            time: r.created_at ? fmtDateTime(r.created_at) : ""
+          });
+        });
+
+        const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
+        let changed = false;
+        Object.keys(grouped).forEach(key => {
+          if (JSON.stringify(allMsgs[key] || []) !== JSON.stringify(grouped[key])) {
+            allMsgs[key] = grouped[key];
+            changed = true;
+          }
+        });
+
+        if (changed) {
+          localStorage.setItem(CHAT_MSGS_KEY, JSON.stringify(allMsgs));
+          if (document.getElementById("chatView") && !document.getElementById("chatView").classList.contains("hidden")) {
+            renderChatSection();
+          }
+        }
+      } catch (e) {}
     }
-    if (!res.ok) return;
-
-    const data = await res.json();
-    if (!Array.isArray(data)) return;
-
-    const rows = data
-      .filter(r => String(r.telegram_id || "").replace(/\D/g, "") === cleanId)
-      .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
-
-    const formatted = rows.map(r => ({
-      text: (r.sender === "customer" ? "👤 Mijoz: " : "🛡️ Admin: ") + String(r.text || ""),
-      time: r.created_at ? fmtDateTime(r.created_at) : ""
-    }));
-
-    const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
-    const prevJson = JSON.stringify(allMsgs[selectedChatCustomer] || []);
-    const nextJson = JSON.stringify(formatted);
-    if (prevJson === nextJson) return;
-
-    allMsgs[selectedChatCustomer] = formatted;
-    localStorage.setItem(CHAT_MSGS_KEY, JSON.stringify(allMsgs));
-    renderChatSection();
-  } catch (e) {}
-}
 if (!adminChatPollTimer) {
   adminChatPollTimer = setInterval(syncChatMessagesFromSupabase, 3000);
 }
