@@ -2897,25 +2897,41 @@ let adminChatPollTimer = null;
 
 async function syncChatMessagesFromSupabase() {
   try {
-    const targetId = resolveChatTelegramId(selectedChatCustomer || 'Qobiljon 1101') || '690191741';
-    const res = await fetch(
-      SUPABASE_URL + '/rest/v1/chat_messages?telegram_id=eq.' + encodeURIComponent(targetId) + '&order=id.asc',
+    if (!selectedChatCustomer) return;
+    const rawId = resolveChatTelegramId(selectedChatCustomer) || "690191741";
+    const cleanId = String(rawId).replace(/\D/g, "") || "690191741";
+
+    let res = await fetch(
+      `${SUPABASE_URL}/rest/v1/chat_messages?select=*&telegram_id=eq.${cleanId}`,
       { headers: headers }
     );
+    if (!res.ok) {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/chat_messages?select=*`, { headers: headers });
+    }
     if (!res.ok) return;
-    const rows = await res.json();
-    if (!Array.isArray(rows) || !selectedChatCustomer) return;
+
+    const data = await res.json();
+    if (!Array.isArray(data)) return;
+
+    const rows = data
+      .filter(r => String(r.telegram_id || "").replace(/\D/g, "") === cleanId)
+      .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+
+    const formatted = rows.map(r => ({
+      text: (r.sender === "customer" ? "👤 Mijoz: " : "🛡️ Admin: ") + String(r.text || ""),
+      time: r.created_at ? fmtDateTime(r.created_at) : ""
+    }));
 
     const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
-    allMsgs[selectedChatCustomer] = rows.map(r => ({
-      text: (r.sender === 'customer' ? '👤 Mijoz: ' : '🛡️ Admin: ') + r.text,
-      time: r.created_at ? fmtDateTime(r.created_at) : ''
-    }));
+    const prevJson = JSON.stringify(allMsgs[selectedChatCustomer] || []);
+    const nextJson = JSON.stringify(formatted);
+    if (prevJson === nextJson) return;
+
+    allMsgs[selectedChatCustomer] = formatted;
     localStorage.setItem(CHAT_MSGS_KEY, JSON.stringify(allMsgs));
     renderChatSection();
   } catch (e) {}
 }
-
 if (!adminChatPollTimer) {
   adminChatPollTimer = setInterval(syncChatMessagesFromSupabase, 3000);
 }
