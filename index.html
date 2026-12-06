@@ -3217,5 +3217,239 @@ let chatCustomerIdMap = {};
     }
     refreshAll();
   </script>
+  // === AVATAR 3D CHAT & MEDIA ENGINE ===
+    const AVATAR_CHAT_SETTINGS_KEY = "omborchi_avatar_chat_settings_v1";
+    let avatarChatFilter = "all"; // 'all' | 'telegram' | 'instagram'
+    let avatarChatSearch = "";
+    let avatarSettingsOpen = true;
+    let mediaRecorderRef = null;
+    let audioChunksRef = [];
+
+    function getAvatarChatSettings() {
+      try {
+        return Object.assign({
+          autoReply: true,
+          soundAlert: true,
+          telegramActive: true,
+          instagramActive: false,
+          autoMedia: true,
+          quickReplies: ["Buyurtma holati", "Narxi", "Manzil", "Rahmat!"]
+        }, JSON.parse(localStorage.getItem(AVATAR_CHAT_SETTINGS_KEY) || "{}"));
+      } catch (e) {
+        return {
+          autoReply: true,
+          soundAlert: true,
+          telegramActive: true,
+          instagramActive: false,
+          autoMedia: true,
+          quickReplies: ["Buyurtma holati", "Narxi", "Manzil", "Rahmat!"]
+        };
+      }
+    }
+
+    function saveAvatarChatSettingsFromUI() {
+      const prev = getAvatarChatSettings();
+      const next = {
+        autoReply: !!document.getElementById("cfgAutoReply")?.checked,
+        soundAlert: !!document.getElementById("cfgSoundAlert")?.checked,
+        telegramActive: !!document.getElementById("cfgTelegram")?.checked,
+        instagramActive: !!document.getElementById("cfgInstagram")?.checked,
+        autoMedia: prev.autoMedia,
+        quickReplies: (document.getElementById("cfgQuickReplies")?.value || "")
+          .split(/\n|,/)
+          .map(s => s.trim())
+          .filter(Boolean)
+      };
+      localStorage.setItem(AVATAR_CHAT_SETTINGS_KEY, JSON.stringify(next));
+      renderAvatarChatUI();
+    }
+
+    function detectChatChannel(name, msgObj) {
+      const txt = `${name || ""} ${msgObj?.text || ""} ${msgObj?.channel || ""}`.toLowerCase();
+      if (txt.includes("instagram") || txt.includes("ig:")) return "instagram";
+      return "telegram";
+    }
+
+    function formatMediaBubbleHtml(m) {
+      const rawText = String(m?.text || "");
+      const imgMatch = rawText.match(/(https?:\/\/\S+\.(?:png|jpe?g|webp|gif)|data:image\/[a-zA-Z]+;base64,[^\s]+)/i);
+      const audMatch = rawText.match(/(https?:\/\/\S+\.(?:ogg|mp3|wav|m4a|webm)|data:audio\/[a-zA-Z0-9+.-]+;base64,[^\s]+)/i);
+
+      let mediaHtml = "";
+      if (imgMatch) {
+        const src = imgMatch[1];
+        mediaHtml += `<div style="margin-top:8px;"><img src="${escapeHtml(src)}" alt="Rasm" style="max-width:220px;max-height:180px;border-radius:10px;border:1px solid rgba(56,248,214,0.35);cursor:pointer;display:block;" onclick="window.open(this.src,'_blank')" /></div>`;
+      }
+      if (audMatch || /ovozli|voice|audio/i.test(rawText)) {
+        const audioSrc = audMatch ? audMatch[1] : "";
+        mediaHtml += `
+          <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(4,28,36,0.65);border:1px solid rgba(56,248,214,0.3);">
+            <div style="font-size:11px;color:#7ef9e2;margin-bottom:4px;">🎙️ Ovozli xabar</div>
+            ${audioSrc ? `<audio controls src="${escapeHtml(audioSrc)}" style="height:28px;max-width:220px;"></audio>` : `<div style="font-size:11px;color:#cbd5e1;">▶ Audio oqimi tayyor</div>`}
+          </div>
+        `;
+      }
+
+      const cleanText = rawText
+        .replace(imgMatch ? imgMatch[0] : "", "")
+        .replace(audMatch ? audMatch[0] : "", "")
+        .trim();
+
+      return `${cleanText ? `<div>${escapeHtml(cleanText)}</div>` : ""}${mediaHtml}`;
+    }
+
+    function renderAvatarChatUI() {
+      const listEl = document.getElementById("chatCustomersList");
+      const box = document.getElementById("chatMessagesBox");
+      const titleEl = document.getElementById("chatSelectedTitle");
+      if (!listEl || !box) return;
+
+      const allMsgs = JSON.parse(localStorage.getItem(CHAT_MSGS_KEY) || "{}");
+      const orderNames = (typeof allOrders !== "undefined" && Array.isArray(allOrders))
+        ? allOrders.map(o => o.customer_name).filter(Boolean)
+        : [];
+      const chatNames = Object.keys(allMsgs).filter(Boolean);
+      let names = Array.from(new Set([...chatNames, ...orderNames]));
+      if (!names.length) names.push("Qobiljon 1101");
+
+      if (avatarChatSearch) {
+        const q = avatarChatSearch.toLowerCase();
+        names = names.filter(n => n.toLowerCase().includes(q) || String(chatCustomerIdMap[n] || "").includes(q));
+      }
+
+      if (avatarChatFilter !== "all") {
+        names = names.filter(n => {
+          const last = (allMsgs[n] || []).slice(-1)[0];
+          return detectChatChannel(n, last) === avatarChatFilter;
+        });
+      }
+
+      if (!selectedChatCustomer || !names.includes(selectedChatCustomer)) {
+        selectedChatCustomer = names[0] || "Qobiljon 1101";
+      }
+
+      listEl.innerHTML = names.map(n => {
+        const msgs = allMsgs[n] || [];
+        const last = msgs[msgs.length - 1];
+        const ch = detectChatChannel(n, last);
+        const mappedId = chatCustomerIdMap[n] || "";
+        const isActive = n === selectedChatCustomer;
+        const previewText = last
+          ? (/data:image|https?:\/\/\S+\.(?:png|jpe?g|webp|gif)/i.test(last.text)
+              ? "[Rasm]"
+              : (/ovozli|voice|audio/i.test(last.text) ? "[Ovozli xabar]" : last.text))
+          : "Yangi suhbat";
+
+        return `
+          <button type="button" onclick="selectChatCustomer(&quot;${escapeHtml(n)}&quot;)"
+            style="width:100%;text-align:left;padding:11px 12px;margin-bottom:8px;border-radius:14px;cursor:pointer;transition:all .2s ease;border:1px solid ${isActive ? "rgba(56,248,214,0.85)" : "rgba(56,248,214,0.22)"};background:${isActive ? "linear-gradient(135deg,rgba(16,185,129,0.28),rgba(6,182,212,0.22))" : "rgba(7,24,33,0.65)"};box-shadow:${isActive ? "0 0 18px rgba(45,212,191,0.28)" : "none"};color:#e6fffb;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-weight:700;font-size:13px;">${escapeHtml(n)}</span>
+              <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:${ch === "instagram" ? "rgba(236,72,153,0.22)" : "rgba(14,165,233,0.22)"};color:${ch === "instagram" ? "#f9a8d4" : "#7dd3fc"};">${ch === "instagram" ? "Instagram" : "Telegram"}</span>
+            </div>
+            <div style="font-size:11px;color:#99f6e4;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(previewText)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:10px;color:#64748b;">
+              <span>${escapeHtml(mappedId ? "ID: " + mappedId : "ID kutilmoqda")}</span>
+              <span>${escapeHtml(last?.time || "")}</span>
+            </div>
+          </button>
+        `;
+      }).join("") || `<div style="color:#94a3b8;font-size:12px;padding:10px;">Suhbat topilmadi.</div>`;
+
+      if (titleEl) {
+        const activeId = chatCustomerIdMap[selectedChatCustomer] || resolveChatTelegramId(selectedChatCustomer) || "—";
+        titleEl.innerHTML = `<span>${escapeHtml(selectedChatCustomer)}</span> <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.2);color:#5eead4;border:1px solid rgba(94,234,212,0.35);">● Onlayn • ID: ${escapeHtml(String(activeId))}</span>`;
+      }
+
+      const currentMsgs = allMsgs[selectedChatCustomer] || [];
+      box.innerHTML = currentMsgs.length
+        ? currentMsgs.map(m => {
+            const isAdmin = /🛡️|admin/i.test(String(m.text || ""));
+            return `
+              <div style="display:flex;justify-content:${isAdmin ? "flex-end" : "flex-start"};margin-bottom:10px;">
+                <div style="max-width:76%;padding:10px 13px;border-radius:${isAdmin ? "16px 16px 4px 16px" : "16px 16px 16px 4px"};background:${isAdmin ? "linear-gradient(135deg,rgba(16,185,129,0.42),rgba(5,150,105,0.28))" : "rgba(15,41,54,0.82)"};border:1px solid ${isAdmin ? "rgba(52,211,153,0.55)" : "rgba(56,248,214,0.25)"};box-shadow:0 6px 18px rgba(0,0,0,0.28);color:#f0fdfa;font-size:13px;">
+                  ${formatMediaBubbleHtml(m)}
+                  <div style="font-size:10px;color:#99f6e4;opacity:0.8;margin-top:4px;text-align:right;">${escapeHtml(m.time || "")}</div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div style="color:#94a3b8;text-align:center;padding:24px;">Hozircha xabar yo'q. Birinchi xabarni yuboring!</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      const cfg = getAvatarChatSettings();
+      const quickBar = document.getElementById("avatarQuickRepliesBar");
+      if (quickBar) {
+        quickBar.innerHTML = (cfg.quickReplies || []).map(q => `
+          <button type="button" onclick="applyQuickReplyText(&quot;${escapeHtml(q)}&quot;)"
+            style="padding:5px 10px;border-radius:999px;border:1px solid rgba(56,248,214,0.35);background:rgba(13,44,58,0.75);color:#99f6e4;font-size:11px;cursor:pointer;">
+            ${escapeHtml(q)}
+          </button>
+        `).join("");
+      }
+    }
+
+    function applyQuickReplyText(txt) {
+      const inp = document.getElementById("chatMessageInput");
+      if (!inp) return;
+      inp.value = txt;
+      inp.focus();
+    }
+
+    async function handleChatImageFileSelected(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const inp = document.getElementById("chatMessageInput");
+        if (inp) {
+          inp.value = `${inp.value ? inp.value + " " : ""}${reader.result}`;
+          if (typeof sendChatMessage === "function") sendChatMessage();
+        }
+        inputEl.value = "";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function toggleVoiceRecording() {
+      const btn = document.getElementById("avatarVoiceBtn");
+      if (mediaRecorderRef && mediaRecorderRef.state === "recording") {
+        mediaRecorderRef.stop();
+        if (btn) btn.textContent = "🎙️";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunksRef = [];
+        mediaRecorderRef = new MediaRecorder(stream);
+        mediaRecorderRef.ondataavailable = e => { if (e.data.size > 0) audioChunksRef.push(e.data); };
+        mediaRecorderRef.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunksRef, { type: "audio/webm" });
+          const r = new FileReader();
+          r.onload = () => {
+            const inp = document.getElementById("chatMessageInput");
+            if (inp) {
+              inp.value = `Ovozli xabar: ${r.result}`;
+              if (typeof sendChatMessage === "function") sendChatMessage();
+            }
+          };
+          r.readAsDataURL(blob);
+        };
+        mediaRecorderRef.start();
+        if (btn) btn.textContent = "⏹️";
+      } catch (e) {
+        alert("Mikrofonga ruxsat bering yoki ovozli xabar havolasini yuboring.");
+      }
+    }
+
+    const _origRenderChatSection = typeof renderChatSection === "function" ? renderChatSection : null;
+    renderChatSection = function() {
+      if (document.getElementById("avatarChatWorkspace")) {
+        renderAvatarChatUI();
+      } else if (_origRenderChatSection) {
+        _origRenderChatSection();
+      }
+    };
 </body>
 </html>
