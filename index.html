@@ -2942,17 +2942,21 @@ if (!adminChatPollTimer) {
       renderChatSection();
     }
 
+let chatCustomerIdMap = {};
+
     function resolveChatTelegramId(customerNameOrId) {
       if (!customerNameOrId) return "";
       const raw = String(customerNameOrId).trim();
       if (/^-?\d{6,15}$/.test(raw)) return raw;
-if (raw.toLowerCase().includes("qobiljon")) return "690191741";
+      if (chatCustomerIdMap[raw]) return String(chatCustomerIdMap[raw]);
+
       const pools = [
         window.customers,
         window.allCustomers,
         window.chatCustomers,
         window.orders,
-        window.allOrders
+        window.allOrders,
+        allOrders
       ];
       const needle = raw.toLowerCase();
 
@@ -2973,7 +2977,7 @@ if (raw.toLowerCase().includes("qobiljon")) return "690191741";
 
           if (names.includes(needle) || names.some(n => n.includes(needle))) {
             const tgId = extractCustomerTgChatId(item);
-            if (tgId) return tgId;
+            if (tgId) return String(tgId).replace(/\D/g, "");
           }
         }
       }
