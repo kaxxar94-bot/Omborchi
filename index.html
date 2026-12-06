@@ -2903,7 +2903,7 @@ ALL_VIEWS.push("platformView");
       if (!customerNameOrId) return "";
       const raw = String(customerNameOrId).trim();
       if (/^-?\d{6,15}$/.test(raw)) return raw;
-
+if (raw.toLowerCase().includes("qobiljon")) return "690191741";
       const pools = [
         window.customers,
         window.allCustomers,
