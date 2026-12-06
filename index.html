@@ -3712,6 +3712,121 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     border: 1px solid rgba(251, 113, 133, 0.65) !important;
     color: #fecdd3 !important;
   }
+  /* O'NGDAN CHIQADIGAN MODAL / DRAWER PANELLAR VA TAFSILOT BLOKLARI */
+  [class*="drawer"], [class*="modal"], [class*="offcanvas"], [class*="slide-over"],
+  [role="dialog"], .modal-content, .drawer-content {
+    background: linear-gradient(160deg, rgba(6, 30, 42, 0.86) 0%, rgba(3, 16, 24, 0.90) 100%) !important;
+    backdrop-filter: blur(18px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+    border-left: 1px solid rgba(94, 234, 212, 0.45) !important;
+    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.72), inset 1px 0 14px rgba(94, 234, 212, 0.14) !important;
+    color: #f0fdfa !important;
+  }
+
+  /* Modal / drawer ichidagi oq yoki och kulrang qutilar va tafsilot kartochkalari */
+  [class*="drawer"] > div, [class*="modal"] > div, [role="dialog"] > div,
+  [class*="drawer"] [style*="background:#fff"], [class*="drawer"] [style*="background: #fff"],
+  [class*="drawer"] [style*="background:#ffffff"], [class*="drawer"] [style*="background: #ffffff"],
+  [class*="drawer"] [style*="background:#f8fafc"], [class*="drawer"] [style*="background: #f8fafc"],
+  [class*="drawer"] [style*="background:#f1f5f9"], [class*="drawer"] [style*="background: #f1f5f9"],
+  [class*="modal"] [style*="background:#fff"], [class*="modal"] [style*="background: #fff"],
+  [class*="modal"] [style*="background:#ffffff"], [class*="modal"] [style*="background: #ffffff"],
+  [class*="modal"] [style*="background:#f8fafc"], [class*="modal"] [style*="background: #f8fafc"],
+  [class*="modal"] [style*="background:#f1f5f9"], [class*="modal"] [style*="background: #f1f5f9"] {
+    background: rgba(8, 36, 49, 0.48) !important;
+    border-color: rgba(94, 234, 212, 0.34) !important;
+    color: #f0fdfa !important;
+  }
+
+  /* Modal / drawer ichidagi matnlar va sarlavhalar */
+  [class*="drawer"] *, [class*="modal"] *, [role="dialog"] * {
+    color: #f0fdfa !important;
+  }
+
+  /* Modal / drawer ichidagi input, select, textarea */
+  [class*="drawer"] input, [class*="drawer"] select, [class*="drawer"] textarea,
+  [class*="modal"] input, [class*="modal"] select, [class*="modal"] textarea,
+  [role="dialog"] input, [role="dialog"] select, [role="dialog"] textarea {
+    background: rgba(3, 20, 29, 0.72) !important;
+    border: 1px solid rgba(94, 234, 212, 0.42) !important;
+    color: #ffffff !important;
+  }
+
+  /* "Bekor qilish" / "Tozalash" tugmalari */
+  [class*="drawer"] button, [class*="modal"] button, [role="dialog"] button {
+    background: rgba(8, 38, 52, 0.62) !important;
+    border: 1px solid rgba(94, 234, 212, 0.38) !important;
+    color: #ccfbf1 !important;
+  }
+
+  /* Asosiy harakat tugmalari ("Saqlash", "Buyurtmani saqlash", "Qo'llash", "Tasdiqlash") */
+  [class*="drawer"] button[class*="primary"], [class*="modal"] button[class*="primary"],
+  [role="dialog"] button[class*="primary"], button[class*="save"], button[class*="submit"] {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.88), rgba(8, 145, 178, 0.88)) !important;
+    border: 1px solid rgba(153, 246, 228, 0.85) !important;
+    color: #ffffff !important;
+  }
+  /* PRO HOLOGRAM YANGILANISH: ORTIQCHA CHIZIQ VA IKONKALARNI TOZALASH */
+  hr, [class*="divider"], [class*="separator"],
+  .tab-bar::after, .tabs::after, [class*="tabs"] > div:empty,
+  [class*="filter"] > div:empty {
+    display: none !important;
+  }
+
+  /* Filtr tablari qatoridagi bo'sh qoldiq/chiziqni yashirish */
+  button:not(.btn-primary):empty, .tab:empty, .filter-btn:empty {
+    display: none !important;
+  }
+
+  /* Chap menyudagi ikonka va rasmlarni Pro gologramma nishonga aylantirish */
+  .sidebar a > span:first-child, aside a > span:first-child,
+  .sidebar button > span:first-child, aside button > span:first-child,
+  .nav-item > span:first-child, [class*="menu"] [class*="icon"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 8px !important;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(16, 185, 129, 0.12)) !important;
+    border: 1px solid rgba(103, 232, 249, 0.42) !important;
+    box-shadow:
+      0 0 12px rgba(34, 211, 238, 0.22),
+      inset 0 0 8px rgba(165, 243, 252, 0.15) !important;
+    transition: all 0.25s ease !important;
+  }
+
+  .sidebar a:hover > span:first-child, aside a:hover > span:first-child,
+  .sidebar .active > span:first-child, aside .active > span:first-child {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.42), rgba(6, 182, 212, 0.32)) !important;
+    border-color: rgba(153, 246, 228, 0.9) !important;
+    box-shadow: 0 0 18px rgba(45, 212, 191, 0.5) !important;
+    transform: scale(1.06);
+  }
+
+  /* Jadval va kartochkalardagi kichik mahsulot/kategoriya rasmlari */
+  table img, .card img, [class*="card"] img {
+    border-radius: 10px !important;
+    border: 1px solid rgba(103, 232, 249, 0.45) !important;
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.22) !important;
+  }
+
+  /* Pro tipografiya va zamonaviy gologramma tugmalar */
+  h1, h2, .page-title, [class*="title"] {
+    letter-spacing: 0.3px !important;
+    text-shadow: 0 0 18px rgba(34, 211, 238, 0.25), 0 2px 6px rgba(0, 0, 0, 0.75) !important;
+  }
+
+  button, .btn, [role="button"] {
+    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+  }
+
+  button:hover, .btn:hover, [role="button"]:hover {
+    transform: translateY(-1px);
+    border-color: rgba(153, 246, 228, 0.78) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 16px rgba(45, 212, 191, 0.32) !important;
+  }
 </style>
 <script>
 (function mountAvatarChatWorkspace() {
