@@ -3841,78 +3841,88 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     transform: translateY(-1px);
   }
 </style>
-  <script>
+<script>
 (function () {
-  const mk = (inner) =>
-    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${inner}</svg>`;
+  const mk = (d) =>
+    `<svg class="robo-clean-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${d}</svg>`;
 
-  const icons = {
-    dash: mk('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>'),
-    orders: mk('<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/>'),
-    products: mk('<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M12 22V12"/>'),
-    users: mk('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'),
-    chat: mk('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
-    marketing: mk('<path d="M3 11l19-9-9 19-2-8-8-2z"/>'),
-    pay: mk('<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>'),
-    delivery: mk('<rect x="1" y="3" width="15" height="13"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>'),
-    branches: mk('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
-    platforms: mk('<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>')
+  const iconByEmoji = {
+    "📊": mk('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>'),
+    "📋": mk('<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/>'),
+    "📦": mk('<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>'),
+    "👥": mk('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'),
+    "💬": mk('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+    "📣": mk('<path d="M3 11l19-9-9 19-2-8-8-2z"/>'),
+    "📢": mk('<path d="M3 11l19-9-9 19-2-8-8-2z"/>'),
+    "💳": mk('<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>'),
+    "🚚": mk('<rect x="1" y="3" width="15" height="13"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>'),
+    "📍": mk('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+    "🧩": mk('<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>')
   };
 
-  function getIcon(text) {
-    const s = (text || "").toLowerCase();
-    if (s.includes("boshqaruv")) return icons.dash;
-    if (s.includes("buyurtma")) return icons.orders;
-    if (s.includes("mahsulot")) return icons.products;
-    if (s.includes("mijoz")) return icons.users;
-    if (s.includes("chat")) return icons.chat;
-    if (s.includes("marketing")) return icons.marketing;
-    if (s.includes("to'lov") || s.includes("tolov")) return icons.pay;
-    if (s.includes("yetkazib")) return icons.delivery;
-    if (s.includes("filial")) return icons.branches;
-    if (s.includes("platforma") || s.includes("bot")) return icons.platforms;
-    return null;
+  function replaceEmojis(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.parentElement && n.parentElement.closest("script, style, svg, textarea, input")) continue;
+      for (const emo of Object.keys(iconByEmoji)) {
+        if (n.nodeValue && n.nodeValue.includes(emo)) {
+          nodes.push(n);
+          break;
+        }
+      }
+    }
+
+    nodes.forEach((txtNode) => {
+      let html = txtNode.nodeValue;
+      for (const [emo, svg] of Object.entries(iconByEmoji)) {
+        if (html.includes(emo)) {
+          html = html.split(emo).join(svg);
+        }
+      }
+      const wrap = document.createElement("span");
+      wrap.innerHTML = html;
+      const frag = document.createDocumentFragment();
+      while (wrap.firstChild) {
+        frag.appendChild(wrap.firstChild);
+      }
+      txtNode.parentNode.replaceChild(frag, txtNode);
+    });
   }
 
-  const skipSel = ".sidebar, aside, table, #avatarChatWorkspace, [role='dialog']";
-
-  function updateUI() {
-    const navItems = document.querySelectorAll(
-      ".sidebar a, aside a, .sidebar button, aside button, .nav-item"
-    );
-    navItems.forEach((item) => {
-      if (item.dataset.iconReady) return;
-      const svg = getIcon(item.textContent);
-      if (!svg) return;
-      const target = item.querySelector("span, i, svg, img");
-      if (target && target.textContent.trim().length <= 4) {
-        target.className = "robo-clean-icon";
-        target.innerHTML = svg;
-        item.dataset.iconReady = "1";
-      }
+  function cleanEmptyLines() {
+    document.querySelectorAll("hr").forEach((el) => {
+      el.style.display = "none";
     });
-
-    document.querySelectorAll("div, span, hr").forEach((el) => {
-      if (el.closest(skipSel)) return;
-      if (el.tagName === "HR") {
-        el.style.display = "none";
-        return;
-      }
+    document.querySelectorAll("div, span").forEach((el) => {
+      if (el.closest(".sidebar, aside, table, #avatarChatWorkspace, [role='dialog']")) return;
+      if (el.querySelector("svg, button, input, select, a")) return;
       const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-      const emptyBar = r && r.height > 0 && r.height <= 6 && r.width > 60 && el.children.length === 0;
-      if (emptyBar && !el.textContent.trim()) {
+      if (r && r.height > 0 && r.height <= 5 && r.width > 80 && !el.textContent.trim()) {
         el.style.display = "none";
       }
     });
+  }
+
+  function runAll() {
+    replaceEmojis(document.body);
+    cleanEmptyLines();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", updateUI);
+    document.addEventListener("DOMContentLoaded", runAll);
   } else {
-    updateUI();
+    runAll();
   }
-  setTimeout(updateUI, 600);
-  setTimeout(updateUI, 1800);
+
+  const obs = new MutationObserver(() => {
+    obs.disconnect();
+    runAll();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 <script>
