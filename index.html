@@ -3766,53 +3766,27 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     border: 1px solid rgba(153, 246, 228, 0.85) !important;
     color: #ffffff !important;
   }
-  /* PRO HOLOGRAM YANGILANISH: ORTIQCHA CHIZIQ VA IKONKALARNI TOZALASH */
+/* TOZA PRO HOLOGRAM: MATNNI BO'G'MASDAN, CHIROYLI KO'RINISH */
   hr, [class*="divider"], [class*="separator"],
-  .tab-bar::after, .tabs::after, [class*="tabs"] > div:empty,
-  [class*="filter"] > div:empty {
+  [class*="tabs"] > div:empty, [class*="filter"] > div:empty {
     display: none !important;
   }
 
-  /* Filtr tablari qatoridagi bo'sh qoldiq/chiziqni yashirish */
-  button:not(.btn-primary):empty, .tab:empty, .filter-btn:empty {
-    display: none !important;
-  }
-
-  /* Chap menyudagi ikonka va rasmlarni Pro gologramma nishonga aylantirish */
-  .sidebar a > span:first-child, aside a > span:first-child,
-  .sidebar button > span:first-child, aside button > span:first-child,
-  .nav-item > span:first-child, [class*="menu"] [class*="icon"] {
-    display: inline-flex !important;
+  /* Menyu bandlari bir qatorda, keng va tiniq tursin */
+  .sidebar a, aside a, .sidebar button, aside button, .nav-item {
+    white-space: nowrap !important;
+    gap: 10px !important;
     align-items: center !important;
-    justify-content: center !important;
-    width: 28px !important;
-    height: 28px !important;
-    min-width: 28px !important;
-    border-radius: 8px !important;
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(16, 185, 129, 0.12)) !important;
-    border: 1px solid rgba(103, 232, 249, 0.42) !important;
-    box-shadow:
-      0 0 12px rgba(34, 211, 238, 0.22),
-      inset 0 0 8px rgba(165, 243, 252, 0.15) !important;
-    transition: all 0.25s ease !important;
   }
 
-  .sidebar a:hover > span:first-child, aside a:hover > span:first-child,
-  .sidebar .active > span:first-child, aside .active > span:first-child {
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.42), rgba(6, 182, 212, 0.32)) !important;
-    border-color: rgba(153, 246, 228, 0.9) !important;
-    box-shadow: 0 0 18px rgba(45, 212, 191, 0.5) !important;
-    transform: scale(1.06);
-  }
-
-  /* Jadval va kartochkalardagi kichik mahsulot/kategoriya rasmlari */
+  /* Jadval va kartochkalardagi kichik rasmlar */
   table img, .card img, [class*="card"] img {
     border-radius: 10px !important;
     border: 1px solid rgba(103, 232, 249, 0.45) !important;
     box-shadow: 0 0 14px rgba(34, 211, 238, 0.22) !important;
   }
 
-  /* Pro tipografiya va zamonaviy gologramma tugmalar */
+  /* Sarlavhalar va tugmalar */
   h1, h2, .page-title, [class*="title"] {
     letter-spacing: 0.3px !important;
     text-shadow: 0 0 18px rgba(34, 211, 238, 0.25), 0 2px 6px rgba(0, 0, 0, 0.75) !important;
