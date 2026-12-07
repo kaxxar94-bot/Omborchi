@@ -2061,10 +2061,16 @@
       .replace(/"/g, "&quot;");
   }
 
-  function applyShopTheme() {
+function applyShopTheme() {
     const themeId = localStorage.getItem(THEME_KEY) || "default";
     const t = THEMES[themeId];
     if (!t) return;
+
+    const root = document.documentElement;
+    root.style.setProperty("--bg-scene", t.bg);
+    root.style.setProperty("--card-bg", t.adBg || t.bg);
+    root.style.setProperty("--text-main", t.text);
+    root.style.setProperty("--accent", t.accent);
 
     document.body.style.background = t.bg;
     document.body.style.color = t.text;
@@ -2078,6 +2084,12 @@
     }
 
     styleEl.textContent = `
+      :root {
+        --bg-scene: ${t.bg};
+        --card-bg: ${t.adBg || t.bg};
+        --text-main: ${t.text};
+        --accent: ${t.accent};
+      }
       body { background: ${t.bg} !important; color: ${t.text} !important; }
       .btn-primary, button.primary, [data-accent-btn="true"] {
         background: ${t.accent} !important;
