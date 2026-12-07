@@ -4032,5 +4032,331 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
   if (typeof renderAvatarChatUI === "function") renderAvatarChatUI();
 })();
 </script>
+
+  <!-- REKLAMA (MARKETING) BO'LIMI -->
+<section id="view-marketing" class="view-section">
+  <div class="ad-header">
+    <div>
+      <h2>Reklama va Bannerlar</h2>
+      <p>Banner qo‘shish, holatini yoqish/o‘chirish va JSON ga ulash</p>
+    </div>
+    <div class="ad-actions">
+      <button type="button" onclick="syncAdsFromSupabase()">Bazadan yuklash</button>
+      <button type="button" onclick="resetAdsToDefault()">Standart holat</button>
+    </div>
+  </div>
+
+  <!-- Yangi banner qo'shish formasi -->
+  <form id="adForm" onsubmit="handleAdSubmit(event)" class="ad-form">
+    <input type="hidden" id="adEditId" value="">
+    <input type="text" id="adTitle" placeholder="Banner sarlavhasi *" required>
+    <input type="text" id="adSubtitle" placeholder="Qisqa matn / aksiya tavsifi">
+    <input type="url" id="adImageUrl" placeholder="Rasm havolasi (https://... ixtiyoriy)">
+    <input type="text" id="adBadge" placeholder="Yorliq (masalan: AKSIYA, TOP)">
+    <input type="text" id="adTargetUrl" placeholder="Havola yoki bo'lim (masalan: #catalog)">
+    <input type="number" id="adOrder" placeholder="Tartib" value="1" min="1">
+    <label>
+      <input type="checkbox" id="adActive" checked> Faol
+    </label>
+    <button type="submit" id="adSubmitBtn">Bannerni saqlash</button>
+    <button type="button" id="adCancelEditBtn" onclick="cancelAdEdit()" style="display:none;">Bekor qilish</button>
+  </form>
+
+  <!-- Jonli ko'rinish (Preview) -->
+  <h3>Ko‘rinish (Preview)</h3>
+  <div id="adPreviewContainer" class="ad-preview-grid"></div>
+
+  <!-- Barcha bannerlar ro'yxati -->
+  <h3>Bannerlar ro‘yxati</h3>
+  <div id="adListContainer" class="ad-list"></div>
+</section>
+
+<script>
+(function () {
+  const AD_STORAGE_KEY = "melano_marketing_ads_v1";
+
+  const DEFAULT_MARKETING_ADS = {
+    enabled: true,
+    auto_rotate_sec: 5,
+    default_badge: "AKSIYA",
+    banners: [
+      {
+        id: "bnr_01",
+        title: "Yangi kolleksiya chegirmasi",
+        subtitle: "Tanlangan modellarga 20% gacha chegirma",
+        image_url: "",
+        badge: "YANGI",
+        target_url: "#catalog",
+        active: true,
+        order: 1
+      }
+    ]
+  };
+
+  function getBaseJsonConfig() {
+    // Agar global konfiguratsiya obyekti bo'lsa, undan marketing_ads ni olamiz
+    const rootCfg =
+      (window.APP_CONFIG && typeof window.APP_CONFIG === "object" && window.APP_CONFIG) ||
+      (window.SITE_CONFIG && typeof window.SITE_CONFIG === "object" && window.SITE_CONFIG) ||
+      null;
+
+    return rootCfg && rootCfg.marketing_ads && typeof rootCfg.marketing_ads === "object"
+      ? rootCfg.marketing_ads
+      : null;
+  }
+
+  function sanitizeBanner(raw, idx) {
+    const item = raw && typeof raw === "object" ? raw : {};
+    const cleanUrl = typeof item.image_url === "string" && /^https?:\/\//i.test(item.image_url.trim())
+      ? item.image_url.trim()
+      : "";
+
+    return {
+      id: String(item.id || `bnr_${Date.now()}_${idx + 1}`),
+      title: String(item.title || "Nomsiz banner").trim(),
+      subtitle: String(item.subtitle || "").trim(),
+      image_url: cleanUrl,
+      badge: String(item.badge || "AKSIYA").trim(),
+      target_url: String(item.target_url || "#").trim(),
+      active: item.active !== false,
+      order: Number.isFinite(Number(item.order)) ? Number(item.order) : idx + 1
+    };
+  }
+
+  function loadMarketingAds() {
+    try {
+      const saved = localStorage.getItem(AD_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.banners)) {
+          return {
+            enabled: parsed.enabled !== false,
+            auto_rotate_sec: Number(parsed.auto_rotate_sec) || 5,
+            default_badge: String(parsed.default_badge || "AKSIYA"),
+            banners: parsed.banners
+              .map(sanitizeBanner)
+              .sort((a, b) => a.order - b.order)
+          };
+        }
+      }
+    } catch (e) {
+      console.warn("LocalStorage reklama o'qishda xato, fallback ishlatiladi:", e);
+    }
+
+    const baseJson = getBaseJsonConfig();
+    const source = baseJson && Array.isArray(baseJson.banners) ? baseJson : DEFAULT_MARKETING_ADS;
+
+    return {
+      enabled: source.enabled !== false,
+      auto_rotate_sec: Number(source.auto_rotate_sec) || 5,
+      default_badge: String(source.default_badge || "AKSIYA"),
+      banners: source.banners.map(sanitizeBanner).sort((a, b) => a.order - b.order)
+    };
+  }
+
+  function saveMarketingAds(state) {
+    const normalized = {
+      enabled: state.enabled !== false,
+      auto_rotate_sec: Number(state.auto_rotate_sec) || 5,
+      default_badge: String(state.default_badge || "AKSIYA"),
+      banners: (Array.isArray(state.banners) ? state.banners : [])
+        .map(sanitizeBanner)
+        .sort((a, b) => a.order - b.order)
+    };
+
+    try {
+      localStorage.setItem(AD_STORAGE_KEY, JSON.stringify(normalized));
+    } catch (e) {
+      console.warn("LocalStorage ga saqlashda xato:", e);
+    }
+
+    // Joriy JSON obyektiga ham pastdan/ustidan sinxronlab qo'yamiz
+    if (window.APP_CONFIG && typeof window.APP_CONFIG === "object") {
+      window.APP_CONFIG.marketing_ads = normalized;
+    }
+
+    renderMarketingAds(normalized);
+    return normalized;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderMarketingAds(state = loadMarketingAds()) {
+    const previewEl = document.getElementById("adPreviewContainer");
+    const listEl = document.getElementById("adListContainer");
+    if (!previewEl || !listEl) return;
+
+    const activeBanners = state.banners.filter((b) => b.active);
+
+    if (!state.enabled || activeBanners.length === 0) {
+      previewEl.innerHTML = `<div class="ad-empty">Faol bannerlar hozircha yo‘q.</div>`;
+    } else {
+      previewEl.innerHTML = activeBanners
+        .map(
+          (b) => `
+          <div class="ad-card preview-card">
+            <span class="ad-badge">${escapeHtml(b.badge)}</span>
+            ${b.image_url ? `<img src="${escapeHtml(b.image_url)}" alt="${escapeHtml(b.title)}" onerror="this.style.display='none'">` : ""}
+            <h4>${escapeHtml(b.title)}</h4>
+            <p>${escapeHtml(b.subtitle)}</p>
+            <small>Havola: ${escapeHtml(b.target_url)}</small>
+          </div>`
+        )
+        .join("");
+    }
+
+    if (state.banners.length === 0) {
+      listEl.innerHTML = `<div class="ad-empty">Bannerlar ro‘yxati bo‘sh.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = state.banners
+      .map(
+        (b) => `
+        <div class="ad-row ${b.active ? "is-active" : "is-inactive"}">
+          <div>
+            <strong>#${b.order} — ${escapeHtml(b.title)}</strong>
+            <span class="ad-status">${b.active ? "Faol" : "O‘chirilgan"}</span>
+            <div><small>${escapeHtml(b.subtitle || "Tavsif yo‘q")}</small></div>
+          </div>
+          <div class="ad-row-btns">
+            <button type="button" onclick="toggleAdActive('${escapeHtml(b.id)}')">
+              ${b.active ? "O‘chirish" : "Yoqish"}
+            </button>
+            <button type="button" onclick="editAdBanner('${escapeHtml(b.id)}')">Tahrir</button>
+            <button type="button" onclick="deleteAdBanner('${escapeHtml(b.id)}')">O‘chirish (x)</button>
+          </div>
+        </div>`
+      )
+      .join("");
+  }
+
+  window.handleAdSubmit = function (event) {
+    event.preventDefault();
+    const state = loadMarketingAds();
+    const editId = document.getElementById("adEditId").value.trim();
+
+    const payload = sanitizeBanner(
+      {
+        id: editId || `bnr_${Date.now()}`,
+        title: document.getElementById("adTitle").value,
+        subtitle: document.getElementById("adSubtitle").value,
+        image_url: document.getElementById("adImageUrl").value,
+        badge: document.getElementById("adBadge").value || state.default_badge,
+        target_url: document.getElementById("adTargetUrl").value || "#",
+        order: Number(document.getElementById("adOrder").value) || state.banners.length + 1,
+        active: document.getElementById("adActive").checked
+      },
+      state.banners.length
+    );
+
+    if (editId) {
+      state.banners = state.banners.map((b) => (b.id === editId ? payload : b));
+    } else {
+      state.banners.push(payload);
+    }
+
+    saveMarketingAds(state);
+    cancelAdEdit();
+  };
+
+  window.editAdBanner = function (id) {
+    const state = loadMarketingAds();
+    const found = state.banners.find((b) => b.id === id);
+    if (!found) return;
+
+    document.getElementById("adEditId").value = found.id;
+    document.getElementById("adTitle").value = found.title;
+    document.getElementById("adSubtitle").value = found.subtitle;
+    document.getElementById("adImageUrl").value = found.image_url;
+    document.getElementById("adBadge").value = found.badge;
+    document.getElementById("adTargetUrl").value = found.target_url;
+    document.getElementById("adOrder").value = found.order;
+    document.getElementById("adActive").checked = found.active;
+    document.getElementById("adSubmitBtn").textContent = "O‘zgarishni saqlash";
+    document.getElementById("adCancelEditBtn").style.display = "inline-block";
+  };
+
+  window.cancelAdEdit = function () {
+    const form = document.getElementById("adForm");
+    if (form) form.reset();
+    document.getElementById("adEditId").value = "";
+    document.getElementById("adOrder").value = "1";
+    document.getElementById("adActive").checked = true;
+    document.getElementById("adSubmitBtn").textContent = "Bannerni saqlash";
+    document.getElementById("adCancelEditBtn").style.display = "none";
+  };
+
+  window.toggleAdActive = function (id) {
+    const state = loadMarketingAds();
+    state.banners = state.banners.map((b) => (b.id === id ? { ...b, active: !b.active } : b));
+    saveMarketingAds(state);
+  };
+
+  window.deleteAdBanner = function (id) {
+    const state = loadMarketingAds();
+    state.banners = state.banners.filter((b) => b.id !== id);
+    saveMarketingAds(state);
+  };
+
+  window.resetAdsToDefault = function () {
+    try {
+      localStorage.removeItem(AD_STORAGE_KEY);
+    } catch (e) {}
+    cancelAdEdit();
+    renderMarketingAds(loadMarketingAds());
+  };
+
+  window.syncAdsFromSupabase = async function () {
+    // Agar loyihada supabaseClient va promo_banners jadvali mavjud bo'lsa, xatosiz tortib oladi
+    if (!window.supabaseClient) {
+      alert("Supabase ulanishi topilmadi. Lokal/JSON holati ishlamoqda.");
+      return;
+    }
+    try {
+      const { data, error } = await window.supabaseClient
+        .from("promo_banners")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (error) throw error;
+      if (Array.isArray(data) && data.length > 0) {
+        const state = loadMarketingAds();
+        state.banners = data.map((row, i) =>
+          sanitizeBanner(
+            {
+              id: row.id || `sb_${i + 1}`,
+              title: row.title || row.name || "Banner",
+              subtitle: row.subtitle || row.description || "",
+              image_url: row.image_url || row.image || "",
+              badge: row.badge || state.default_badge,
+              target_url: row.target_url || row.link || "#",
+              active: row.active !== false && row.is_active !== false,
+              order: Number(row.sort_order || row.order) || i + 1
+            },
+            i
+          )
+        );
+        saveMarketingAds(state);
+      } else {
+        alert("promo_banners jadvalida yozuv topilmadi.");
+      }
+    } catch (err) {
+      console.warn("Supabase reklama yuklashda xato:", err);
+      alert("Bazadan yuklashda xato yuz berdi (konsolni tekshiring).");
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    renderMarketingAds(loadMarketingAds());
+  });
+})();
+</script>
 </body>
 </html>
