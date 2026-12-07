@@ -345,27 +345,29 @@
         </div>
       </div>
 
-      <div class="tabs-bar">
-        <button type="button" class="tab-btn active" data-tab="all" onclick="setOrderTab('all')">Barchasi <span id="cntAll" class="tab-pill">0</span></button>
-        <button type="button" class="tab-btn" data-tab="Yangi" onclick="setOrderTab('Yangi')">Yangi <span id="cntYangi" class="tab-pill">0</span></button>
-        <button type="button" class="tab-btn" data-tab="Jarayonda" onclick="setOrderTab('Jarayonda')">Jarayonda <span id="cntJarayonda" class="tab-pill">0</span></button>
-        <button type="button" class="tab-btn" data-tab="Muddati o'tgan" onclick="setOrderTab(&quot;Muddati o'tgan&quot;)">Muddati o'tgan <span id="cntOverdue" class="tab-pill">0</span></button>
-        <button type="button" class="tab-btn" data-tab="Tayyor" onclick="setOrderTab('Tayyor')">Tayyor <span id="cntTayyor" class="tab-pill">0</span></button>
-        <button type="button" class="tab-btn" data-tab="Yo'lda" onclick="setOrderTab(&quot;Yo'lda&quot;)">Yo'lda <span id="cntYolda" class="tab-pill">0</span></button>
-        <button type="button" class="tab-btn" data-tab="history" onclick="setOrderTab('history')">Buyurtmalar tarixi <span id="cntHistory" class="tab-pill">0</span></button>
-      </div>
-
-      <div class="card toolbar">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;">
-          <input id="orderSearchInput" oninput="renderOrdersTable()" type="text" placeholder="🔍 Buyurtma ID'si, mijoz, buyurtma holati yoki boshqa so'rov bo'yicha qidirish..." class="input" style="min-width:300px;flex:1;" />
-          <select id="orderPageSize" onchange="renderOrdersTable()" class="select">
-            <option value="10">Ko'rsatish: 10</option>
-            <option value="25">Ko'rsatish: 25</option>
-            <option value="50">Ko'rsatish: 50</option>
-            <option value="100">Ko'rsatish: 100</option>
-          </select>
+      <div class="orders-panel-shell">
+        <div class="orders-tabs-strip" role="tablist">
+          <button type="button" class="orders-tab-item active" data-tab="all" onclick="setOrderTab('all')">Barchasi <span id="cntAll" class="orders-tab-badge">0</span></button>
+          <button type="button" class="orders-tab-item" data-tab="Yangi" onclick="setOrderTab('Yangi')">Yangi <span id="cntYangi" class="orders-tab-badge">0</span></button>
+          <button type="button" class="orders-tab-item" data-tab="Jarayonda" onclick="setOrderTab('Jarayonda')">Jarayonda <span id="cntJarayonda" class="orders-tab-badge">0</span></button>
+          <button type="button" class="orders-tab-item" data-tab="Muddati o'tgan" onclick="setOrderTab(&quot;Muddati o'tgan&quot;)">Muddati o'tgan <span id="cntOverdue" class="orders-tab-badge">0</span></button>
+          <button type="button" class="orders-tab-item" data-tab="Tayyor" onclick="setOrderTab('Tayyor')">Tayyor <span id="cntTayyor" class="orders-tab-badge">0</span></button>
+          <button type="button" class="orders-tab-item" data-tab="Yo'lda" onclick="setOrderTab(&quot;Yo'lda&quot;)">Yo'lda <span id="cntYolda" class="orders-tab-badge">0</span></button>
+          <button type="button" class="orders-tab-item" data-tab="history" onclick="setOrderTab('history')">Buyurtmalar tarixi <span id="cntHistory" class="orders-tab-badge">0</span></button>
         </div>
-        <button type="button" class="btn-secondary" onclick="loadOrders()">🔄 Yangilash</button>
+
+        <div class="orders-filter-strip">
+          <input id="orderSearchInput" oninput="renderOrdersTable()" type="text" placeholder="Buyurtma ID'si, mijoz, buyurtma holati yoki boshqa so'rov bo'yicha qidirish..." class="input orders-search-field" />
+          <div class="orders-filter-actions">
+            <select id="orderPageSize" onchange="renderOrdersTable()" class="select">
+              <option value="10">Ko'rsatish: 10</option>
+              <option value="25">Ko'rsatish: 25</option>
+              <option value="50">Ko'rsatish: 50</option>
+              <option value="100">Ko'rsatish: 100</option>
+            </select>
+            <button type="button" class="btn-secondary" onclick="loadOrders()">Yangilash</button>
+          </div>
+        </div>
       </div>
 
       <div id="ordersNotice" class="status-msg" style="margin-bottom:10px;"></div>
@@ -2043,9 +2045,9 @@ ALL_VIEWS.push("platformView");
       setT("cntHistory", histCount);
     }
 
-    function setOrderTab(tab) {
+function setOrderTab(tab) {
       currentOrderTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => {
+      document.querySelectorAll(".orders-tab-item, .tab-btn").forEach(b => {
         b.classList.toggle("active", b.getAttribute("data-tab") === tab);
       });
       renderOrdersTable();
@@ -3500,39 +3502,32 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
 <style id="avatar-3d-theme">
   @keyframes floatHolo {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-4px); }
+    50% { transform: translateY(-3px); }
   }
 
   @keyframes subtleBgDrift {
-    0% {
-      transform: translate3d(0px, 0px, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(-16px, -12px, 0) scale(1.03);
-    }
-    100% {
-      transform: translate3d(0px, 0px, 0) scale(1);
-    }
+    0% { transform: translate3d(0px, 0px, 0) scale(1); }
+    50% { transform: translate3d(-14px, -10px, 0) scale(1.02); }
+    100% { transform: translate3d(0px, 0px, 0) scale(1); }
   }
 
   @keyframes starSoftPulse {
-    0%, 100% { opacity: 0.58; }
-    50% { opacity: 0.88; }
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 0.85; }
   }
 
-  /* 1-QAVAT: Oldingi xovorang-firuzaviy chuqur fon */
+  /* 1-QAVAT: Asosiy chuqur fon */
   html, body {
     min-height: 100vh;
     background:
-      radial-gradient(circle at 18% 20%, rgba(34, 211, 238, 0.24), transparent 38%),
-      radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.20), transparent 42%),
-      radial-gradient(circle at 52% 82%, rgba(6, 182, 212, 0.16), transparent 48%),
+      radial-gradient(circle at 18% 20%, rgba(34, 211, 238, 0.22), transparent 38%),
+      radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.18), transparent 42%),
+      radial-gradient(circle at 52% 82%, rgba(6, 182, 212, 0.14), transparent 48%),
       linear-gradient(155deg, #041b26 0%, #020e16 58%, #01070c 100%) !important;
     background-attachment: fixed !important;
     color: #f0fdfa !important;
   }
 
-  /* Sekin qimirlaydigan mayda yulduzlar va yengil nur qatlami */
   body::before {
     content: "";
     position: fixed;
@@ -3551,295 +3546,228 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
       radial-gradient(1.6px 1.6px at 73% 17%, rgba(255, 255, 255, 0.85), transparent),
       radial-gradient(1px 1px at 80% 59%, rgba(153, 246, 228, 0.75), transparent),
       radial-gradient(1.8px 1.8px at 87% 34%, rgba(255, 255, 255, 0.88), transparent),
-      radial-gradient(1.2px 1.2px at 93% 78%, rgba(165, 243, 252, 0.8), transparent),
-      radial-gradient(1px 1px at 14% 89%, rgba(255, 255, 255, 0.75), transparent),
-      radial-gradient(1.4px 1.4px at 39% 46%, rgba(204, 251, 241, 0.8), transparent),
-      radial-gradient(1px 1px at 55% 87%, rgba(255, 255, 255, 0.75), transparent),
-      radial-gradient(1.5px 1.5px at 69% 26%, rgba(240, 253, 250, 0.85), transparent),
-      radial-gradient(1px 1px at 84% 68%, rgba(255, 255, 255, 0.75), transparent),
-      radial-gradient(1.3px 1.3px at 94% 14%, rgba(153, 246, 228, 0.8), transparent);
+      radial-gradient(1.2px 1.2px at 93% 78%, rgba(165, 243, 252, 0.8), transparent);
     background-size: 460px 380px;
     background-repeat: repeat;
     animation: subtleBgDrift 28s ease-in-out infinite, starSoftPulse 7s ease-in-out infinite;
   }
 
-  /* ORTIQCHA 3-QAVAT RAMKALARNI YO'QOTISH */
-  .app-shell, .main-content, main, .content, .container, .view, .section,
-  [id$="View"], [class*="wrapper"], [class*="layout"], [class*="container"], [class*="content"] {
+  main, section, .main, [id$="View"] {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* CHAP MENYU: Bitta toza panel, ortiqcha ramkasiz */
+  aside.sidebar {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(6, 33, 45, 0.56), rgba(3, 18, 26, 0.48)) !important;
+    backdrop-filter: blur(14px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.32) !important;
+    border-radius: 18px !important;
+    margin: 12px 0 12px 12px !important;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  aside.sidebar nav {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  .app-shell, .main-content, main, .sidebar, aside, nav {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Chap menyu - shaffof xovorang oyna */
-  .sidebar, aside, nav {
-    background: linear-gradient(180deg, rgba(6, 33, 45, 0.42), rgba(3, 18, 26, 0.34)) !important;
-    backdrop-filter: blur(14px) saturate(150%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
-    border: 1px solid rgba(94, 234, 212, 0.34) !important;
-    border-radius: 18px !important;
-    margin: 10px 0 10px 10px !important;
-    box-shadow:
-      0 20px 40px rgba(0, 0, 0, 0.5),
-      inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
-  }
-
-  .sidebar *, aside * { color: #ecfeff !important; }
-
-  .sidebar .badge, aside .badge, .sidebar [style*="border-radius: 50%"], .sidebar [style*="border-radius:50%"] {
-    background: rgba(20, 184, 166, 0.35) !important;
-    color: #99f6e4 !important;
-    border: 1px solid rgba(94, 234, 212, 0.6) !important;
-  }
-
-  .sidebar .active, aside .active {
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.36), rgba(6, 182, 212, 0.24)) !important;
-    border: 1px solid rgba(94, 234, 212, 0.85) !important;
-    border-radius: 12px !important;
-    box-shadow: 0 0 18px rgba(45, 212, 191, 0.35) !important;
-  }
-
-  /* 2-QAVAT: Shaffof xovorang kartochkalar */
-  .card, .stat-card, .kpi-card, table, #avatarChatWorkspace > div {
-    background: linear-gradient(155deg, rgba(9, 41, 56, 0.34) 0%, rgba(4, 22, 32, 0.26) 100%) !important;
-    backdrop-filter: blur(12px) saturate(155%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(155%) !important;
-    border: 1px solid rgba(94, 234, 212, 0.36) !important;
-    border-top-color: rgba(165, 243, 252, 0.6) !important;
-    border-radius: 18px !important;
-    color: #f0fdfa !important;
-    box-shadow:
-      0 18px 38px rgba(0, 0, 0, 0.48),
-      inset 0 1px 1px rgba(255, 255, 255, 0.2),
-      inset 0 0 20px rgba(45, 212, 191, 0.08) !important;
-    animation: floatHolo 7s ease-in-out infinite;
-  }
-
-  .card .card, .card [class*="box"], .card [class*="inner"] {
-    background: rgba(5, 24, 34, 0.24) !important;
+  .nav-btn {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: #cbd5e1 !important;
+    border-radius: 10px !important;
     box-shadow: none !important;
-    animation: none !important;
   }
 
-  #avatarChatWorkspace > div:nth-child(2) { animation-delay: 1.4s; }
-  #avatarChatWorkspace > div:nth-child(3) { animation-delay: 2.8s; }
-
-  #chatMessagesBox > div > div {
-    backdrop-filter: blur(8px) !important;
-    background: rgba(8, 36, 49, 0.42) !important;
-    border-color: rgba(94, 234, 212, 0.38) !important;
-  }
-
-  h1, h2, h3, h4, th, td, label, span, p, div {
+  .nav-btn:hover {
+    background: rgba(20, 184, 166, 0.12) !important;
     color: #f0fdfa !important;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.42), rgba(8, 145, 178, 0.28)) !important;
+    border: 1px solid rgba(94, 234, 212, 0.65) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 14px rgba(45, 212, 191, 0.22) !important;
+  }
+
+  .nav-count {
+    background: rgba(245, 158, 11, 0.22) !important;
+    color: #fde68a !important;
+    border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  }
+
+  /* 2-QAVAT: Asosiy oynalar (1-qavat fon ustida bitta aniq oyna) */
+  .card, .stat-card, .table-wrap, .orders-panel-shell, #avatarChatWorkspace > div {
+    background: linear-gradient(155deg, rgba(9, 41, 56, 0.42) 0%, rgba(4, 22, 32, 0.34) 100%) !important;
+    backdrop-filter: blur(12px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.34) !important;
+    border-radius: 16px !important;
+    color: #f0fdfa !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42) !important;
+  }
+
+  /* BUYURTMALAR PANELI: 2 qismga aniq ajralgan oyna (Tablar qatori + Filtr qatori) */
+  .orders-panel-shell {
+    padding: 0 !important;
+    overflow: hidden !important;
+    margin-bottom: 16px !important;
+  }
+
+  .orders-tabs-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+    background: rgba(5, 25, 35, 0.45);
+    border-bottom: 1px solid rgba(94, 234, 212, 0.24);
+  }
+
+  .orders-tab-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 1px solid rgba(94, 234, 212, 0.26);
+    background: rgba(8, 36, 49, 0.52);
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none !important;
+  }
+
+  .orders-tab-item:hover {
+    border-color: rgba(94, 234, 212, 0.55);
+    color: #ffffff;
+  }
+
+  .orders-tab-item.active {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.85), rgba(8, 145, 178, 0.85));
+    border-color: rgba(153, 246, 228, 0.85);
+    color: #ffffff;
+  }
+
+  .orders-tab-badge {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #f0fdfa;
+  }
+
+  .orders-filter-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: rgba(7, 32, 44, 0.32);
+  }
+
+  .orders-search-field {
+    flex: 1;
+    min-width: 260px;
+  }
+
+  .orders-filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Jadval ichidagi qo'shimcha chiziq va ortiqcha ramkalarni tozalash */
+  table, thead, tbody, tr, th, td {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: rgba(94, 234, 212, 0.18) !important;
+    box-shadow: none !important;
+  }
+
+  thead th {
+    background: rgba(13, 148, 136, 0.18) !important;
+    color: #5eead4 !important;
+    font-weight: 700 !important;
+    border-bottom: 1px solid rgba(94, 234, 212, 0.34) !important;
+  }
+
+  tbody tr:hover {
+    background: rgba(20, 184, 166, 0.12) !important;
+  }
+
+  .badge {
+    background: rgba(13, 148, 136, 0.25) !important;
+    border: 1px solid rgba(94, 234, 212, 0.42) !important;
+    color: #a7f3d0 !important;
+    box-shadow: none !important;
   }
 
   input, select, textarea {
-    background: rgba(3, 20, 29, 0.46) !important;
-    backdrop-filter: blur(8px) !important;
-    border: 1px solid rgba(94, 234, 212, 0.4) !important;
+    background: rgba(3, 20, 29, 0.62) !important;
+    border: 1px solid rgba(94, 234, 212, 0.36) !important;
     color: #ffffff !important;
-    border-radius: 12px !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
   }
 
   input::placeholder, textarea::placeholder {
-    color: #ccfbf1 !important;
-    opacity: 0.75 !important;
+    color: #94a3b8 !important;
   }
 
-  .btn-primary, button[style*="#047857"], button[style*="#059669"] {
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.78), rgba(8, 145, 178, 0.78)) !important;
-    border: 1px solid rgba(153, 246, 228, 0.8) !important;
-    box-shadow: 0 0 18px rgba(20, 184, 166, 0.45) !important;
+  .btn-primary {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.85), rgba(8, 145, 178, 0.85)) !important;
+    border: 1px solid rgba(153, 246, 228, 0.75) !important;
     color: #ffffff !important;
   }
 
   .btn-secondary {
-    background: rgba(7, 34, 46, 0.42) !important;
-    border: 1px solid rgba(94, 234, 212, 0.36) !important;
-    color: #ccfbf1 !important;
-  }
-  /* JADVALLAR VA FILTR TUGMALARI UCHUN SHAFFOF XOVORANG DIZAYN */
-  table, thead, tbody, tr, th, td {
-    background: transparent !important;
-    background-color: transparent !important;
-    border-color: rgba(94, 234, 212, 0.22) !important;
-  }
-
-  thead, thead tr, thead th {
-    background: rgba(13, 148, 136, 0.24) !important;
-    color: #5eead4 !important;
-    font-weight: 700 !important;
-    border-bottom: 1px solid rgba(94, 234, 212, 0.42) !important;
-  }
-
-  tbody tr {
-    background: rgba(6, 28, 39, 0.28) !important;
-    transition: background 0.2s ease;
-  }
-
-  tbody tr:hover {
-    background: rgba(20, 184, 166, 0.16) !important;
-  }
-
-  tbody td {
-    color: #f0fdfa !important;
-  }
-
-  /* Buyurtmalar filtr tugmalari (Yangi, Jarayonda, Tayyor...) va oq nishonlar */
-  button:not(.btn-primary), .tab, .filter-btn, [class*="tab"], [class*="pill"], [class*="badge"] {
-    background: rgba(8, 38, 52, 0.48) !important;
-    border: 1px solid rgba(94, 234, 212, 0.36) !important;
-    color: #ccfbf1 !important;
-  }
-
-  button.active, .tab.active, .filter-btn.active, [class*="tab"].active {
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.78), rgba(8, 145, 178, 0.78)) !important;
-    border-color: rgba(153, 246, 228, 0.85) !important;
-    color: #ffffff !important;
-  }
-
-  /* Jadval ichidagi "O'chirish" tugmasi */
-  button[style*="dc2626"], button[style*="ef4444"], .btn-danger {
-    background: rgba(225, 29, 72, 0.28) !important;
-    border: 1px solid rgba(251, 113, 133, 0.65) !important;
-    color: #fecdd3 !important;
-  }
-  /* O'NGDAN CHIQADIGAN MODAL / DRAWER PANELLAR VA TAFSILOT BLOKLARI */
-  [class*="drawer"], [class*="modal"], [class*="offcanvas"], [class*="slide-over"],
-  [role="dialog"], .modal-content, .drawer-content {
-    background: linear-gradient(160deg, rgba(6, 30, 42, 0.86) 0%, rgba(3, 16, 24, 0.90) 100%) !important;
-    backdrop-filter: blur(18px) saturate(155%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
-    border-left: 1px solid rgba(94, 234, 212, 0.45) !important;
-    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.72), inset 1px 0 14px rgba(94, 234, 212, 0.14) !important;
-    color: #f0fdfa !important;
-  }
-
-  /* Modal / drawer ichidagi oq yoki och kulrang qutilar va tafsilot kartochkalari */
-  [class*="drawer"] > div, [class*="modal"] > div, [role="dialog"] > div,
-  [class*="drawer"] [style*="background:#fff"], [class*="drawer"] [style*="background: #fff"],
-  [class*="drawer"] [style*="background:#ffffff"], [class*="drawer"] [style*="background: #ffffff"],
-  [class*="drawer"] [style*="background:#f8fafc"], [class*="drawer"] [style*="background: #f8fafc"],
-  [class*="drawer"] [style*="background:#f1f5f9"], [class*="drawer"] [style*="background: #f1f5f9"],
-  [class*="modal"] [style*="background:#fff"], [class*="modal"] [style*="background: #fff"],
-  [class*="modal"] [style*="background:#ffffff"], [class*="modal"] [style*="background: #ffffff"],
-  [class*="modal"] [style*="background:#f8fafc"], [class*="modal"] [style*="background: #f8fafc"],
-  [class*="modal"] [style*="background:#f1f5f9"], [class*="modal"] [style*="background: #f1f5f9"] {
-    background: rgba(8, 36, 49, 0.48) !important;
-    border-color: rgba(94, 234, 212, 0.34) !important;
-    color: #f0fdfa !important;
-  }
-
-  /* Modal / drawer ichidagi matnlar va sarlavhalar */
-  [class*="drawer"] *, [class*="modal"] *, [role="dialog"] * {
-    color: #f0fdfa !important;
-  }
-
-  /* Modal / drawer ichidagi input, select, textarea */
-  [class*="drawer"] input, [class*="drawer"] select, [class*="drawer"] textarea,
-  [class*="modal"] input, [class*="modal"] select, [class*="modal"] textarea,
-  [role="dialog"] input, [role="dialog"] select, [role="dialog"] textarea {
-    background: rgba(3, 20, 29, 0.72) !important;
-    border: 1px solid rgba(94, 234, 212, 0.42) !important;
-    color: #ffffff !important;
-  }
-
-  /* "Bekor qilish" / "Tozalash" tugmalari */
-  [class*="drawer"] button, [class*="modal"] button, [role="dialog"] button {
-    background: rgba(8, 38, 52, 0.62) !important;
-    border: 1px solid rgba(94, 234, 212, 0.38) !important;
-    color: #ccfbf1 !important;
-  }
-
-  /* Asosiy harakat tugmalari ("Saqlash", "Buyurtmani saqlash", "Qo'llash", "Tasdiqlash") */
-  [class*="drawer"] button[class*="primary"], [class*="modal"] button[class*="primary"],
-  [role="dialog"] button[class*="primary"], button[class*="save"], button[class*="submit"] {
-    background: linear-gradient(135deg, rgba(13, 148, 136, 0.88), rgba(8, 145, 178, 0.88)) !important;
-    border: 1px solid rgba(153, 246, 228, 0.85) !important;
-    color: #ffffff !important;
-  }
-/* TOZA GOLOGRAMMA: CHIZIQ YO'Q, STIKER TOZA */
-  hr,
-  [class*="divider"],
-  [class*="separator"],
-  [class*="tabs"] > div:empty,
-  [class*="filter"] > div:empty,
-  .tab-bar::after,
-  .tabs::after {
-    display: none !important;
-  }
-
-  [class*="tabs"],
-  [class*="tab-list"],
-  [class*="filter-tabs"] {
-    border-bottom: none !important;
+    background: rgba(8, 36, 49, 0.65) !important;
+    border: 1px solid rgba(94, 234, 212, 0.34) !important;
+    color: #e2e8f0 !important;
     box-shadow: none !important;
   }
 
-  .sidebar a,
-  aside a,
-  .sidebar button,
-  aside button,
-  .nav-item {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    white-space: nowrap !important;
+  .btn-danger {
+    background: rgba(225, 29, 72, 0.24) !important;
+    border: 1px solid rgba(251, 113, 133, 0.55) !important;
+    color: #fecdd3 !important;
+  }
+
+  /* Drawer / Modal oynalar */
+  .drawer, .modal-content, [role="dialog"] {
+    background: linear-gradient(160deg, rgba(6, 30, 42, 0.92) 0%, rgba(3, 16, 24, 0.95) 100%) !important;
+    backdrop-filter: blur(18px) !important;
+    border-left: 1px solid rgba(94, 234, 212, 0.4) !important;
+    color: #f0fdfa !important;
+  }
+
+  hr, [class*="divider"], [class*="separator"] {
+    display: none !important;
   }
 
   .robo-clean-icon {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
+    width: 18px !important;
+    height: 18px !important;
     color: #5eead4 !important;
-    filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.45)) !important;
-    transition: transform 0.2s ease, color 0.2s ease !important;
   }
-
-  .sidebar a:hover .robo-clean-icon,
-  aside a:hover .robo-clean-icon,
-  .sidebar .active .robo-clean-icon,
-  aside .active .robo-clean-icon {
-    color: #a5f3fc !important;
-    transform: scale(1.08);
-  }
-
-  table img,
-  .card img,
-  [class*="card"] img {
-    border-radius: 10px !important;
-    border: 1px solid rgba(94, 234, 212, 0.45) !important;
-  }
-
-  h1,
-  h2,
-  .page-title,
-  [class*="title"] {
-    letter-spacing: 0.25px !important;
-  }
-
-  button,
-  .btn,
-  [role="button"] {
-    transition: transform 0.18s ease, box-shadow 0.22s ease !important;
-  }
-
-  button:hover,
-  .btn:hover,
-  [role="button"]:hover {
-    transform: translateY(-1px);
-  }
+</style>
 </style>
 <script>
 (function () {
