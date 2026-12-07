@@ -1977,5 +1977,175 @@
 
     loadShopProducts();
   </script>
+  <!-- === DO'KON DIZAYNI VA UMUMIY PULLIK REKLAMA (SHOP.HTML) === -->
+<div id="omborchiShopNetworkAdSlot" style="max-width:960px;margin:12px auto;padding:0 12px;"></div>
+
+<script>
+(function () {
+  const THEME_KEY = "omborchi_store_theme_v1";
+  const ADS_KEY = "omborchi_network_paid_ads_v1";
+
+  const THEMES = {
+    default: null,
+    obsidian_gold: {
+      bg: "#0b0b0f",
+      text: "#fafaf9",
+      accent: "#eab308",
+      accentText: "#1c1917",
+      adBg: "linear-gradient(135deg,#1c1917,#292524)",
+      adBorder: "#eab308"
+    },
+    emerald_luxe: {
+      bg: "#042f2e",
+      text: "#f0fdfa",
+      accent: "#10b981",
+      accentText: "#022c22",
+      adBg: "linear-gradient(135deg,#064e3b,#065f46)",
+      adBorder: "#34d399"
+    },
+    royal_indigo: {
+      bg: "#0f172a",
+      text: "#f8fafc",
+      accent: "#6366f1",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#1e1b4b,#312e81)",
+      adBorder: "#818cf8"
+    },
+    rose_velvet: {
+      bg: "#fff1f2",
+      text: "#4c0519",
+      accent: "#e11d48",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#ffe4e6,#fecdd3)",
+      adBorder: "#fb7185"
+    },
+    cyber_neon: {
+      bg: "#090d16",
+      text: "#ecfeff",
+      accent: "#06b6d4",
+      accentText: "#083344",
+      adBg: "linear-gradient(135deg,#083344,#164e63)",
+      adBorder: "#22d3ee"
+    },
+    warm_sand: {
+      bg: "#faf6f0",
+      text: "#292524",
+      accent: "#b45309",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#fef3c7,#fde68a)",
+      adBorder: "#d97706"
+    },
+    arctic_glass: {
+      bg: "#e0f2fe",
+      text: "#0c4a6e",
+      accent: "#0284c7",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#bae6fd,#e0f2fe)",
+      adBorder: "#38bdf8"
+    },
+    crimson_pro: {
+      bg: "#14090c",
+      text: "#fff1f2",
+      accent: "#f43f5e",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#4c0519,#881337)",
+      adBorder: "#fb7185"
+    }
+  };
+
+  function esc(v) {
+    return String(v || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function applyShopTheme() {
+    const themeId = localStorage.getItem(THEME_KEY) || "default";
+    const t = THEMES[themeId];
+    if (!t) return;
+
+    document.body.style.background = t.bg;
+    document.body.style.color = t.text;
+
+    const styleTagId = "omborchiShopThemeStyle";
+    let styleEl = document.getElementById(styleTagId);
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = styleTagId;
+      document.head.appendChild(styleEl);
+    }
+
+    styleEl.textContent = `
+      body { background: ${t.bg} !important; color: ${t.text} !important; }
+      .btn-primary, button.primary, [data-accent-btn="true"] {
+        background: ${t.accent} !important;
+        color: ${t.accentText} !important;
+      }
+    `;
+  }
+
+  function renderShopNetworkAd() {
+    const slot = document.getElementById("omborchiShopNetworkAdSlot");
+    if (!slot) return;
+
+    const themeId = localStorage.getItem(THEME_KEY) || "default";
+    const t = THEMES[themeId] || {
+      text: "#0f172a",
+      accent: "#6d28d9",
+      accentText: "#ffffff",
+      adBg: "#eef2ff",
+      adBorder: "#c7d2fe"
+    };
+
+    let ads = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(ADS_KEY) || "[]");
+      ads = Array.isArray(parsed) ? parsed.filter((a) => a.active !== false) : [];
+    } catch (e) {
+      ads = [];
+    }
+
+    if (!ads.length) {
+      slot.innerHTML = "";
+      return;
+    }
+
+    const ad = ads[0];
+    const modeNote =
+      ad.mode === "random_category"
+        ? `Kategoriya (${esc(ad.category || "Umumiy")}) bo‘yicha avtomatik`
+        : ad.mode === "selected_products"
+        ? `Tanlangan mahsulotlar (${(ad.product_ids || []).length} ta)`
+        : "Tavsiya etilgan reklama";
+
+    slot.innerHTML = `
+      <div style="background:${t.adBg};color:${t.text};border:1px solid ${t.adBorder};border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${
+            ad.image_url
+              ? `<img src="${esc(ad.image_url)}" alt="${esc(ad.title)}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;">`
+              : ""
+          }
+          <div>
+            <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${t.accent};color:${t.accentText};margin-bottom:4px;">
+              ${esc(ad.badge || "REKLAMA")} • ${modeNote}
+            </span>
+            <div style="font-size:15px;font-weight:800;">${esc(ad.title)}</div>
+            ${ad.subtitle ? `<div style="font-size:12px;opacity:0.85;margin-top:2px;">${esc(ad.subtitle)}</div>` : ""}
+          </div>
+        </div>
+        <a href="${esc(ad.target_url || "#catalog")}" style="text-decoration:none;padding:9px 14px;border-radius:10px;background:${t.accent};color:${t.accentText};font-size:12px;font-weight:700;">
+          Ko‘rish →
+        </a>
+      </div>
+    `;
+  }
+
+  applyShopTheme();
+  renderShopNetworkAd();
+})();
+</script>
 </body>
 </html>
