@@ -530,6 +530,617 @@
             <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">Ma'lumot yo'q</td></tr>
           </tbody>
         </table>
+        <!-- === DIZAYN MAVZULARI (8 XIL) VA PULLIK REKLAMA MARKAZI === -->
+<style>
+  .om-studio-wrap {
+    margin-top: 24px;
+    padding: 20px;
+    border-radius: 16px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .om-studio-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 14px;
+  }
+  .om-studio-head h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #f8fafc;
+  }
+  .om-studio-head p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+  .om-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .om-tab-btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .om-tab-btn.active {
+    background: #10b981;
+    color: #06281e;
+    border-color: #10b981;
+  }
+  .om-themes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .om-theme-card {
+    border-radius: 14px;
+    padding: 14px;
+    border: 2px solid #334155;
+    background: #1e293b;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    position: relative;
+  }
+  .om-theme-card:hover {
+    transform: translateY(-2px);
+  }
+  .om-theme-card.selected {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  }
+  .om-theme-swatch {
+    height: 44px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .om-theme-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .om-theme-desc {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+  .om-badge-tier {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .om-preview-stage {
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: all 0.2s ease;
+  }
+  .om-ad-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .om-input, .om-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+  .om-btn-primary {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 0;
+    background: #10b981;
+    color: #052e22;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .om-btn-secondary {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .om-ad-item {
+    border: 1px solid #334155;
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+</style>
+
+<div id="omborchiDesignAdsStudio" class="om-studio-wrap">
+  <div class="om-studio-head">
+    <div>
+      <h3>Do‘kon Dizaynlari (8 xil) va Umumiy Pullik Reklama</h3>
+      <p>Hozirgi dizayn saqlanadi • Pullik reklama barcha ulangan botlarda birdek chiqadi</p>
+    </div>
+    <div class="om-tabs">
+      <button type="button" class="om-tab-btn active" onclick="switchOmStudioTab('themes', this)">1. Dizaynlar (8 xil)</button>
+      <button type="button" class="om-tab-btn" onclick="switchOmStudioTab('ads', this)">2. Pullik Reklama</button>
+      <button type="button" class="om-tab-btn" onclick="switchOmStudioTab('json', this)">3. Umumiy JSON</button>
+    </div>
+  </div>
+
+  <!-- 1-BO'LIM: 8 XIL DIZAYN + HOZIRGI -->
+  <div id="omTabThemes">
+    <div id="omThemesGrid" class="om-themes-grid"></div>
+
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">
+      Tanlangan dizayn ichida <strong>Pullik Reklama</strong> va <strong>Mahsulot</strong> ko‘rinishi (Jonli namuna):
+    </div>
+    <div id="omThemeLivePreview" class="om-preview-stage"></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="om-btn-primary" onclick="saveSelectedStoreTheme()">Tanlangan dizaynni saqlash</button>
+      <span id="omThemeSaveStatus" style="font-size:12px;color:#34d399;"></span>
+    </div>
+  </div>
+
+  <!-- 2-BO'LIM: PULLIK REKLAMA BOSHQARUVI -->
+  <div id="omTabAds" style="display:none;">
+    <form id="omPaidAdForm" onsubmit="saveOmPaidAd(event)" class="om-ad-form-grid">
+      <input type="text" id="omAdClient" class="om-input" placeholder="Reklamachi / Do‘kon nomi *" required />
+      <select id="omAdMode" class="om-select" onchange="toggleOmAdModeFields()">
+        <option value="banner">Rejim 1: Klassik Banner Reklama</option>
+        <option value="random_category">Rejim 2: Kategoriyadan Avto-Tasodifiy</option>
+        <option value="selected_products">Rejim 3: Tanlangan Mahsulotlar</option>
+      </select>
+      <input type="text" id="omAdTitle" class="om-input" placeholder="Reklama sarlavhasi *" required />
+      <input type="text" id="omAdSubtitle" class="om-input" placeholder="Qisqa izoh (masalan: Shoshiling, aksiya)" />
+      <input type="text" id="omAdCategory" class="om-input" placeholder="Kategoriya nomi (Tasodifiy rejim uchun)" style="display:none;" />
+      <input type="text" id="omAdProductIds" class="om-input" placeholder="Mahsulot ID lari (masalan: 12, 18, 25)" style="display:none;" />
+      <input type="url" id="omAdImage" class="om-input" placeholder="Rasm havolasi (https://... ixtiyoriy)" />
+      <input type="text" id="omAdBadge" class="om-input" placeholder="Yorliq (masalan: REKLAMA, TOP)" value="REKLAMA" />
+      <input type="text" id="omAdTargetUrl" class="om-input" placeholder="Bosilganda ochiladigan havola (#catalog)" value="#catalog" />
+      <input type="number" id="omAdPrice" class="om-input" placeholder="To‘lov summasi (UZS)" min="0" value="100000" />
+      <input type="number" id="omAdDays" class="om-input" placeholder="Muddati (kun)" min="1" value="30" />
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#e2e8f0;">
+        <input type="checkbox" id="omAdActive" checked /> Barcha botlarda darhol yoqish
+      </label>
+      <button type="submit" class="om-btn-primary" style="grid-column:1 / -1;">
+        + Pullik reklamani faollashtirish
+      </button>
+    </form>
+
+    <div id="omPaidAdsSummary" style="margin-bottom:12px;font-size:13px;color:#cbd5e1;"></div>
+    <div id="omPaidAdsList"></div>
+  </div>
+
+  <!-- 3-BO'LIM: UMUMIY JSON KO'RINISHI -->
+  <div id="omTabJson" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-size:12px;color:#94a3b8;">Ulangan barcha botlar o‘qiydigan tayyor konfiguratsiya:</span>
+      <button type="button" class="om-btn-secondary" onclick="copyOmStudioJson()">JSON nusxalash</button>
+    </div>
+    <pre id="omStudioJsonOutput" style="background:#020617;color:#38bdf8;padding:14px;border-radius:12px;font-size:12px;overflow:auto;max-height:340px;border:1px solid #1e293b;"></pre>
+  </div>
+</div>
+
+<script>
+(function () {
+  const THEME_STORAGE_KEY = "omborchi_store_theme_v1";
+  const ADS_STORAGE_KEY = "omborchi_network_paid_ads_v1";
+
+  const STORE_THEMES = [
+    {
+      id: "default",
+      name: "Standart (Hozirgi)",
+      tier: "BEPUL",
+      desc: "Hozirgi ishlab turgan yorug‘ va tanish dizayn (o‘zgarmaydi).",
+      bg: "#f8fafc",
+      card: "#ffffff",
+      text: "#0f172a",
+      sub: "#475569",
+      accent: "#6d28d9",
+      accentText: "#ffffff",
+      adBg: "#eef2ff",
+      adBorder: "#c7d2fe"
+    },
+    {
+      id: "obsidian_gold",
+      name: "1. Obsidian Gold",
+      tier: "PULLIK",
+      desc: "Tungi qora fon va oltin urg‘ular — parfyum va brendlar uchun.",
+      bg: "#0b0b0f",
+      card: "#16161d",
+      text: "#fafaf9",
+      sub: "#a8a29e",
+      accent: "#eab308",
+      accentText: "#1c1917",
+      adBg: "linear-gradient(135deg,#1c1917,#292524)",
+      adBorder: "#eab308"
+    },
+    {
+      id: "emerald_luxe",
+      name: "2. Emerald Luxe",
+      tier: "PULLIK",
+      desc: "Chuqur zumrad-yashil va toza oq balansli premium uslub.",
+      bg: "#042f2e",
+      card: "#0f3d3e",
+      text: "#f0fdfa",
+      sub: "#99f6e4",
+      accent: "#10b981",
+      accentText: "#022c22",
+      adBg: "linear-gradient(135deg,#064e3b,#065f46)",
+      adBorder: "#34d399"
+    },
+    {
+      id: "royal_indigo",
+      name: "3. Royal Indigo",
+      tier: "PULLIK",
+      desc: "To‘q ko‘k-binafsha uslub — texnika va aksessuarlar uchun.",
+      bg: "#0f172a",
+      card: "#1e293b",
+      text: "#f8fafc",
+      sub: "#94a3b8",
+      accent: "#6366f1",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#1e1b4b,#312e81)",
+      adBorder: "#818cf8"
+    },
+    {
+      id: "rose_velvet",
+      name: "4. Rose Velvet",
+      tier: "PULLIK",
+      desc: "Nafis pushti-baxmal tus — kosmetika va ayollar do‘koni uchun.",
+      bg: "#fff1f2",
+      card: "#ffffff",
+      text: "#4c0519",
+      sub: "#9f1239",
+      accent: "#e11d48",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#ffe4e6,#fecdd3)",
+      adBorder: "#fb7185"
+    },
+    {
+      id: "cyber_neon",
+      name: "5. Cyber Neon",
+      tier: "PULLIK",
+      desc: "Qora fonda yorqin moviy neon chiziqlar — yoshlar brendi uchun.",
+      bg: "#090d16",
+      card: "#111827",
+      text: "#ecfeff",
+      sub: "#67e8f9",
+      accent: "#06b6d4",
+      accentText: "#083344",
+      adBg: "linear-gradient(135deg,#083344,#164e63)",
+      adBorder: "#22d3ee"
+    },
+    {
+      id: "warm_sand",
+      name: "6. Warm Sand",
+      tier: "PULLIK",
+      desc: "Issiq qum-bej minimalizm — kiyim va uy jihozlari uchun.",
+      bg: "#faf6f0",
+      card: "#ffffff",
+      text: "#292524",
+      sub: "#78716c",
+      accent: "#b45309",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#fef3c7,#fde68a)",
+      adBorder: "#d97706"
+    },
+    {
+      id: "arctic_glass",
+      name: "7. Arctic Glass",
+      tier: "PULLIK",
+      desc: "Muzdek havorang va shaffof kartochkali zamonaviy ko‘rinish.",
+      bg: "#e0f2fe",
+      card: "rgba(255,255,255,0.88)",
+      text: "#0c4a6e",
+      sub: "#0369a1",
+      accent: "#0284c7",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#bae6fd,#e0f2fe)",
+      adBorder: "#38bdf8"
+    },
+    {
+      id: "crimson_pro",
+      name: "8. Crimson Pro",
+      tier: "PULLIK",
+      desc: "Kuchli qizil-qora aksiya uslubi — tezkor savdo do‘konlari uchun.",
+      bg: "#14090c",
+      card: "#221015",
+      text: "#fff1f2",
+      sub: "#fda4af",
+      accent: "#f43f5e",
+      accentText: "#ffffff",
+      adBg: "linear-gradient(135deg,#4c0519,#881337)",
+      adBorder: "#fb7185"
+    }
+  ];
+
+  let selectedThemeId = localStorage.getItem(THEME_STORAGE_KEY) || "default";
+
+  function escHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getAds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(ADS_STORAGE_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function setAds(list) {
+    localStorage.setItem(ADS_STORAGE_KEY, JSON.stringify(list));
+    updateJsonPreview();
+  }
+
+  window.switchOmStudioTab = function (tab, btn) {
+    document.querySelectorAll("#omborchiDesignAdsStudio .om-tab-btn").forEach((b) => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    document.getElementById("omTabThemes").style.display = tab === "themes" ? "block" : "none";
+    document.getElementById("omTabAds").style.display = tab === "ads" ? "block" : "none";
+    document.getElementById("omTabJson").style.display = tab === "json" ? "block" : "none";
+    if (tab === "json") updateJsonPreview();
+  };
+
+  function renderThemesGrid() {
+    const grid = document.getElementById("omThemesGrid");
+    if (!grid) return;
+
+    grid.innerHTML = STORE_THEMES.map((t) => {
+      const isSel = t.id === selectedThemeId;
+      const badgeBg = t.tier === "BEPUL" ? "#334155" : "#f59e0b";
+      const badgeColor = t.tier === "BEPUL" ? "#f8fafc" : "#1c1917";
+      return `
+        <div class="om-theme-card ${isSel ? "selected" : ""}" onclick="selectOmStoreTheme('${t.id}')">
+          <span class="om-badge-tier" style="background:${badgeBg};color:${badgeColor};">${t.tier}</span>
+          <div class="om-theme-swatch" style="background:${t.bg};color:${t.text};border:1px solid rgba(255,255,255,0.12);">
+            <span>Do‘kon</span>
+            <span style="padding:3px 8px;border-radius:6px;background:${t.accent};color:${t.accentText};">Tugma</span>
+          </div>
+          <div class="om-theme-title">${escHtml(t.name)}</div>
+          <div class="om-theme-desc">${escHtml(t.desc)}</div>
+        </div>
+      `;
+    }).join("");
+
+    renderThemeLivePreview();
+  }
+
+  function renderThemeLivePreview() {
+    const stage = document.getElementById("omThemeLivePreview");
+    if (!stage) return;
+    const t = STORE_THEMES.find((x) => x.id === selectedThemeId) || STORE_THEMES[0];
+    const activeAd = getAds().find((a) => a.active !== false);
+
+    const adTitle = activeAd ? activeAd.title : "25% Chegirma — Yangi kolleksiya!";
+    const adSub = activeAd ? activeAd.subtitle || "Barcha ulangan botlarda ko‘rinadi" : "Barcha ulangan botlarda birdek ko‘rinadi";
+    const adBadge = activeAd ? activeAd.badge || "REKLAMA" : "REKLAMA";
+
+    stage.style.background = t.bg;
+    stage.style.color = t.text;
+
+    stage.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:15px;">Omborchi Do‘kon (${escHtml(t.name)})</strong>
+        <span style="padding:4px 10px;border-radius:8px;background:${t.card};color:${t.text};font-size:12px;border:1px solid rgba(148,163,184,0.25);">Savat (1)</span>
+      </div>
+
+      <!-- Reklama bloki (ham oddiy, ham pullik dizaynda chiqadi) -->
+      <div style="background:${t.adBg};border:1px solid ${t.adBorder};border-radius:14px;padding:14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${t.accent};color:${t.accentText};margin-bottom:6px;">
+            ${escHtml(adBadge)} • YAGONA TARMOQ
+          </span>
+          <div style="font-size:16px;font-weight:800;">${escHtml(adTitle)}</div>
+          <div style="font-size:12px;color:${t.sub};margin-top:2px;">${escHtml(adSub)}</div>
+        </div>
+        <div style="padding:10px 14px;border-radius:10px;background:${t.accent};color:${t.accentText};font-size:12px;font-weight:700;white-space:nowrap;">
+          Ko‘rish →
+        </div>
+      </div>
+
+      <!-- Namuna mahsulot kartochkasi -->
+      <div style="background:${t.card};border-radius:12px;padding:12px;border:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14px;">Namuna Mahsulot (Premium)</div>
+          <div style="font-size:12px;color:${t.sub};">198 000 UZS</div>
+        </div>
+        <button type="button" style="border:0;padding:8px 14px;border-radius:9px;background:${t.accent};color:${t.accentText};font-weight:700;font-size:12px;">
+          Savatga qo‘shish
+        </button>
+      </div>
+    `;
+  }
+
+  window.selectOmStoreTheme = function (id) {
+    selectedThemeId = id;
+    renderThemesGrid();
+  };
+
+  window.saveSelectedStoreTheme = function () {
+    localStorage.setItem(THEME_STORAGE_KEY, selectedThemeId);
+    const t = STORE_THEMES.find((x) => x.id === selectedThemeId);
+    const status = document.getElementById("omThemeSaveStatus");
+    if (status) {
+      status.textContent = "Saqlandi: " + (t ? t.name : selectedThemeId);
+      setTimeout(() => (status.textContent = ""), 3000);
+    }
+    updateJsonPreview();
+  };
+
+  window.toggleOmAdModeFields = function () {
+    const mode = document.getElementById("omAdMode").value;
+    document.getElementById("omAdCategory").style.display = mode === "random_category" ? "block" : "none";
+    document.getElementById("omAdProductIds").style.display = mode === "selected_products" ? "block" : "none";
+  };
+
+  function modeLabel(mode) {
+    if (mode === "random_category") return "Kategoriyadan avto-tasodifiy";
+    if (mode === "selected_products") return "Tanlangan mahsulotlar";
+    return "Klassik banner reklama";
+  }
+
+  function renderPaidAdsList() {
+    const list = getAds();
+    const box = document.getElementById("omPaidAdsList");
+    const sumBox = document.getElementById("omPaidAdsSummary");
+    if (!box) return;
+
+    const activeList = list.filter((x) => x.active !== false);
+    const totalIncome = activeList.reduce((acc, x) => acc + (Number(x.price_uzs) || 0), 0);
+
+    if (sumBox) {
+      sumBox.innerHTML = `Faol reklamalar: <strong>${activeList.length} ta</strong> • Reklama tushumi: <strong style="color:#34d399;">${totalIncome.toLocaleString()} UZS</strong> • Boshqaruv: <strong>Faqat Super-Admin</strong>`;
+    }
+
+    if (!list.length) {
+      box.innerHTML = `<div style="padding:14px;border:1px dashed #334155;border-radius:10px;font-size:13px;color:#94a3b8;">Hozircha pullik reklama yoqilmagan. Yuqoridagi formadan qo‘shing.</div>`;
+      renderThemeLivePreview();
+      return;
+    }
+
+    box.innerHTML = list.map((ad) => {
+      const on = ad.active !== false;
+      return `
+        <div class="om-ad-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>${escHtml(ad.title)}</strong>
+              <span style="margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${on ? "#065f46" : "#7f1d1d"};color:${on ? "#6ee7b7" : "#fecaca"};">
+                ${on ? "BARCHA BOTLARDA YONIQ" : "O‘CHIRILGAN"}
+              </span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="om-btn-secondary" onclick="toggleOmPaidAd('${ad.id}')">${on ? "To‘xtatish" : "Yoqish"}</button>
+              <button type="button" class="om-btn-secondary" onclick="deleteOmPaidAd('${ad.id}')">O‘chirish</button>
+            </div>
+          </div>
+          <div style="margin-top:6px;font-size:12px;color:#cbd5e1;">
+            Reklamachi: <strong>${escHtml(ad.client)}</strong> •
+            Rejim: <strong>${escHtml(modeLabel(ad.mode))}</strong> •
+            To‘lov: <strong>${(Number(ad.price_uzs) || 0).toLocaleString()} UZS</strong> (${Number(ad.days) || 30} kun)
+          </div>
+          ${ad.category ? `<div style="margin-top:4px;font-size:12px;color:#38bdf8;">Kategoriya: ${escHtml(ad.category)}</div>` : ""}
+          ${ad.product_ids && ad.product_ids.length ? `<div style="margin-top:4px;font-size:12px;color:#38bdf8;">Tanlangan tovar ID lari: ${escHtml(ad.product_ids.join(", "))}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    renderThemeLivePreview();
+  }
+
+  window.saveOmPaidAd = function (e) {
+    e.preventDefault();
+    const mode = document.getElementById("omAdMode").value;
+    const rawIds = document.getElementById("omAdProductIds").value.trim();
+    const productIds = rawIds ? rawIds.split(",").map((s) => s.trim()).filter(Boolean) : [];
+
+    const item = {
+      id: "ad_" + Date.now(),
+      client: document.getElementById("omAdClient").value.trim(),
+      mode,
+      title: document.getElementById("omAdTitle").value.trim(),
+      subtitle: document.getElementById("omAdSubtitle").value.trim(),
+      category: mode === "random_category" ? document.getElementById("omAdCategory").value.trim() : "",
+      product_ids: mode === "selected_products" ? productIds : [],
+      image_url: document.getElementById("omAdImage").value.trim(),
+      badge: document.getElementById("omAdBadge").value.trim() || "REKLAMA",
+      target_url: document.getElementById("omAdTargetUrl").value.trim() || "#catalog",
+      price_uzs: Number(document.getElementById("omAdPrice").value) || 0,
+      days: Number(document.getElementById("omAdDays").value) || 30,
+      active: document.getElementById("omAdActive").checked,
+      locked_by_super_admin: true,
+      created_at: new Date().toISOString()
+    };
+
+    const updated = [item, ...getAds()];
+    setAds(updated);
+    renderPaidAdsList();
+    document.getElementById("omPaidAdForm").reset();
+    document.getElementById("omAdBadge").value = "REKLAMA";
+    document.getElementById("omAdTargetUrl").value = "#catalog";
+    document.getElementById("omAdPrice").value = "100000";
+    document.getElementById("omAdDays").value = "30";
+    document.getElementById("omAdActive").checked = true;
+    toggleOmAdModeFields();
+  };
+
+  window.toggleOmPaidAd = function (id) {
+    const updated = getAds().map((a) => (a.id === id ? { ...a, active: a.active === false } : a));
+    setAds(updated);
+    renderPaidAdsList();
+  };
+
+  window.deleteOmPaidAd = function (id) {
+    const updated = getAds().filter((a) => a.id !== id);
+    setAds(updated);
+    renderPaidAdsList();
+  };
+
+  function updateJsonPreview() {
+    const out = document.getElementById("omStudioJsonOutput");
+    if (!out) return;
+    const payload = {
+      active_theme: selectedThemeId,
+      available_themes: STORE_THEMES.map((t) => ({ id: t.id, name: t.name, tier: t.tier })),
+      network_ads: {
+        forced_on_all_bots: true,
+        can_bot_owner_disable: false,
+        ads: getAds().filter((a) => a.active !== false)
+      }
+    };
+    out.textContent = JSON.stringify(payload, null, 2);
+  }
+
+  window.copyOmStudioJson = function () {
+    const out = document.getElementById("omStudioJsonOutput");
+    if (!out) return;
+    navigator.clipboard && navigator.clipboard.writeText(out.textContent);
+  };
+
+  renderThemesGrid();
+  renderPaidAdsList();
+  updateJsonPreview();
+})();
+</script>
       </div>
     </section>
 
@@ -4030,332 +4641,6 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     </div>
   `;
   if (typeof renderAvatarChatUI === "function") renderAvatarChatUI();
-})();
-</script>
-
-  <!-- REKLAMA (MARKETING) BO'LIMI -->
-<section id="view-marketing" class="view-section">
-  <div class="ad-header">
-    <div>
-      <h2>Reklama va Bannerlar</h2>
-      <p>Banner qo‘shish, holatini yoqish/o‘chirish va JSON ga ulash</p>
-    </div>
-    <div class="ad-actions">
-      <button type="button" onclick="syncAdsFromSupabase()">Bazadan yuklash</button>
-      <button type="button" onclick="resetAdsToDefault()">Standart holat</button>
-    </div>
-  </div>
-
-  <!-- Yangi banner qo'shish formasi -->
-  <form id="adForm" onsubmit="handleAdSubmit(event)" class="ad-form">
-    <input type="hidden" id="adEditId" value="">
-    <input type="text" id="adTitle" placeholder="Banner sarlavhasi *" required>
-    <input type="text" id="adSubtitle" placeholder="Qisqa matn / aksiya tavsifi">
-    <input type="url" id="adImageUrl" placeholder="Rasm havolasi (https://... ixtiyoriy)">
-    <input type="text" id="adBadge" placeholder="Yorliq (masalan: AKSIYA, TOP)">
-    <input type="text" id="adTargetUrl" placeholder="Havola yoki bo'lim (masalan: #catalog)">
-    <input type="number" id="adOrder" placeholder="Tartib" value="1" min="1">
-    <label>
-      <input type="checkbox" id="adActive" checked> Faol
-    </label>
-    <button type="submit" id="adSubmitBtn">Bannerni saqlash</button>
-    <button type="button" id="adCancelEditBtn" onclick="cancelAdEdit()" style="display:none;">Bekor qilish</button>
-  </form>
-
-  <!-- Jonli ko'rinish (Preview) -->
-  <h3>Ko‘rinish (Preview)</h3>
-  <div id="adPreviewContainer" class="ad-preview-grid"></div>
-
-  <!-- Barcha bannerlar ro'yxati -->
-  <h3>Bannerlar ro‘yxati</h3>
-  <div id="adListContainer" class="ad-list"></div>
-</section>
-
-<script>
-(function () {
-  const AD_STORAGE_KEY = "melano_marketing_ads_v1";
-
-  const DEFAULT_MARKETING_ADS = {
-    enabled: true,
-    auto_rotate_sec: 5,
-    default_badge: "AKSIYA",
-    banners: [
-      {
-        id: "bnr_01",
-        title: "Yangi kolleksiya chegirmasi",
-        subtitle: "Tanlangan modellarga 20% gacha chegirma",
-        image_url: "",
-        badge: "YANGI",
-        target_url: "#catalog",
-        active: true,
-        order: 1
-      }
-    ]
-  };
-
-  function getBaseJsonConfig() {
-    // Agar global konfiguratsiya obyekti bo'lsa, undan marketing_ads ni olamiz
-    const rootCfg =
-      (window.APP_CONFIG && typeof window.APP_CONFIG === "object" && window.APP_CONFIG) ||
-      (window.SITE_CONFIG && typeof window.SITE_CONFIG === "object" && window.SITE_CONFIG) ||
-      null;
-
-    return rootCfg && rootCfg.marketing_ads && typeof rootCfg.marketing_ads === "object"
-      ? rootCfg.marketing_ads
-      : null;
-  }
-
-  function sanitizeBanner(raw, idx) {
-    const item = raw && typeof raw === "object" ? raw : {};
-    const cleanUrl = typeof item.image_url === "string" && /^https?:\/\//i.test(item.image_url.trim())
-      ? item.image_url.trim()
-      : "";
-
-    return {
-      id: String(item.id || `bnr_${Date.now()}_${idx + 1}`),
-      title: String(item.title || "Nomsiz banner").trim(),
-      subtitle: String(item.subtitle || "").trim(),
-      image_url: cleanUrl,
-      badge: String(item.badge || "AKSIYA").trim(),
-      target_url: String(item.target_url || "#").trim(),
-      active: item.active !== false,
-      order: Number.isFinite(Number(item.order)) ? Number(item.order) : idx + 1
-    };
-  }
-
-  function loadMarketingAds() {
-    try {
-      const saved = localStorage.getItem(AD_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && Array.isArray(parsed.banners)) {
-          return {
-            enabled: parsed.enabled !== false,
-            auto_rotate_sec: Number(parsed.auto_rotate_sec) || 5,
-            default_badge: String(parsed.default_badge || "AKSIYA"),
-            banners: parsed.banners
-              .map(sanitizeBanner)
-              .sort((a, b) => a.order - b.order)
-          };
-        }
-      }
-    } catch (e) {
-      console.warn("LocalStorage reklama o'qishda xato, fallback ishlatiladi:", e);
-    }
-
-    const baseJson = getBaseJsonConfig();
-    const source = baseJson && Array.isArray(baseJson.banners) ? baseJson : DEFAULT_MARKETING_ADS;
-
-    return {
-      enabled: source.enabled !== false,
-      auto_rotate_sec: Number(source.auto_rotate_sec) || 5,
-      default_badge: String(source.default_badge || "AKSIYA"),
-      banners: source.banners.map(sanitizeBanner).sort((a, b) => a.order - b.order)
-    };
-  }
-
-  function saveMarketingAds(state) {
-    const normalized = {
-      enabled: state.enabled !== false,
-      auto_rotate_sec: Number(state.auto_rotate_sec) || 5,
-      default_badge: String(state.default_badge || "AKSIYA"),
-      banners: (Array.isArray(state.banners) ? state.banners : [])
-        .map(sanitizeBanner)
-        .sort((a, b) => a.order - b.order)
-    };
-
-    try {
-      localStorage.setItem(AD_STORAGE_KEY, JSON.stringify(normalized));
-    } catch (e) {
-      console.warn("LocalStorage ga saqlashda xato:", e);
-    }
-
-    // Joriy JSON obyektiga ham pastdan/ustidan sinxronlab qo'yamiz
-    if (window.APP_CONFIG && typeof window.APP_CONFIG === "object") {
-      window.APP_CONFIG.marketing_ads = normalized;
-    }
-
-    renderMarketingAds(normalized);
-    return normalized;
-  }
-
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function renderMarketingAds(state = loadMarketingAds()) {
-    const previewEl = document.getElementById("adPreviewContainer");
-    const listEl = document.getElementById("adListContainer");
-    if (!previewEl || !listEl) return;
-
-    const activeBanners = state.banners.filter((b) => b.active);
-
-    if (!state.enabled || activeBanners.length === 0) {
-      previewEl.innerHTML = `<div class="ad-empty">Faol bannerlar hozircha yo‘q.</div>`;
-    } else {
-      previewEl.innerHTML = activeBanners
-        .map(
-          (b) => `
-          <div class="ad-card preview-card">
-            <span class="ad-badge">${escapeHtml(b.badge)}</span>
-            ${b.image_url ? `<img src="${escapeHtml(b.image_url)}" alt="${escapeHtml(b.title)}" onerror="this.style.display='none'">` : ""}
-            <h4>${escapeHtml(b.title)}</h4>
-            <p>${escapeHtml(b.subtitle)}</p>
-            <small>Havola: ${escapeHtml(b.target_url)}</small>
-          </div>`
-        )
-        .join("");
-    }
-
-    if (state.banners.length === 0) {
-      listEl.innerHTML = `<div class="ad-empty">Bannerlar ro‘yxati bo‘sh.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = state.banners
-      .map(
-        (b) => `
-        <div class="ad-row ${b.active ? "is-active" : "is-inactive"}">
-          <div>
-            <strong>#${b.order} — ${escapeHtml(b.title)}</strong>
-            <span class="ad-status">${b.active ? "Faol" : "O‘chirilgan"}</span>
-            <div><small>${escapeHtml(b.subtitle || "Tavsif yo‘q")}</small></div>
-          </div>
-          <div class="ad-row-btns">
-            <button type="button" onclick="toggleAdActive('${escapeHtml(b.id)}')">
-              ${b.active ? "O‘chirish" : "Yoqish"}
-            </button>
-            <button type="button" onclick="editAdBanner('${escapeHtml(b.id)}')">Tahrir</button>
-            <button type="button" onclick="deleteAdBanner('${escapeHtml(b.id)}')">O‘chirish (x)</button>
-          </div>
-        </div>`
-      )
-      .join("");
-  }
-
-  window.handleAdSubmit = function (event) {
-    event.preventDefault();
-    const state = loadMarketingAds();
-    const editId = document.getElementById("adEditId").value.trim();
-
-    const payload = sanitizeBanner(
-      {
-        id: editId || `bnr_${Date.now()}`,
-        title: document.getElementById("adTitle").value,
-        subtitle: document.getElementById("adSubtitle").value,
-        image_url: document.getElementById("adImageUrl").value,
-        badge: document.getElementById("adBadge").value || state.default_badge,
-        target_url: document.getElementById("adTargetUrl").value || "#",
-        order: Number(document.getElementById("adOrder").value) || state.banners.length + 1,
-        active: document.getElementById("adActive").checked
-      },
-      state.banners.length
-    );
-
-    if (editId) {
-      state.banners = state.banners.map((b) => (b.id === editId ? payload : b));
-    } else {
-      state.banners.push(payload);
-    }
-
-    saveMarketingAds(state);
-    cancelAdEdit();
-  };
-
-  window.editAdBanner = function (id) {
-    const state = loadMarketingAds();
-    const found = state.banners.find((b) => b.id === id);
-    if (!found) return;
-
-    document.getElementById("adEditId").value = found.id;
-    document.getElementById("adTitle").value = found.title;
-    document.getElementById("adSubtitle").value = found.subtitle;
-    document.getElementById("adImageUrl").value = found.image_url;
-    document.getElementById("adBadge").value = found.badge;
-    document.getElementById("adTargetUrl").value = found.target_url;
-    document.getElementById("adOrder").value = found.order;
-    document.getElementById("adActive").checked = found.active;
-    document.getElementById("adSubmitBtn").textContent = "O‘zgarishni saqlash";
-    document.getElementById("adCancelEditBtn").style.display = "inline-block";
-  };
-
-  window.cancelAdEdit = function () {
-    const form = document.getElementById("adForm");
-    if (form) form.reset();
-    document.getElementById("adEditId").value = "";
-    document.getElementById("adOrder").value = "1";
-    document.getElementById("adActive").checked = true;
-    document.getElementById("adSubmitBtn").textContent = "Bannerni saqlash";
-    document.getElementById("adCancelEditBtn").style.display = "none";
-  };
-
-  window.toggleAdActive = function (id) {
-    const state = loadMarketingAds();
-    state.banners = state.banners.map((b) => (b.id === id ? { ...b, active: !b.active } : b));
-    saveMarketingAds(state);
-  };
-
-  window.deleteAdBanner = function (id) {
-    const state = loadMarketingAds();
-    state.banners = state.banners.filter((b) => b.id !== id);
-    saveMarketingAds(state);
-  };
-
-  window.resetAdsToDefault = function () {
-    try {
-      localStorage.removeItem(AD_STORAGE_KEY);
-    } catch (e) {}
-    cancelAdEdit();
-    renderMarketingAds(loadMarketingAds());
-  };
-
-  window.syncAdsFromSupabase = async function () {
-    // Agar loyihada supabaseClient va promo_banners jadvali mavjud bo'lsa, xatosiz tortib oladi
-    if (!window.supabaseClient) {
-      alert("Supabase ulanishi topilmadi. Lokal/JSON holati ishlamoqda.");
-      return;
-    }
-    try {
-      const { data, error } = await window.supabaseClient
-        .from("promo_banners")
-        .select("*")
-        .order("id", { ascending: true });
-
-      if (error) throw error;
-      if (Array.isArray(data) && data.length > 0) {
-        const state = loadMarketingAds();
-        state.banners = data.map((row, i) =>
-          sanitizeBanner(
-            {
-              id: row.id || `sb_${i + 1}`,
-              title: row.title || row.name || "Banner",
-              subtitle: row.subtitle || row.description || "",
-              image_url: row.image_url || row.image || "",
-              badge: row.badge || state.default_badge,
-              target_url: row.target_url || row.link || "#",
-              active: row.active !== false && row.is_active !== false,
-              order: Number(row.sort_order || row.order) || i + 1
-            },
-            i
-          )
-        );
-        saveMarketingAds(state);
-      } else {
-        alert("promo_banners jadvalida yozuv topilmadi.");
-      }
-    } catch (err) {
-      console.warn("Supabase reklama yuklashda xato:", err);
-      alert("Bazadan yuklashda xato yuz berdi (konsolni tekshiring).");
-    }
-  };
-
-  document.addEventListener("DOMContentLoaded", function () {
-    renderMarketingAds(loadMarketingAds());
-  });
 })();
 </script>
 </body>
