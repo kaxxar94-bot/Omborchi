@@ -2159,5 +2159,57 @@ function applyShopTheme() {
   renderShopNetworkAd();
 })();
 </script>
+  <!-- === YAKUNIY DO'KON DIZAYNI VA PULLIK REKLAMA === -->
+<div id="omborchiShopNetworkAdSlot" style="max-width:960px;margin:10px auto;padding:0 12px;"></div>
+<script>
+(function () {
+  const THEME_KEY = "omborchi_store_theme_v1";
+  const ADS_KEY = "omborchi_network_paid_ads_v1";
+  const THEMES = {
+    obsidian_gold: { bg: "#0b0b0f", card: "#16161d", text: "#fafaf9", accent: "#eab308", accentText: "#1c1917", adBg: "#1c1917", adBorder: "#eab308" },
+    emerald_luxe: { bg: "#042f2e", card: "#0f3d3e", text: "#f0fdfa", accent: "#10b981", accentText: "#022c22", adBg: "#064e3b", adBorder: "#34d399" },
+    royal_indigo: { bg: "#0f172a", card: "#1e293b", text: "#f8fafc", accent: "#6366f1", accentText: "#ffffff", adBg: "#1e1b4b", adBorder: "#818cf8" },
+    rose_velvet: { bg: "#fff1f2", card: "#ffffff", text: "#4c0519", accent: "#e11d48", accentText: "#ffffff", adBg: "#ffe4e6", adBorder: "#fb7185" },
+    cyber_neon: { bg: "#090d16", card: "#111827", text: "#ecfeff", accent: "#06b6d4", accentText: "#083344", adBg: "#083344", adBorder: "#22d3ee" },
+    warm_sand: { bg: "#faf6f0", card: "#ffffff", text: "#292524", accent: "#b45309", accentText: "#ffffff", adBg: "#fef3c7", adBorder: "#d97706" },
+    arctic_glass: { bg: "#e0f2fe", card: "#ffffff", text: "#0c4a6e", accent: "#0284c7", accentText: "#ffffff", adBg: "#bae6fd", adBorder: "#38bdf8" },
+    crimson_pro: { bg: "#14090c", card: "#221015", text: "#fff1f2", accent: "#f43f5e", accentText: "#ffffff", adBg: "#4c0519", adBorder: "#fb7185" }
+  };
+
+  function runShopSync() {
+    const themeId = localStorage.getItem(THEME_KEY) || "obsidian_gold";
+    const t = THEMES[themeId] || THEMES.obsidian_gold;
+    const r = document.documentElement.style;
+    r.setProperty("--bg-scene", t.bg);
+    r.setProperty("--card-bg", t.card);
+    r.setProperty("--text-main", t.text);
+    r.setProperty("--accent", t.accent);
+
+    let st = document.getElementById("omShopSyncStyle");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "omShopSyncStyle";
+      document.head.appendChild(st);
+    }
+    st.textContent = `body{background:${t.bg}!important;color:${t.text}!important}.card,.product-card,.collection-card{background:${t.card}!important;color:${t.text}!important}.btn-primary,button.primary{background:${t.accent}!important;color:${t.accentText}!important}`;
+
+    const slot = document.getElementById("omborchiShopNetworkAdSlot");
+    if (!slot) return;
+    if (!slot.dataset.placed && document.body.firstElementChild) {
+      document.body.insertBefore(slot, document.body.firstElementChild.nextSibling || null);
+      slot.dataset.placed = "1";
+    }
+
+    let ads = [];
+    try { ads = JSON.parse(localStorage.getItem(ADS_KEY) || "[]").filter(a => a && a.active !== false); } catch (_) {}
+    const ad = ads[0] || { title: "Barcha ulangan botlarda yagona pullik reklama", subtitle: "Admin paneldan boshqariladi • O‘chirib bo‘lmaydi", badge: "REKLAMA", target_url: "#catalog" };
+
+    slot.innerHTML = `<div style="background:${t.adBg};color:${t.text};border:1px solid ${t.adBorder};border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><span style="padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${t.accent};color:${t.accentText};">${ad.badge || "REKLAMA"}</span><div style="font-size:14px;font-weight:800;margin-top:4px;">${ad.title}</div><div style="font-size:12px;opacity:.85;">${ad.subtitle || ""}</div></div><a href="${ad.target_url || "#catalog"}" style="text-decoration:none;padding:8px 12px;border-radius:10px;background:${t.accent};color:${t.accentText};font-size:12px;font-weight:700;">Ko‘rish →</a></div>`;
+  }
+
+  runShopSync();
+  setTimeout(runShopSync, 600);
+})();
+</script>
 </body>
 </html>
