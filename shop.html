@@ -2209,6 +2209,33 @@ function applyShopTheme() {
 
   runShopSync();
   setTimeout(runShopSync, 600);
+  async function syncFromSupabaseAds() {
+    if (typeof SUPABASE_URL === "undefined" || typeof HEADERS === "undefined") return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/promo_banners?select=*&limit=5`, { headers: HEADERS });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length) {
+        const first = rows.find((r) => r && r.active !== false) || rows[0];
+        if (first && (first.title || first.name)) {
+          const normalized = [{
+            id: first.id || "sb_ad",
+            client: first.client || "Tarmoq",
+            mode: first.mode || "banner",
+            title: first.title || first.name,
+            subtitle: first.subtitle || first.description || "",
+            badge: first.badge || "REKLAMA",
+            target_url: first.target_url || first.link || "#catalog",
+            active: true
+          }];
+          localStorage.setItem(ADS_KEY, JSON.stringify(normalized));
+          runShopSync();
+        }
+      }
+    } catch (_) {}
+  }
+
+  syncFromSupabaseAds();
 })();
 </script>
 </body>
