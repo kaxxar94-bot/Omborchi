@@ -3709,10 +3709,6 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     background: rgba(20, 184, 166, 0.14) !important;
   }
 
-  tbody td, th, label, p, span, h1, h2, h3, h4, strong, small {
-    color: inherit;
-  }
-
   .subtitle, .muted, [class*="subtitle"], [class*="muted"], small {
     color: #cbd5e1 !important;
     opacity: 0.95 !important;
@@ -3727,7 +3723,8 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
 
   /* INPUT / SELECT / TEXTAREA */
   input, select, textarea {
-    background: rgba(3, 20, 29, 0.72) !important;
+    background: rgba(3, 20, 29, 0.78) !important;
+    background-color: rgba(3, 20, 29, 0.78) !important;
     border: 1px solid rgba(94, 234, 212, 0.38) !important;
     color: #ffffff !important;
     border-radius: 10px !important;
@@ -3755,7 +3752,8 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
   }
 
   .btn-secondary {
-    background: rgba(8, 36, 49, 0.72) !important;
+    background: rgba(8, 36, 49, 0.78) !important;
+    background-color: rgba(8, 36, 49, 0.78) !important;
     border: 1px solid rgba(94, 234, 212, 0.36) !important;
     color: #f0fdfa !important;
     box-shadow: none !important;
@@ -3777,12 +3775,7 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     color: #f0fdfa !important;
   }
 
-  /* Drawer / Modal ichidagi barcha oq/och fonli kartochka, quti va satrlarni to‘g‘irlash */
-  .drawer *, .modal-content *, [role="dialog"] *,
-  [class*="drawer"] *, [class*="slide-over"] * {
-    color: #f0fdfa;
-  }
-
+  /* Drawer / Modal ichidagi barcha oq/och fonli blok va tugmalarni qorong‘ilashtirish */
   .drawer [style*="background:#fff"],
   .drawer [style*="background: #fff"],
   .drawer [style*="background:#ffffff"],
@@ -3803,10 +3796,23 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
   [role="dialog"] [style*="background: #f1f5f9"],
   .drawer .card, .drawer .box, .drawer [class*="card"], .drawer [class*="box"],
   [role="dialog"] .card, [role="dialog"] .box, [role="dialog"] [class*="card"], [role="dialog"] [class*="box"] {
-    background: rgba(8, 36, 49, 0.72) !important;
-    background-color: rgba(8, 36, 49, 0.72) !important;
+    background: rgba(8, 36, 49, 0.78) !important;
+    background-color: rgba(8, 36, 49, 0.78) !important;
     border-color: rgba(94, 234, 212, 0.28) !important;
     color: #f0fdfa !important;
+  }
+
+  /* Drawer / Modal ichidagi oq fonli input, textarea va kichik qutilar */
+  .drawer input:not([type="checkbox"]):not([type="radio"]),
+  .drawer textarea,
+  .drawer select,
+  [role="dialog"] input:not([type="checkbox"]):not([type="radio"]),
+  [role="dialog"] textarea,
+  [role="dialog"] select {
+    background: rgba(3, 20, 29, 0.85) !important;
+    background-color: rgba(3, 20, 29, 0.85) !important;
+    border: 1px solid rgba(94, 234, 212, 0.36) !important;
+    color: #ffffff !important;
   }
 
   /* Drawer / Modal ichidagi to‘q/ko‘rinmay qolgan matnlarni yoritish */
@@ -3823,7 +3829,7 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     color: #e2e8f0 !important;
   }
 
-  /* Kalendar (Yig'ish varaqasi ichidagi sana tanlagich) */
+  /* Kalendar */
   .drawer [class*="calendar"], .drawer [class*="datepicker"],
   [role="dialog"] [class*="calendar"], [role="dialog"] [class*="datepicker"] {
     background: rgba(5, 24, 34, 0.9) !important;
@@ -3832,15 +3838,30 @@ window.__avatarMediaStore = window.__avatarMediaStore || {};
     color: #f0fdfa !important;
   }
 
-  /* Platformalar bo‘limidagi oq yo‘riqnoma qutisi */
+  /* Platformalar va asosiy bo‘limlardagi oq qutilar, tab tugmalar va A5/A6 tugmalar */
   section [style*="background:#fff"], section [style*="background: #fff"],
   section [style*="background:#ffffff"], section [style*="background: #ffffff"],
   section [style*="background:#f8fafc"], section [style*="background: #f8fafc"],
   main [style*="background:#fff"], main [style*="background: #fff"],
   main [style*="background:#ffffff"], main [style*="background: #ffffff"] {
-    background: rgba(7, 33, 45, 0.72) !important;
-    background-color: rgba(7, 33, 45, 0.72) !important;
-    border-color: rgba(94, 234, 212, 0.3) !important;
+    background: rgba(7, 33, 45, 0.78) !important;
+    background-color: rgba(7, 33, 45, 0.78) !important;
+    border-color: rgba(94, 234, 212, 0.32) !important;
+    color: #f0fdfa !important;
+  }
+
+  /* Asosiy sahifadagi oq fonda qolgan tugmalar (masalan: Bot sozlamalari, Amallar, A5 qog'oz, A6 qog'oz) */
+  main button:not(.btn-primary):not(.btn-danger):not(.orders-tab-item),
+  section button:not(.btn-primary):not(.btn-danger):not(.orders-tab-item) {
+    background: rgba(8, 36, 49, 0.78) !important;
+    background-color: rgba(8, 36, 49, 0.78) !important;
+    border: 1px solid rgba(94, 234, 212, 0.36) !important;
+    color: #f0fdfa !important;
+    box-shadow: none !important;
+  }
+
+  main button:not(.btn-primary):not(.btn-danger):not(.orders-tab-item) *,
+  section button:not(.btn-primary):not(.btn-danger):not(.orders-tab-item) * {
     color: #f0fdfa !important;
   }
 
